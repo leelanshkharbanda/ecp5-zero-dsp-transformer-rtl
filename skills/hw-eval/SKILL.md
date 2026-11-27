@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with the immutable measurement oracle. Use when creating RTL candidates, checking exhaustive accuracy, interpreting LUT/FF/DSP/Fmax/latency results, or updating research evidence.
+description: Run or review ECP5 25k hardware experiments with the immutable measurement oracle. Use when creating RTL candidates, checking exhaustive accuracy, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -37,7 +37,31 @@ description: Run or review ECP5 25k hardware experiments with the immutable meas
 3. Treat Fmax as a single routed result unless repeated runs support a spread.
 4. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
 5. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
-6. Commit only a passing experiment with fresh metrics and verified cleanup.
+6. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.
+
+## Stamp and commit evidence
+
+A commit cannot contain its own hash. `tools/stamp_ledger.py` therefore edits the ledger only; the caller must create the focused follow-up ledger commit. Never amend the experiment commit to insert its own SHA.
+
+1. After the experiment commit succeeds, run `python tools/stamp_ledger.py <exp_id>` from the repository root. For multiple or historical rows, run `python tools/stamp_ledger.py --backfill`.
+2. Let the helper resolve the short SHA from committed Git history. It rejects a missing experiment, missing or uncommitted metrics, and preserves CSV column order plus every measured value.
+3. Review `git diff -- LEDGER.csv`. Only the intended `commit` cells may differ. Repeat the same explicit command to confirm an already-stamped row is unchanged.
+4. Stage and commit the ledger edit separately, for example `git add -- LEDGER.csv` followed by `git commit -m "ledger: stamp <exp_id> experiment commit"`. Use one focused backfill commit when stamping historical rows together.
+5. Confirm every passing row has a real SHA before reporting completion:
+
+```bash
+python - <<'PY'
+import csv
+
+with open("LEDGER.csv", encoding="utf-8", newline="") as stream:
+    missing = [
+        row["exp_id"]
+        for row in csv.DictReader(stream)
+        if row["status"] == "pass" and row["commit"].strip().lower() in {"", "none"}
+    ]
+assert not missing, missing
+PY
+```
 
 ## Protect the oracle
 

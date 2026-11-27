@@ -46,6 +46,12 @@ This establishes feasibility for the declared limits. The matched shift-add poly
 
 The matched comparison uses the same FP64 reference, Q8.8 format, target, package, frequency constraint, seed, and error limits. The polynomial uses 936 LUTs versus exp_001's 156 LUTs. Both use 0 DSPs and 3 cycles. The piecewise-quadratic unit is more LUT-efficient under this contract. The polynomial's lower error is a separate accuracy result, not a resource win.
 
+## Experiment 003 status
+
+`exp_003_silu_piecewise_quadratic` passes exp_001's copied active and full MSE limits with 0 DSPs and latency 3. The fresh measurement is 228 LUTs, 82 FFs, 0 DSPs, and 36.65151596069336 MHz. Active MSE is 5.7560152152067276e-05. Full MSE is 3.630134750947924e-06. Exhaustive simulation covers all 65,536 signed inputs. Evidence is in `experiments/exp_003_silu_piecewise_quadratic/metrics.json`.
+
+The exp_001 construction transfers to SiLU with linear tails and constants shared between signs. It meets every fixed gate but uses more LUTs and FFs than exp_001's GELU unit. This establishes feasibility, not equal cost or a shared SiLU/GELU datapath.
+
 ## Experiment sequence
 
 1. Pick one open question and write a falsifiable resource, error, and latency predicate.

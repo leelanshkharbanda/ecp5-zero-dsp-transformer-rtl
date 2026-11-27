@@ -34,10 +34,16 @@ Measured. The polynomial uses 936 LUTs, compared with exp_001's 156 LUTs. Both c
 
 Inference. Explicit shift-add multipliers for the polynomial powers cost more LUTs than the piecewise-quadratic construction. The piecewise-quadratic unit is more LUT-efficient at the matched error limits. Lower polynomial MSE does not reverse the resource result.
 
+## Piecewise-quadratic SiLU
+
+Measured. `exp_003_silu_piecewise_quadratic` passes exp_001's copied active and full MSE limits with 228 LUTs, 82 FFs, 0 DSPs, and latency 3. Evidence is in `experiments/exp_003_silu_piecewise_quadratic/metrics.json`.
+
+Inference. The low-LUT GELU construction transfers to SiLU when the positive approximation uses unit-interval quadratics, shares constants between signs, and switches to linear tails at `|x| = 8`. The SiLU unit costs more LUTs and FFs than exp_001's GELU unit. A unified SiLU/GELU datapath remains unmeasured.
+
 ## LUT accounting
 
 Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
 
 ## Research status
 
-Two GELU candidates have passed their absolute predicates. The matched comparison favors the piecewise-quadratic unit on LUT count. The other Transformer operations remain unmeasured.
+Two GELU candidates and one SiLU candidate have passed their absolute predicates. The matched GELU comparison favors the piecewise-quadratic unit on LUT count. The SiLU result establishes transfer of the construction, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.

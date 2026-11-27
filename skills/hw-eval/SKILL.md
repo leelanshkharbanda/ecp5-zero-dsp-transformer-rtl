@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy and II=1 streaming, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
+description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU and II=1 streaming, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -12,7 +12,7 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
 4. Write the falsifiable predicate and both MSE limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
-6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8, or `tools/profiles/q610_single.py` for signed Q6.10 with II=1 evidence.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, or `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU.
 
 ## Q6.10 single-input profile
 
@@ -67,9 +67,61 @@ tests/fixtures/q610_passthrough/run.sh
 
 The integration suite includes a deliberately gapped stream negative control that must fail without producing or reusing metrics.
 
+## Multi-mode 16-bit GELU/SiLU profile
+
+Use `multi_mode_16b` for one signed Q8.8 datapath with runtime `mode=0` selecting GELU and `mode=1` selecting SiLU. Research runs use the profile's independent built-in FP64 references and omit `--reference`; the explicit `reference(values, modes)` override is reserved for plumbing fixtures and is marked `research_use=false` in metrics.
+
+```bash
+source tools/env.sh
+python tools/profiles/multi_mode_16b.py EXPERIMENT \
+  --top TOP \
+  --package CABGA381 \
+  --freq 100.0 \
+  --seed 1 \
+  --max-active-mse LIMIT \
+  --max-full-mse LIMIT \
+  --max-active-max-abs-error LIMIT
+```
+
+The profile drives all 65,536 signed Q8.8 codes independently for each mode, then a separate 131,072-record mixed-mode burst that alternates mode every accepted cycle. Accuracy limits apply to the aggregate and to each mode independently, so one mode cannot hide the other's regression. The active range is inclusive `[-8,+8]`; DWMSE uses normalized Gaussian input-PDF weights with sigma 1.5. The frequency constraint defaults to `--freq 100.0`, lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit, and every Verilator, Yosys, nextpnr, and simulation invocation has a hard 60-second timeout.
+
+### Testbench evidence contract
+
+The C++ testbench receives `+stream_report=PATH` and writes two fresh artifacts:
+
+1. stdout contains exactly 131,072 TSV records: `mode<TAB>input<TAB>output<TAB>latency`. Mode is 0 or 1, input/output are signed int16, and each mode covers every signed 16-bit input exactly once.
+2. The JSON stream report contains `schema_version=1`, `input_count`, `first_accept_cycle`, `last_accept_cycle`, `input_interval_cycles=1`, `input_valid_cycles`, `latency_cycles`, `probe_end_cycle`, `valid_cycles`, `records`, and `reset`.
+   - `records` contains one `[accept_cycle,mode,input,output_cycle,output]` array per accepted input, in acceptance order.
+   - Mode alternates on every record; `input_valid_cycles` is the contiguous acceptance-cycle list, proving back-to-back II=1 with no idle input cycles.
+   - `valid_cycles` lists every `valid_out=1` cycle in order and must equal the records' output cycles.
+   - `reset` proves `active_low`, `synchronous`, `valid_out_low_after_assertion`, `valid_out_low_after_release`, and `cleared_inflight_valid`; the testbench asserts active-low `rst_n` while a valid output is in flight and checks the synchronous clearing edge.
+
+The profile rejects ignored or invalid modes, missing or duplicate mode/input records, valid gaps, idle input evidence, stale or misaligned outputs, inconsistent latency, incomplete reset evidence, and any stream/accuracy domain mismatch. It cross-checks every mixed-mode output against the separate exhaustive accuracy trace.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=multi_mode_16b` and `oracle_sha256` equals the profile file's SHA-256.
+- `input.scale=256.0`, `input.total_vectors=131072`, `input.exhaustive_per_mode=true`, and 65,536 accuracy/stream records for each of GELU and SiLU.
+- `reference.kind=builtin_fp64_activation_reference` for research; fixture overrides must be `explicit_fixture_override` with `research_use=false`.
+- `verification.mixed_mode=true`, `interleaved=true`, `ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, and `reset_clears_valid_out=true`.
+- `accuracy.aggregate` and `accuracy.per_mode.{gelu,silu}` each report active/full MSE, active/full MaxAE, active DWMSE, and `dwmse_sigma=1.5`.
+- `LUT=LUT4+TRELLIS_COMB`, FF, DSP, achieved Fmax, and latency from the same run.
+- Tool versions, target settings, commands, source hashes, and `eda_timeout_seconds=60`.
+
+A failed run removes stale metrics and writes no replacement. A passing run removes `obj_dir`, VCDs, and Python caches before atomically writing metrics. Run the focused regression suite and registered passthrough proof:
+
+```bash
+python -m unittest discover -s tests -p 'test_multi_mode*.py' -v
+tests/fixtures/multi_mode_passthrough/run.sh
+```
+
+The integration suite includes deliberately ignored-mode and gapped-stream negative controls that must fail without producing or reusing metrics. The passthrough's zero-error metrics prove mode dispatch and evidence plumbing only, not GELU or SiLU accuracy.
+
 ## Implement the experiment
 
-1. Use signed Q8.8 for 16-bit single-input operations measured by the legacy profile. For Q6.10, follow the testbench evidence contract above.
+1. Use signed Q8.8 for 16-bit single-input operations measured by the legacy profile. For Q6.10, follow the testbench evidence contract above. For unified GELU/SiLU, follow the multi-mode contract above and keep `mode` live through every pipeline stage.
 2. Drive all 65,536 input codes. Assert the expected output in the testbench.
 3. Emit one TSV record per input with input, output, and observed latency.
 4. Measure latency at the pipeline stage where the output first becomes valid. Do not add idle clock edges before sampling.
@@ -77,7 +129,7 @@ The integration suite includes a deliberately gapped stream negative control tha
 
 ## Measure
 
-1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for Q8.8 or `tools/profiles/q610_single.py` for Q6.10.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q610_single.py` for Q6.10, or `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU.
 2. Pass the top module and explicit active and full MSE limits.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.
@@ -121,4 +173,4 @@ PY
 
 `tools/measure_hw.py` is frozen after the baseline. Change experiment code, references, thresholds, and testbenches instead. A proven oracle bug needs a dedicated `tools:` commit followed by a baseline rerun. Never weaken a test, reduce vector coverage, or alter parsing to force a pass.
 
-Each `tools/profiles/<name>.py` contract is independently immutable. Add a new versioned profile for a new format or streaming contract; changes to an existing profile require a dedicated `tools:` commit, focused regression tests, and a rerun of its verified baseline. Record `profile_name` and `oracle_sha256` from the fresh metrics in `LEDGER.csv`.
+Each `tools/profiles/<name>.py` contract is independently immutable. Add a new versioned profile for a new format or streaming contract; changes to an existing profile require a dedicated `tools:` commit, focused regression tests, and a rerun of its verified baseline. Record `profile_name` and `oracle_sha256` from the fresh metrics in `LEDGER.csv`. Keep plumbing-reference overrides explicit and out of research runs.

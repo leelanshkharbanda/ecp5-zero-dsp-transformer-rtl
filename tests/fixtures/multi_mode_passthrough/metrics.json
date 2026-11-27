@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "profile_name": "multi_mode_16b",
+  "oracle_sha256": "4a28facca94b60eec29c7ed9c00b2ce0ebb52bf9036c85408c6ff29973681cc6",
+  "experiment": "multi_mode_passthrough",
+  "top": "multi_mode_passthrough",
+  "status": "pass",
+  "timestamp_utc": "2026-11-27T23:46:51Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seed": 1,
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "total_vectors": 131072,
+    "exhaustive_per_mode": true,
+    "modes": {
+      "0": "gelu",
+      "1": "silu"
+    },
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors_per_mode": {
+      "gelu": 4097,
+      "silu": 4097
+    }
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 131072,
+    "accuracy_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "unique_mode_inputs": 131072,
+    "unique_outputs": 65536,
+    "output_min_raw": -32768,
+    "output_max_raw": 32767,
+    "stream_vectors": 131072,
+    "stream_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "mixed_mode": true,
+    "interleaved": true,
+    "ii": 1,
+    "back_to_back": true,
+    "input_interval_cycles": 1,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "stream_report_sha256": "91fedf1c57a19c80b9e7f8aa7c6fb65d2ab9b54bd17aae15bedba4149646a105"
+  },
+  "reference": {
+    "kind": "explicit_fixture_override",
+    "research_use": false,
+    "path": "reference.py",
+    "sha256": "8ab87af7c19a3e614cda10e3558a5484dee6d7ded9e77ad7935578977c1126f7"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/multi_mode_passthrough.sv": "76cc86704cece0a0eeb7eec72166d22a7eb0fe2bdef1b67d2c65790fb7b30c22",
+    "tb/tb_multi_mode_passthrough.cpp": "b1080b68b37115775867f0753f6a45b1af6fecd6f01998da55e0e2c3fa4b3a99",
+    "reference.py": "8ab87af7c19a3e614cda10e3558a5484dee6d7ded9e77ad7935578977c1126f7"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module multi_mode_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/rtl/multi_mode_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/tb/tb_multi_mode_passthrough.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/nextpnr-report.json --freq 100.0 --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 2,
+  "FF": 19,
+  "DSP": 0,
+  "Fmax": 1057.08251953125,
+  "latency": 0,
+  "latency_cycles_min": 0,
+  "latency_cycles_max": 0,
+  "accuracy": {
+    "aggregate": {
+      "vectors": 131072,
+      "active_vectors": 8194,
+      "active_MSE": 0.0,
+      "full_MSE": 0.0,
+      "active_max_abs_error": 0.0,
+      "full_max_abs_error": 0.0,
+      "active_DWMSE": 0.0,
+      "dwmse_sigma": 1.5
+    },
+    "per_mode": {
+      "gelu": {
+        "vectors": 65536,
+        "active_vectors": 4097,
+        "active_MSE": 0.0,
+        "full_MSE": 0.0,
+        "active_max_abs_error": 0.0,
+        "full_max_abs_error": 0.0,
+        "active_DWMSE": 0.0,
+        "dwmse_sigma": 1.5
+      },
+      "silu": {
+        "vectors": 65536,
+        "active_vectors": 4097,
+        "active_MSE": 0.0,
+        "full_MSE": 0.0,
+        "active_max_abs_error": 0.0,
+        "full_max_abs_error": 0.0,
+        "active_DWMSE": 0.0,
+        "dwmse_sigma": 1.5
+      }
+    }
+  }
+}

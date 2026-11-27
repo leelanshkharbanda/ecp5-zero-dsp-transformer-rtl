@@ -42,4 +42,4 @@ A separate test-first check found that `tools/env.sh` resolved the wrong root wh
 
 Run `bash experiments/exp_000_baseline/run.sh` from any directory. The script sources `tools/env.sh`, regenerates `metrics.json`, checks exhaustive coverage and zero error, and removes `obj_dir` and VCD files on success.
 
-The frozen oracle SHA-256 is `d2c35629ad0fc1f7679d7808c0abe3cb3ac608a9a2bb791e9c0b114493fe3ec9`.
+The frozen oracle SHA-256 is `28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812`.

@@ -3,7 +3,7 @@
   "experiment": "exp_000_baseline",
   "top": "baseline_relu",
   "status": "pass",
-  "timestamp_utc": "2026-11-27T01:17:57Z",
+  "timestamp_utc": "2026-11-27T02:20:45Z",
   "target": {
     "device": "ECP5-25K",
     "package": "CABGA381",

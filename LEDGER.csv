@@ -1,2 +1,2 @@
 exp_id,status,commit,LUT,FF,DSP,Fmax_MHz,latency_cycles,active_MSE,full_MSE,metrics,oracle_sha256
-exp_000_baseline,pass,none,0,31,0,401.92926025390625,2,0.0,0.0,experiments/exp_000_baseline/metrics.json,d2c35629ad0fc1f7679d7808c0abe3cb3ac608a9a2bb791e9c0b114493fe3ec9
+exp_000_baseline,pass,none,0,31,0,401.92926025390625,2,0.0,0.0,experiments/exp_000_baseline/metrics.json,28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812

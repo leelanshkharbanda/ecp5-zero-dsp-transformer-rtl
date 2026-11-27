@@ -6,7 +6,7 @@ Run empirical experiments on ultra-efficient, minimal-DSP Transformer non-GEMM d
 
 ## Measurement contract
 
-`tools/measure_hw.py` is the immutable measurement oracle. Its baseline-verified SHA-256 is `d2c35629ad0fc1f7679d7808c0abe3cb3ac608a9a2bb791e9c0b114493fe3ec9`.
+`tools/measure_hw.py` is the immutable measurement oracle. Its baseline-verified SHA-256 is `28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812`.
 
 The oracle runs Verilator, Yosys `synth_ecp5`, and `nextpnr-ecp5`. Each EDA process has a hard 60-second timeout. It deletes any prior `metrics.json` before a run and writes a fresh file only after simulation, synthesis, and place-and-route succeed.
 

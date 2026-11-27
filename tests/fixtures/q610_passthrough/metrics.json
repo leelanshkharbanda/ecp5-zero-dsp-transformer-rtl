@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "profile_name": "q610_single",
+  "oracle_sha256": "1b9e3c5861ad5e775f3a77465f4c22ff2e1305183d2c2bf837fb5450e9fea493",
+  "experiment": "q610_passthrough",
+  "top": "q610_passthrough",
+  "status": "pass",
+  "timestamp_utc": "2026-11-27T23:00:33Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seed": 1,
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q6.10",
+    "width": 16,
+    "scale": 1024.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 16385
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 65536,
+    "unique_inputs": 65536,
+    "unique_outputs": 65536,
+    "output_min_raw": -32768,
+    "output_max_raw": 32767,
+    "stream_vectors": 65536,
+    "unique_stream_inputs": 65536,
+    "stream_first_accept_cycle": 0,
+    "stream_last_accept_cycle": 65535,
+    "input_interval_cycles": 1,
+    "ii": 1,
+    "back_to_back": true,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "stream_report_sha256": "ed369b8a8c688f122eaaab4d57f072647c143ea1b5593500647e74337ef8d538"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/q610_passthrough.sv": "fadc99271a33618b047768ac8c67c78c0ae45c39573b87f7bf176d986aae3b16",
+    "tb/tb_q610_passthrough.cpp": "b0323c897083bdc1ecd8280753a185fe4e694e67f5e10a1682157926d81111a3",
+    "reference.py": "b25e7d8f6988aafccfd64b14a845dd9306f69e2533b637a6c5f967fe887d8dfb"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module q610_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/rtl/q610_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/tb/tb_q610_passthrough.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/nextpnr-report.json --freq 100.0 --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 1,
+  "FF": 34,
+  "DSP": 0,
+  "Fmax": 975.6098022460938,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "vectors": 65536,
+  "active_vectors": 16385,
+  "active_MSE": 0.0,
+  "full_MSE": 0.0,
+  "active_max_abs_error": 0.0,
+  "full_max_abs_error": 0.0,
+  "active_DWMSE": 0.0,
+  "dwmse_sigma": 1.5
+}

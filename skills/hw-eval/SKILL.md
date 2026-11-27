@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with the immutable measurement oracle. Use when creating RTL candidates, checking exhaustive accuracy, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
+description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy and II=1 streaming, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -12,10 +12,64 @@ description: Run or review ECP5 25k hardware experiments with the immutable meas
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
 4. Write the falsifiable predicate and both MSE limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8, or `tools/profiles/q610_single.py` for signed Q6.10 with II=1 evidence.
+
+## Q6.10 single-input profile
+
+Use `q610_single` for signed 16-bit Q6.10 operations. It fixes the scale at 1024.0, drives all 65,536 codes, and measures the active range `[-8,+8]` plus the full range.
+
+```bash
+source tools/env.sh
+python tools/profiles/q610_single.py EXPERIMENT \
+  --top TOP \
+  --package CABGA381 \
+  --freq 100.0 \
+  --seed 1 \
+  --max-active-mse LIMIT \
+  --max-full-mse LIMIT \
+  --max-active-max-abs-error LIMIT
+```
+
+The frequency constraint defaults to `--freq 100.0`. A routed result below 100 MHz remains reportable; add `--min-fmax MHZ` only when the experiment explicitly declares a speed predicate. Accuracy predicates are optional and must be declared before implementation. Every Verilator, Yosys, and nextpnr invocation has a hard 60-second timeout.
+
+### Testbench evidence contract
+
+The C++ testbench receives `+stream_report=PATH` from the profile and writes two fresh artifacts:
+
+1. stdout contains exactly 65,536 unique TSV records: `input<TAB>output<TAB>latency`. Inputs and outputs are signed int16; the input set is exhaustive.
+2. The JSON stream report contains `schema_version=1`, `input_count`, `first_accept_cycle`, `last_accept_cycle`, `input_interval_cycles=1`, `latency_cycles`, `probe_end_cycle`, `valid_cycles`, `records`, and `reset`.
+   - `records` contains one `[accept_cycle,input,output_cycle,output]` array per accepted input, in acceptance order.
+   - `valid_cycles` lists every cycle with `valid_out=1`, in order, and must equal the records' output cycles.
+   - The burst accepts one input every cycle with contiguous acceptance cycles and no idle input cycles.
+   - `reset` proves `active_low`, `synchronous`, `valid_out_low_after_assertion`, `valid_out_low_after_release`, and `cleared_inflight_valid`; the testbench asserts active-low `rst_n` while a valid output is in flight and checks the synchronous clearing edge.
+
+The profile independently rejects missing or duplicate records, int16/cycle range violations, valid gaps, output-cycle or input/output misalignment, incomplete reset evidence, and any report whose claims do not prove II=1. It cross-checks every stream output and its latency against the exhaustive accuracy trace.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=q610_single` and `oracle_sha256` equals the profile file's SHA-256.
+- `input.scale=1024.0`, `input.exhaustive=true`, and 65,536 accuracy and stream vectors.
+- `verification.ii=1`, `back_to_back=true`, `valid_gaps=0`, and `reset_clears_valid_out=true`.
+- `LUT=LUT4+TRELLIS_COMB`, FF, DSP, achieved Fmax, and latency from the same run.
+- `active_MSE`, `full_MSE`, `active_max_abs_error`, and `active_DWMSE`; DWMSE normalizes Gaussian input-PDF weights with sigma 1.5 over the active samples.
+- Tool versions, target settings, commands, source hashes, and `eda_timeout_seconds=60`.
+
+A failed run removes stale metrics and writes no replacement. A passing run removes `obj_dir`, VCDs, and Python caches before atomically writing metrics.
+
+Run the focused regression suite and the registered passthrough proof:
+
+```bash
+python -m unittest discover -s tests -p 'test_q610*.py' -v
+tests/fixtures/q610_passthrough/run.sh
+```
+
+The integration suite includes a deliberately gapped stream negative control that must fail without producing or reusing metrics.
 
 ## Implement the experiment
 
-1. Use signed Q8.8 for 16-bit single-input operations.
+1. Use signed Q8.8 for 16-bit single-input operations measured by the legacy profile. For Q6.10, follow the testbench evidence contract above.
 2. Drive all 65,536 input codes. Assert the expected output in the testbench.
 3. Emit one TSV record per input with input, output, and observed latency.
 4. Measure latency at the pipeline stage where the output first becomes valid. Do not add idle clock edges before sampling.
@@ -23,7 +77,7 @@ description: Run or review ECP5 25k hardware experiments with the immutable meas
 
 ## Measure
 
-1. Call `tools/measure_hw.py` through the experiment `run.sh`.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for Q8.8 or `tools/profiles/q610_single.py` for Q6.10.
 2. Pass the top module and explicit active and full MSE limits.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.
@@ -66,3 +120,5 @@ PY
 ## Protect the oracle
 
 `tools/measure_hw.py` is frozen after the baseline. Change experiment code, references, thresholds, and testbenches instead. A proven oracle bug needs a dedicated `tools:` commit followed by a baseline rerun. Never weaken a test, reduce vector coverage, or alter parsing to force a pass.
+
+Each `tools/profiles/<name>.py` contract is independently immutable. Add a new versioned profile for a new format or streaming contract; changes to an existing profile require a dedicated `tools:` commit, focused regression tests, and a rerun of its verified baseline. Record `profile_name` and `oracle_sha256` from the fresh metrics in `LEDGER.csv`.

@@ -1,73 +1,49 @@
 # Insights
 
-## Baseline evidence
+## Evidence scope
 
-Measured. The complete Verilator, Yosys, and nextpnr flow produced fresh baseline metrics and removed its build directory. The result is recorded in `experiments/exp_000_baseline/metrics.json`.
+The ledger contains eight passing experiments. Each measured 16-bit single-input operation covers all 65,536 signed Q8.8 inputs and reports active-range and full-range FP64 MSE. The values below come from the corresponding verified `metrics.json` files.
 
-Measured. Exhaustive simulation covered 65,536 unique inputs and produced 32,768 unique outputs. The baseline has zero active and full MSE.
+## Measured activation frontiers
 
-Inference. Input-dependent outputs and retained flip-flops rule out total datapath removal. The resource counts alone do not show which ECP5 control resources absorbed the ReLU sign logic.
+| Operation | Candidate | LUT | FF | DSP | Fmax MHz | Latency cycles | Active MSE | Full MSE |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GELU | `exp_001_gelu_piecewise_quadratic` | 156 | 71 | 0 | 42.46104049682617 | 3 | 3.18598019683282e-05 | 1.9917237650183197e-06 |
+| GELU | `exp_002_gelu_shift_add_polynomial` | 936 | 111 | 0 | 99.00989532470703 | 3 | 8.091800242909487e-06 | 5.058609862548855e-07 |
+| GELU | `exp_004_gelu_piecewise_linear` | 134 | 61 | 0 | 92.91090393066406 | 3 | 1.4368495114337762e-05 | 8.982501904822055e-07 |
+| GELU | `exp_006_gelu_piecewise_linear_narrow` | 112 | 51 | 0 | 59.171600341796875 | 3 | 6.978275782625264e-05 | 4.362487164522661e-06 |
+| SiLU | `exp_003_silu_piecewise_quadratic` | 228 | 82 | 0 | 36.65151596069336 | 3 | 5.7560152152067276e-05 | 3.630134750947924e-06 |
+| SiLU | `exp_005_silu_piecewise_linear` | 211 | 61 | 0 | 85.80008697509766 | 3 | 4.137895807156859e-05 | 2.618563215489502e-06 |
+| SiLU | `exp_007_silu_piecewise_linear_narrow` | 151 | 51 | 0 | 50.06759262084961 | 3 | 7.478062003115406e-05 | 4.706676756877772e-06 |
 
-## Timing requirement
+The GELU resource frontier is `exp_006_gelu_piecewise_linear_narrow` at 112 LUTs and 51 FFs. The SiLU resource frontier is `exp_007_silu_piecewise_linear_narrow` at 151 LUTs and 51 FFs. Both use 0 DSPs and 3 cycles.
 
-Measured. The output-register-only attempt reached nextpnr without an achieved frequency because the design had no interior timing path.
+The GELU accuracy frontier is `exp_002_gelu_shift_add_polynomial` at 8.091800242909487e-06 active MSE and 5.058609862548855e-07 full MSE, but it uses 936 LUTs. For SiLU, `exp_005_silu_piecewise_linear` has lower LUT, FF, and MSE values than `exp_003_silu_piecewise_quadratic` under the copied contract. The narrow SiLU candidate trades higher MSE for fewer resources.
 
-Rule. Give timing baselines an internal register stage. A design with only input-to-register and register-to-output paths cannot validate register-to-register timing.
+## Polynomial comparison
 
-## Latency requirement
+The matched GELU comparison uses the same FP64 reference, Q8.8 format, target, package, frequency constraint, seed, and error limits. The polynomial uses 936 LUTs versus 156 LUTs for the piecewise-quadratic candidate. Both use 0 DSPs and 3 cycles.
 
-Measured. Extra idle clock edges in the first testbench made the apparent latency exceed the implemented pipeline depth.
+The polynomial lowers active MSE from 3.18598019683282e-05 to 8.091800242909487e-06 and full MSE from 1.9917237650183197e-06 to 5.058609862548855e-07. Its explicit shift-add multipliers and coefficient adders cost more LUTs. The later piecewise-linear candidates reach 134 LUTs and 112 LUTs, so the polynomial is an accuracy option rather than the resource frontier.
 
-Rule. Sample at the stage where the output first becomes valid. Keep a stability check, but exclude idle edges from latency.
+## Precision tradeoff
 
-## Piecewise-quadratic GELU
+For GELU, `exp_004_gelu_piecewise_linear` uses 134 LUTs and 61 FFs with 1.4368495114337762e-05 active MSE and 8.982501904822055e-07 full MSE. `exp_006_gelu_piecewise_linear_narrow` uses 112 LUTs and 51 FFs with 6.978275782625264e-05 active MSE and 4.362487164522661e-06 full MSE.
 
-Measured. `exp_001_gelu_piecewise_quadratic` passes every fixed resource, accuracy, and latency predicate under the repaired oracle. Evidence is in `experiments/exp_001_gelu_piecewise_quadratic/metrics.json`.
+For SiLU, `exp_005_silu_piecewise_linear` uses 211 LUTs and 61 FFs with 4.137895807156859e-05 active MSE and 2.618563215489502e-06 full MSE. `exp_007_silu_piecewise_linear_narrow` uses 151 LUTs and 51 FFs with 7.478062003115406e-05 active MSE and 4.706676756877772e-06 full MSE.
 
-Inference. Sign sharing, linear tails, a 6-bit local coordinate, and shift-add products can meet this candidate's active and full MSE limits without DSPs. The matched shift-add polynomial comparison appears below.
+All four candidates use 0 DSPs and 3 cycles. The narrow RTL reduces correction and active arithmetic widths, then registers the input before the arithmetic. This removes the duplicate full-width magnitude pipeline while keeping the external Q8.8 interface. The measurements support a resource-for-error tradeoff within the predeclared limits. They do not show that precision can shrink further without another accuracy cost.
 
-## Shift-add polynomial GELU
+## Timing evidence
 
-Measured. `exp_002_gelu_shift_add_polynomial` passes the copied active and full MSE limits with 0 DSPs and latency 3. Evidence is in `experiments/exp_002_gelu_shift_add_polynomial/metrics.json`.
+Each Fmax value is one nextpnr route result for ECP5-25K, CABGA381, a 25.0 MHz constraint, and seed 1. No repeated-seed or repeated-route spread was collected. These values cannot rank candidate speed.
 
-Measured. The polynomial uses 936 LUTs, compared with exp_001's 156 LUTs. Both candidates use 0 DSPs and 3 cycles under the same oracle and target settings.
+The first `exp_006` schedule placed the arithmetic outside the interior register path, so its timing result did not measure the datapath. The final schedule and its fresh `metrics.json` supersede that run. Future timing claims need unchanged RTL, repeated routes, and a reported spread.
 
-Inference. Explicit shift-add multipliers for the polynomial powers cost more LUTs than the piecewise-quadratic construction. The piecewise-quadratic unit is more LUT-efficient at the matched error limits. Lower polynomial MSE does not reverse the resource result.
+## Top 3 Buildable Post-Research Projects
 
-## Piecewise-quadratic SiLU
+1. Build a mode-selected GELU/SiLU core and test shared range reduction, interpolation, sign correction, and registers. Start from the verified separate RTL at `experiments/exp_006_gelu_piecewise_linear_narrow/rtl/gelu_piecewise_linear_narrow.sv` and `experiments/exp_007_silu_piecewise_linear_narrow/rtl/silu_piecewise_linear_narrow.sv`. Measurements verify only the separate single-input functions. A unified core, mode mux, multi-input schedule, resource total, latency, and accuracy remain unmeasured.
 
-Measured. `exp_003_silu_piecewise_quadratic` passes exp_001's copied active and full MSE limits with 228 LUTs, 82 FFs, 0 DSPs, and latency 3. Evidence is in `experiments/exp_003_silu_piecewise_quadratic/metrics.json`.
+2. Build a Softmax exp and reciprocal datapath with explicit shift-add arithmetic and registered stages. Use `experiments/exp_002_gelu_shift_add_polynomial/rtl/gelu_shift_add_polynomial.sv` and `experiments/exp_006_gelu_piecewise_linear_narrow/rtl/gelu_piecewise_linear_narrow.sv` as verified implementation references. Their measurements cover GELU only. The exp input and output representation, full-range behavior, reciprocal zero and near-zero behavior, and Softmax error remain unmeasured.
 
-Inference. The low-LUT GELU construction transfers to SiLU when the positive approximation uses unit-interval quadratics, shares constants between signs, and switches to linear tails at `|x| = 8`. The SiLU unit costs more LUTs and FFs than exp_001's GELU unit. A unified SiLU/GELU datapath remains unmeasured.
-
-## Piecewise-linear GELU
-
-Measured. `exp_004_gelu_piecewise_linear` passes the strict sub-156-LUT hypothesis with 134 LUTs, 61 FFs, 0 DSPs, and latency 3. Active MSE is 1.4368495114337762e-05 and full MSE is 8.982501904822055e-07. Evidence is in `experiments/exp_004_gelu_piecewise_linear/metrics.json`.
-
-Inference. Approximating `|x| - GELU(|x|)` instead of GELU directly keeps the interpolated values small. Four power-of-two segments, a 6-bit local coordinate, and constant shift-add slopes reduce the arithmetic width while preserving the copied error limits. The final 16-bit subtraction and tail mux remain. The measurement does not attribute individual LUT counts to those blocks.
-
-## Piecewise-linear SiLU
-
-Measured. `exp_005_silu_piecewise_linear` passes the strict sub-228-LUT hypothesis with 211 LUTs, 61 FFs, 0 DSPs, and latency 3. Active MSE is 4.137895807156859e-05 and full MSE is 2.618563215489502e-06. Evidence is in `experiments/exp_005_silu_piecewise_linear/metrics.json`.
-
-Inference. Approximating `z - SiLU(z)` keeps the interpolated correction small. Five power-of-two segments, a 6-bit local coordinate, and constant shift-add slopes meet the copied limits with fewer LUTs than the piecewise-quadratic SiLU unit. The identity `SiLU(-z) = -d(z)` shares the correction between signs. The final 16-bit subtraction and tail mux remain. The measurement does not attribute individual LUT counts to those blocks.
-
-## Narrow piecewise-linear GELU
-
-Measured. `exp_006_gelu_piecewise_linear_narrow` passes both strict resource targets with 112 LUTs, 51 FFs, 0 DSPs, 59.171600341796875 MHz, and latency 3. Active MSE is 6.978275782625264e-05 and full MSE is 4.362487164522661e-06. Evidence is in `experiments/exp_006_gelu_piecewise_linear_narrow/metrics.json`.
-
-Inference. A signed Q2.5 7-bit correction and 11-bit active arithmetic retain the copied error limits. Registering the input before the arithmetic removes the duplicate full-width magnitude pipeline. The measured 51 FFs match one 16-bit input register, two 16-bit result registers, and three valid registers. The run does not attribute individual LUT counts to each block.
-
-## Narrow piecewise-linear SiLU
-
-Measured. `exp_007_silu_piecewise_linear_narrow` passes both strict resource targets with 151 LUTs, 51 FFs, 0 DSPs, 50.06759262084961 MHz, and latency 3. Active MSE is 7.478062003115406e-05 and full MSE is 4.706676756877772e-06. Evidence is in `experiments/exp_007_silu_piecewise_linear_narrow/metrics.json`.
-
-Inference. A signed Q2.6 8-bit correction and 12-bit active arithmetic retain the copied SiLU error limits. Registering the input before the arithmetic removes the duplicate full-width magnitude pipeline. The measured 51 FFs match one 16-bit input register, two 16-bit result registers, and three valid registers. The run does not attribute individual LUT counts to each block.
-
-## LUT accounting
-
-Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
-
-## Research status
-
-Four GELU candidates and three SiLU candidates have passed their absolute predicates. The GELU frontier is exp_006's narrow piecewise-linear unit at 112 LUTs and 51 FFs. The SiLU frontier is exp_007's narrow piecewise-linear unit at 151 LUTs and 51 FFs. The SiLU results establish three separate constructions, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.
+3. Build an RMSNorm vector block around verified fixed-point activation stages. Candidate per-lane RTL is `experiments/exp_006_gelu_piecewise_linear_narrow/rtl/gelu_piecewise_linear_narrow.sv` and `experiments/exp_007_silu_piecewise_linear_narrow/rtl/silu_piecewise_linear_narrow.sv`. These files verify single-input GELU and SiLU behavior, not vector accumulation or normalization. RMSNorm vector coverage, LUT and FF counts, latency, and vector-level error remain unmeasured.

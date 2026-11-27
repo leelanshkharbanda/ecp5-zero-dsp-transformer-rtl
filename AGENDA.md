@@ -52,6 +52,12 @@ The matched comparison uses the same FP64 reference, Q8.8 format, target, packag
 
 The exp_001 construction transfers to SiLU with linear tails and constants shared between signs. It meets every fixed gate but uses more LUTs and FFs than exp_001's GELU unit. This establishes feasibility, not equal cost or a shared SiLU/GELU datapath.
 
+## Experiment 004 status
+
+`exp_004_gelu_piecewise_linear` passes the strict hypothesis of fewer than 156 LUTs under exp_001's copied contract. The fresh measurement is 134 LUTs, 61 FFs, 0 DSPs, and 92.91090393066406 MHz. Latency is 3 cycles. Active MSE is 1.4368495114337762e-05. Full MSE is 8.982501904822055e-07. Exhaustive simulation covers all 65,536 signed inputs. Evidence is in `experiments/exp_004_gelu_piecewise_linear/metrics.json`.
+
+The candidate approximates the small correction `|x| - GELU(|x|)` with four lines and shares the result between signs. It uses 134 LUTs versus exp_001's 156 LUTs at 0 DSPs and 3 cycles under the same error limits. This is the new GELU LUT frontier. The routed Fmax is a single result, not a comparative speed claim.
+
 ## Experiment sequence
 
 1. Pick one open question and write a falsifiable resource, error, and latency predicate.

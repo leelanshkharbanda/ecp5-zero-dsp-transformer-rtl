@@ -40,10 +40,16 @@ Measured. `exp_003_silu_piecewise_quadratic` passes exp_001's copied active and 
 
 Inference. The low-LUT GELU construction transfers to SiLU when the positive approximation uses unit-interval quadratics, shares constants between signs, and switches to linear tails at `|x| = 8`. The SiLU unit costs more LUTs and FFs than exp_001's GELU unit. A unified SiLU/GELU datapath remains unmeasured.
 
+## Piecewise-linear GELU
+
+Measured. `exp_004_gelu_piecewise_linear` passes the strict sub-156-LUT hypothesis with 134 LUTs, 61 FFs, 0 DSPs, and latency 3. Active MSE is 1.4368495114337762e-05 and full MSE is 8.982501904822055e-07. Evidence is in `experiments/exp_004_gelu_piecewise_linear/metrics.json`.
+
+Inference. Approximating `|x| - GELU(|x|)` instead of GELU directly keeps the interpolated values small. Four power-of-two segments, a 6-bit local coordinate, and constant shift-add slopes reduce the arithmetic width while preserving the copied error limits. The final 16-bit subtraction and tail mux remain. The measurement does not attribute individual LUT counts to those blocks.
+
 ## LUT accounting
 
 Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
 
 ## Research status
 
-Two GELU candidates and one SiLU candidate have passed their absolute predicates. The matched GELU comparison favors the piecewise-quadratic unit on LUT count. The SiLU result establishes transfer of the construction, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.
+Three GELU candidates and one SiLU candidate have passed their absolute predicates. The GELU LUT frontier is exp_004's piecewise-linear unit at 134 LUTs. The SiLU result establishes transfer of the piecewise-quadratic construction, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.

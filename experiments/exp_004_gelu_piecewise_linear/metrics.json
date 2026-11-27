@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "experiment": "exp_004_gelu_piecewise_linear",
+  "top": "gelu_piecewise_linear",
+  "status": "pass",
+  "timestamp_utc": "2026-11-27T03:54:03Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 25.0,
+    "seed": 1
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 4097
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "unique_inputs": 65536,
+    "unique_outputs": 32765,
+    "output_min_raw": -43,
+    "output_max_raw": 32767
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/gelu_piecewise_linear.sv": "703cc21c4f647e776d2c74917c3f94a11bdf9adef3b70e84211019d4390381e2",
+    "tb/tb_gelu.cpp": "a568db1a4b8d4449ce95cd64a2ad6ad95a35f93b5b1d5c0fdcdca4090db7b528",
+    "reference.py": "52bb61233516868d210ba008860f96c26523a6529bf28a2090c0f8ad3455b7f2"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --top-module gelu_piecewise_linear --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/rtl/gelu_piecewise_linear.sv /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/tb/tb_gelu.cpp",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/experiments/exp_004_gelu_piecewise_linear/obj_dir/nextpnr-report.json --freq 25.0 --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 134,
+  "FF": 61,
+  "DSP": 0,
+  "Fmax": 92.91090393066406,
+  "latency": 3,
+  "latency_cycles_min": 3,
+  "latency_cycles_max": 3,
+  "vectors": 65536,
+  "active_vectors": 4097,
+  "active_MSE": 1.4368495114337762e-05,
+  "full_MSE": 8.982501904822055e-07,
+  "active_max_abs_error": 0.01805855591222505,
+  "full_max_abs_error": 0.01805855591222505
+}

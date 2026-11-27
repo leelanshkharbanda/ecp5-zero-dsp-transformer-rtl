@@ -20,7 +20,7 @@ A proven oracle bug requires a dedicated `tools:` commit and a baseline rerun. N
 
 ## Verified evidence
 
-Only the nine passing experiments below belong in the verified evidence set. `LEDGER.csv` matches their `metrics.json` values, source hashes, exhaustive coverage, and oracle hash.
+Only the ten passing experiments below belong in the verified evidence set. `LEDGER.csv` matches their `metrics.json` values, source hashes, exhaustive coverage, and oracle hash.
 
 | Experiment | Construction | LUT | FF | DSP | Fmax MHz | Latency cycles | Active MSE | Full MSE | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,16 +33,17 @@ Only the nine passing experiments below belong in the verified evidence set. `LE
 | `exp_006_gelu_piecewise_linear_narrow` | GELU narrow piecewise linear | 112 | 51 | 0 | 59.171600341796875 | 3 | 6.978275782625264e-05 | 4.362487164522661e-06 | `experiments/exp_006_gelu_piecewise_linear_narrow/metrics.json` |
 | `exp_007_silu_piecewise_linear_narrow` | SiLU narrow piecewise linear | 151 | 51 | 0 | 50.06759262084961 | 3 | 7.478062003115406e-05 | 4.706676756877772e-06 | `experiments/exp_007_silu_piecewise_linear_narrow/metrics.json` |
 | `exp_008_gelu_piecewise_linear_ultra_narrow` | GELU ultra-narrow piecewise linear | 79 | 34 | 0 | 49.81816482543945 | 2 | 4.6883068405997194e-05 | 2.9309071542262345e-06 | `experiments/exp_008_gelu_piecewise_linear_ultra_narrow/metrics.json` |
+| `exp_009_silu_piecewise_linear_ultra_narrow` | SiLU ultra-narrow piecewise linear | 113 | 34 | 0 | 48.797149658203125 | 2 | 8.594727284559059e-05 | 5.404762947379886e-06 | `experiments/exp_009_silu_piecewise_linear_ultra_narrow/metrics.json` |
 
-The lowest measured GELU LUT and FF counts are in `exp_008`. The lowest measured SiLU LUT and FF counts are in `exp_007`. `INSIGHTS.md` records the matched polynomial comparison, precision tradeoff, and timing limits.
+The lowest measured GELU LUT and FF counts are in `exp_008`. The lowest measured SiLU LUT and FF counts are in `exp_009`. Both use 0 DSPs and 2-cycle latency. `INSIGHTS.md` records the matched polynomial comparison, precision tradeoff, and timing limits.
 
 No verified result covers a unified GELU/SiLU core, a mode-selected or multi-input unit, Softmax exp, reciprocal, or RMSNorm. Separate single-input activation results do not establish those capabilities.
 
 ## Next falsifiable questions
 
-1. Can one mode-selected, multi-input GELU/SiLU unit share range reduction, interpolation, sign correction, and registers while using fewer total LUTs and no more latency than the separate `exp_008` and `exp_007` cores at equal active and full MSE limits? Compare against both verified cores, check each mode over all 65,536 inputs, and add mixed-mode sequences. Reject the sharing claim if mux or control cost erases the resource win or either mode misses an error limit.
+1. Can one mode-selected, multi-input GELU/SiLU unit share range reduction, interpolation, sign correction, and registers while using fewer total LUTs and no more latency than the separate `exp_008` and `exp_009` cores at equal active and full MSE limits? Compare against both verified cores, check each mode over all 65,536 inputs, and add mixed-mode sequences. Reject the sharing claim if mux or control cost erases the resource win or either mode misses an error limit.
 
-2. Can narrower correction or local-coordinate formats beat 79 LUTs and 34 FFs for GELU or 151 LUTs and 51 FFs for SiLU while retaining the copied dual-range MSE limits and 3-cycle latency? Declare widths and strict resource predicates before RTL. A verified resource miss is a negative result, not a reason to change the limits.
+2. Can narrower correction or local-coordinate formats beat 113 LUTs and 34 FFs for SiLU or 79 LUTs and 34 FFs for GELU while retaining the copied dual-range MSE limits and 2-cycle latency? Declare widths and strict resource predicates before RTL. A verified resource miss is a negative result, not a reason to change the limits.
 
 3. What input and output representation makes Softmax exp cover its required full range without overflow or silent saturation? Declare the domain, fixed-point format, range reduction, tail behavior, and FP64 error metric before implementation. Reject a representation that cannot exercise the declared tails.
 
@@ -50,7 +51,7 @@ No verified result covers a unified GELU/SiLU core, a mode-selected or multi-inp
 
 5. Can RMSNorm meet vector-level FP64 error and latency limits with fewer LUTs and FFs than a fixed-point accumulation baseline? First declare vector width, accumulation format, coverage, and normalization reference, then compare block floating point. Single-input activation metrics do not answer this question.
 
-6. Do the finalist Fmax results repeat across nextpnr seeds? Rerun unchanged `exp_007` and `exp_008` RTL over a predeclared seed set and report the spread. Until then, keep each Fmax as a single route result and make no speed ranking.
+6. Do the finalist Fmax results repeat across nextpnr seeds? Rerun unchanged `exp_008` and `exp_009` RTL over a predeclared seed set and report the spread. Until then, keep each Fmax as a single route result and make no speed ranking.
 
 7. Can a polynomial or hybrid GELU design keep `exp_002` accuracy while beating the piecewise-linear resource frontier? Match the reference, ranges, target, latency, and error limits. Reject the resource claim if the equal-error candidate uses more LUTs than `exp_008`.
 

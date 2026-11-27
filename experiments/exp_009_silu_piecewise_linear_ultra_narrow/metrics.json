@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "experiment": "exp_009_silu_piecewise_linear_ultra_narrow",
+  "top": "silu_piecewise_linear_ultra_narrow",
+  "status": "pass",
+  "timestamp_utc": "2026-11-27T07:06:04Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 25.0,
+    "seed": 1
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 4097
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "unique_inputs": 65536,
+    "unique_outputs": 32705,
+    "output_min_raw": -72,
+    "output_max_raw": 32767
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/silu_piecewise_linear_ultra_narrow.sv": "2a0dfd76c36a769f598bbe9333b020da6b30e31bd3a3df80a7a8bb9ea36dc56a",
+    "tb/tb_silu.cpp": "a30f6df1dd948c34b3782efe91637350b41fdb38c88796b58aa6034dbe0ae842",
+    "reference.py": "281daafcd07737995a66c3ef2bebdd35bb1819df7c5057c7fb82f5ee73e41018"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --top-module silu_piecewise_linear_ultra_narrow --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/rtl/silu_piecewise_linear_ultra_narrow.sv /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/tb/tb_silu.cpp",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/experiments/exp_009_silu_piecewise_linear_ultra_narrow/obj_dir/nextpnr-report.json --freq 25.0 --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 113,
+  "FF": 34,
+  "DSP": 0,
+  "Fmax": 48.797149658203125,
+  "latency": 2,
+  "latency_cycles_min": 2,
+  "latency_cycles_max": 2,
+  "vectors": 65536,
+  "active_vectors": 4097,
+  "active_MSE": 8.594727284559059e-05,
+  "full_MSE": 5.404762947379886e-06,
+  "active_max_abs_error": 0.02754041421009347,
+  "full_max_abs_error": 0.02754041421009347
+}

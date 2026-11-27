@@ -64,6 +64,12 @@ The candidate approximates the small correction `|x| - GELU(|x|)` with four line
 
 The candidate approximates `|x| - SiLU(|x|)` with five lines and shares the correction between signs through `SiLU(-z) = -d(z)`. It uses 211 LUTs versus exp_003's 228 LUTs at 0 DSPs and 3 cycles under the same reference, format, target, seed, and error limits. This is the new SiLU LUT frontier. The routed Fmax is a single result, not a comparative speed claim.
 
+## Experiment 006 status
+
+`exp_006_gelu_piecewise_linear_narrow` passes both strict resource targets under exp_004's copied contract. The fresh measurement is 112 LUTs, 51 FFs, 0 DSPs, and 59.171600341796875 MHz. Latency is 3 cycles. Active MSE is 6.978275782625264e-05. Full MSE is 4.362487164522661e-06. Exhaustive simulation covers all 65,536 signed inputs. Evidence is in `experiments/exp_006_gelu_piecewise_linear_narrow/metrics.json`.
+
+The candidate uses a signed Q2.5 7-bit correction, 6-bit local coordinates, and 11-bit active arithmetic. It registers the input before the arithmetic and uses one result register and one output register, avoiding a duplicate full-width magnitude pipeline. It uses 112 LUTs and 51 FFs versus exp_004's 134 LUTs and 61 FFs at 0 DSPs and 3 cycles. This is the new GELU LUT and FF frontier. The routed Fmax is a single result, not a comparative speed claim.
+
 ## Experiment sequence
 
 1. Pick one open question and write a falsifiable resource, error, and latency predicate.

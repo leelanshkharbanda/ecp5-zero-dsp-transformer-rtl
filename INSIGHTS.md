@@ -52,10 +52,16 @@ Measured. `exp_005_silu_piecewise_linear` passes the strict sub-228-LUT hypothes
 
 Inference. Approximating `z - SiLU(z)` keeps the interpolated correction small. Five power-of-two segments, a 6-bit local coordinate, and constant shift-add slopes meet the copied limits with fewer LUTs than the piecewise-quadratic SiLU unit. The identity `SiLU(-z) = -d(z)` shares the correction between signs. The final 16-bit subtraction and tail mux remain. The measurement does not attribute individual LUT counts to those blocks.
 
+## Narrow piecewise-linear GELU
+
+Measured. `exp_006_gelu_piecewise_linear_narrow` passes both strict resource targets with 112 LUTs, 51 FFs, 0 DSPs, 59.171600341796875 MHz, and latency 3. Active MSE is 6.978275782625264e-05 and full MSE is 4.362487164522661e-06. Evidence is in `experiments/exp_006_gelu_piecewise_linear_narrow/metrics.json`.
+
+Inference. A signed Q2.5 7-bit correction and 11-bit active arithmetic retain the copied error limits. Registering the input before the arithmetic removes the duplicate full-width magnitude pipeline. The measured 51 FFs match one 16-bit input register, two 16-bit result registers, and three valid registers. The run does not attribute individual LUT counts to each block.
+
 ## LUT accounting
 
 Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
 
 ## Research status
 
-Three GELU candidates and two SiLU candidates have passed their absolute predicates. The GELU LUT frontier is exp_004's piecewise-linear unit at 134 LUTs. The SiLU LUT frontier is exp_005's piecewise-linear unit at 211 LUTs. The SiLU results establish two separate constructions, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.
+Four GELU candidates and two SiLU candidates have passed their absolute predicates. The GELU frontier is exp_006's narrow piecewise-linear unit at 112 LUTs and 51 FFs. The SiLU LUT frontier is exp_005's piecewise-linear unit at 211 LUTs. The SiLU results establish two separate constructions, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.

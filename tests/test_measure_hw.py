@@ -36,6 +36,63 @@ class YosysParsingTests(unittest.TestCase):
                 {"LUT": 7, "FF": 9, "DSP": 0},
             )
 
+    def test_counts_generic_lut4_cells(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "synth.log"
+            log.write_text(
+                "5. Printing statistics.\n"
+                "=== combinational ===\n"
+                "       7 cells\n"
+                "       5   LUT4\n"
+                "       2   TRELLIS_FF\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                parse_yosys_resources(log),
+                {"LUT": 5, "FF": 2, "DSP": 0},
+            )
+
+    def test_adds_generic_and_ecp5_luts_in_final_stat(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "synth.log"
+            log.write_text(
+                "5. Printing statistics.\n"
+                "=== mixed ===\n"
+                "       17 cells\n"
+                "       5   LUT4\n"
+                "       7   TRELLIS_COMB\n"
+                "       4   TRELLIS_FF\n"
+                "       1   MULT18X18D\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                parse_yosys_resources(log),
+                {"LUT": 12, "FF": 4, "DSP": 1},
+            )
+
+    def test_uses_only_final_stat_lut_representation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "synth.log"
+            for earlier_cell, final_cell, final_count in (
+                ("LUT4", "TRELLIS_COMB", 7),
+                ("TRELLIS_COMB", "LUT4", 5),
+            ):
+                with self.subTest(earlier_cell=earlier_cell, final_cell=final_cell):
+                    log.write_text(
+                        "4. Printing statistics.\n"
+                        "=== intermediate ===\n"
+                        f"       5   {earlier_cell}\n"
+                        "5. Printing statistics.\n"
+                        "=== final ===\n"
+                        f"       {final_count}   {final_cell}\n"
+                        "       2   TRELLIS_FF\n",
+                        encoding="utf-8",
+                    )
+                    self.assertEqual(
+                        parse_yosys_resources(log),
+                        {"LUT": final_count, "FF": 2, "DSP": 0},
+                    )
+
     def test_counts_mapped_multipliers(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "synth.log"

@@ -86,22 +86,37 @@ def run_eda(command: list[str], log_path: Path, cwd: Path | None = None) -> None
 
 def parse_yosys_resources(log_path: Path) -> dict[str, int]:
     text = log_path.read_text(encoding="utf-8")
-    resources = {"LUT": 0, "FF": 0, "DSP": 0}
-    found_cell_count = False
-    for cell_name, metric_name in (
-        ("TRELLIS_COMB", "LUT"),
-        ("TRELLIS_FF", "FF"),
-        ("MULT18X18D", "DSP"),
-    ):
-        matches = re.findall(
-            rf"^\s*(\d+)\s+{re.escape(cell_name)}\s*$", text, flags=re.MULTILINE
+    stat_markers = list(
+        re.finditer(
+            r"^[ \t]*(?:\d+(?:\.\d+)*\.[ \t]+)?Printing statistics\.[ \t]*$",
+            text,
+            flags=re.MULTILINE,
         )
-        if matches:
-            resources[metric_name] = int(matches[-1])
-            found_cell_count = True
+    )
+    if stat_markers:
+        text = text[stat_markers[-1].end() :]
+
+    cell_counts = {
+        "LUT4": 0,
+        "TRELLIS_COMB": 0,
+        "TRELLIS_FF": 0,
+        "MULT18X18D": 0,
+    }
+    found_cell_count = False
+    for match in re.finditer(
+        r"^[ \t]*(\d+)[ \t]+(LUT4|TRELLIS_COMB|TRELLIS_FF|MULT18X18D)[ \t]*$",
+        text,
+        flags=re.MULTILINE,
+    ):
+        cell_counts[match.group(2)] = int(match.group(1))
+        found_cell_count = True
     if not found_cell_count:
         raise ValueError(f"Yosys log has no final mapped cell counts: {log_path}")
-    return resources
+    return {
+        "LUT": cell_counts["LUT4"] + cell_counts["TRELLIS_COMB"],
+        "FF": cell_counts["TRELLIS_FF"],
+        "DSP": cell_counts["MULT18X18D"],
+    }
 
 
 def parse_nextpnr_fmax(report_path: Path, log_path: Path | None = None) -> float:

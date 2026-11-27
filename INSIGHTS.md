@@ -20,6 +20,16 @@ Measured. Extra idle clock edges in the first testbench made the apparent latenc
 
 Rule. Sample at the stage where the output first becomes valid. Keep a stability check, but exclude idle edges from latency.
 
+## Piecewise-quadratic GELU
+
+Measured. `exp_001_gelu_piecewise_quadratic` passes every fixed resource, accuracy, and latency predicate under the repaired oracle. Evidence is in `experiments/exp_001_gelu_piecewise_quadratic/metrics.json`.
+
+Inference. Sign sharing, linear tails, a 6-bit local coordinate, and shift-add products can meet this candidate's active and full MSE limits without DSPs. The run does not show a LUT saving against a shift-add polynomial unit. That comparator has not run.
+
+## LUT accounting
+
+Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
+
 ## Research status
 
-Open. No Transformer activation or normalization kernel has been measured. The baseline validates the measurement flow and provides a regression check for later agents.
+Open. One GELU candidate has passed its absolute predicate. Its comparison with a shift-add polynomial unit remains open, and the other Transformer operations remain unmeasured.

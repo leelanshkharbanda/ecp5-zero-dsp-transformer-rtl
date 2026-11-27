@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "experiment": "exp_001_gelu_piecewise_quadratic",
+  "top": "gelu_piecewise_quadratic",
+  "status": "pass",
+  "timestamp_utc": "2026-11-27T02:29:04Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 25.0,
+    "seed": 1
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 4097
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "unique_inputs": 65536,
+    "unique_outputs": 32050,
+    "output_min_raw": -49,
+    "output_max_raw": 32767
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/gelu_piecewise_quadratic.sv": "b2bb8389537a9076e2c30e5f30c14b901a83c6e598f6d5517362f7cda22fc472",
+    "tb/tb_gelu.cpp": "eb779ad2ceb055b7b789f2145a8f559e15be26f58f8f49f7f74f4e0a18cb5ddd",
+    "reference.py": "52bb61233516868d210ba008860f96c26523a6529bf28a2090c0f8ad3455b7f2"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --top-module gelu_piecewise_quadratic --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/rtl/gelu_piecewise_quadratic.sv /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/tb/tb_gelu.cpp",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/experiments/exp_001_gelu_piecewise_quadratic/obj_dir/nextpnr-report.json --freq 25.0 --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 156,
+  "FF": 71,
+  "DSP": 0,
+  "Fmax": 42.46104049682617,
+  "latency": 3,
+  "latency_cycles_min": 3,
+  "latency_cycles_max": 3,
+  "vectors": 65536,
+  "active_vectors": 4097,
+  "active_MSE": 3.18598019683282e-05,
+  "full_MSE": 1.9917237650183197e-06,
+  "active_max_abs_error": 0.021710015273955607,
+  "full_max_abs_error": 0.021710015273955607
+}

@@ -34,6 +34,12 @@ Phase 1 passes. The baseline exhaustively simulates ReLU, synthesizes it, routes
 
 The baseline validates the flow. It does not establish an optimum for a Transformer operation.
 
+## Experiment 001 status
+
+`exp_001_gelu_piecewise_quadratic` passes its predeclared absolute predicate under the repaired oracle. The fresh measurement is 156 LUT, 71 FF, 0 DSP, and 42.46104049682617 MHz. Latency is 3 cycles. Active MSE is 3.18598019683282e-05. Full MSE is 1.9917237650183197e-06. Exhaustive simulation covers all 65,536 signed inputs. Evidence is in `experiments/exp_001_gelu_piecewise_quadratic/metrics.json`.
+
+This establishes feasibility for the declared limits. The comparison with a shift-add polynomial unit remains open because no equal-error, equal-latency comparator has run.
+
 ## Experiment sequence
 
 1. Pick one open question and write a falsifiable resource, error, and latency predicate.
@@ -45,7 +51,7 @@ The baseline validates the flow. It does not establish an optimum for a Transfor
 
 ## Open questions
 
-1. For GELU, can a piecewise quadratic unit use fewer LUTs than a shift-add polynomial unit while meeting predeclared active and full MSE limits with no greater latency?
+1. For GELU, exp_001 meets its absolute predicate. Can a piecewise quadratic unit use fewer LUTs than a shift-add polynomial unit while meeting the same active and full MSE limits with no greater latency?
 2. Can SiLU and GELU share range reduction and interpolation hardware without costing more total LUTs or latency than separate units at equal error limits?
 3. Can Softmax exp and reciprocal share a normalization datapath and reduce DSP use below a general multiplier implementation at equal full-range error?
 4. Can block floating point reduce RMSNorm LUT and FF use relative to fixed-point accumulation while meeting both error limits?

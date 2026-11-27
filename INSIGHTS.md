@@ -46,10 +46,16 @@ Measured. `exp_004_gelu_piecewise_linear` passes the strict sub-156-LUT hypothes
 
 Inference. Approximating `|x| - GELU(|x|)` instead of GELU directly keeps the interpolated values small. Four power-of-two segments, a 6-bit local coordinate, and constant shift-add slopes reduce the arithmetic width while preserving the copied error limits. The final 16-bit subtraction and tail mux remain. The measurement does not attribute individual LUT counts to those blocks.
 
+## Piecewise-linear SiLU
+
+Measured. `exp_005_silu_piecewise_linear` passes the strict sub-228-LUT hypothesis with 211 LUTs, 61 FFs, 0 DSPs, and latency 3. Active MSE is 4.137895807156859e-05 and full MSE is 2.618563215489502e-06. Evidence is in `experiments/exp_005_silu_piecewise_linear/metrics.json`.
+
+Inference. Approximating `z - SiLU(z)` keeps the interpolated correction small. Five power-of-two segments, a 6-bit local coordinate, and constant shift-add slopes meet the copied limits with fewer LUTs than the piecewise-quadratic SiLU unit. The identity `SiLU(-z) = -d(z)` shares the correction between signs. The final 16-bit subtraction and tail mux remain. The measurement does not attribute individual LUT counts to those blocks.
+
 ## LUT accounting
 
 Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
 
 ## Research status
 
-Three GELU candidates and one SiLU candidate have passed their absolute predicates. The GELU LUT frontier is exp_004's piecewise-linear unit at 134 LUTs. The SiLU result establishes transfer of the piecewise-quadratic construction, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.
+Three GELU candidates and two SiLU candidates have passed their absolute predicates. The GELU LUT frontier is exp_004's piecewise-linear unit at 134 LUTs. The SiLU LUT frontier is exp_005's piecewise-linear unit at 211 LUTs. The SiLU results establish two separate constructions, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.

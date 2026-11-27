@@ -38,7 +38,13 @@ The baseline validates the flow. It does not establish an optimum for a Transfor
 
 `exp_001_gelu_piecewise_quadratic` passes its predeclared absolute predicate under the repaired oracle. The fresh measurement is 156 LUT, 71 FF, 0 DSP, and 42.46104049682617 MHz. Latency is 3 cycles. Active MSE is 3.18598019683282e-05. Full MSE is 1.9917237650183197e-06. Exhaustive simulation covers all 65,536 signed inputs. Evidence is in `experiments/exp_001_gelu_piecewise_quadratic/metrics.json`.
 
-This establishes feasibility for the declared limits. The comparison with a shift-add polynomial unit remains open because no equal-error, equal-latency comparator has run.
+This establishes feasibility for the declared limits. The matched shift-add polynomial comparison appears in Experiment 002 status below.
+
+## Experiment 002 status
+
+`exp_002_gelu_shift_add_polynomial` passes the copied active and full MSE limits with 0 DSPs and latency 3. The fresh measurement is 936 LUTs, 111 FF, 0 DSPs, and 99.00989532470703 MHz. Active MSE is 8.091800242909487e-06. Full MSE is 5.058609862548855e-07. Exhaustive simulation covers all 65,536 signed inputs. Evidence is in `experiments/exp_002_gelu_shift_add_polynomial/metrics.json`.
+
+The matched comparison uses the same FP64 reference, Q8.8 format, target, package, frequency constraint, seed, and error limits. The polynomial uses 936 LUTs versus exp_001's 156 LUTs. Both use 0 DSPs and 3 cycles. The piecewise-quadratic unit is more LUT-efficient under this contract. The polynomial's lower error is a separate accuracy result, not a resource win.
 
 ## Experiment sequence
 
@@ -51,12 +57,11 @@ This establishes feasibility for the declared limits. The comparison with a shif
 
 ## Open questions
 
-1. For GELU, exp_001 meets its absolute predicate. Can a piecewise quadratic unit use fewer LUTs than a shift-add polynomial unit while meeting the same active and full MSE limits with no greater latency?
-2. Can SiLU and GELU share range reduction and interpolation hardware without costing more total LUTs or latency than separate units at equal error limits?
-3. Can Softmax exp and reciprocal share a normalization datapath and reduce DSP use below a general multiplier implementation at equal full-range error?
-4. Can block floating point reduce RMSNorm LUT and FF use relative to fixed-point accumulation while meeting both error limits?
-5. Does a unified activation unit with shared constants and a mode input beat separate ReLU, SiLU, and GELU units on LUT use at equal latency and error?
-6. Do candidates tuned only on `[-8, +8]` hide full-range error growth large enough to reject them under the dual-range rule?
+1. Can SiLU and GELU share range reduction and interpolation hardware without costing more total LUTs or latency than separate units at equal error limits?
+2. Can Softmax exp and reciprocal share a normalization datapath and reduce DSP use below a general multiplier implementation at equal full-range error?
+3. Can block floating point reduce RMSNorm LUT and FF use relative to fixed-point accumulation while meeting both error limits?
+4. Does a unified activation unit with shared constants and a mode input beat separate ReLU, SiLU, and GELU units on LUT use at equal latency and error?
+5. Do candidates tuned only on `[-8, +8]` hide full-range error growth large enough to reject them under the dual-range rule?
 
 ## Decision rule
 

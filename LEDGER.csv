@@ -1,3 +1,4 @@
 exp_id,status,commit,LUT,FF,DSP,Fmax_MHz,latency_cycles,active_MSE,full_MSE,metrics,oracle_sha256
 exp_000_baseline,pass,none,0,31,0,401.92926025390625,2,0.0,0.0,experiments/exp_000_baseline/metrics.json,28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812
 exp_001_gelu_piecewise_quadratic,pass,none,156,71,0,42.46104049682617,3,3.18598019683282e-05,1.9917237650183197e-06,experiments/exp_001_gelu_piecewise_quadratic/metrics.json,28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812
+exp_002_gelu_shift_add_polynomial,pass,none,936,111,0,99.00989532470703,3,8.091800242909487e-06,5.058609862548855e-07,experiments/exp_002_gelu_shift_add_polynomial/metrics.json,28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812

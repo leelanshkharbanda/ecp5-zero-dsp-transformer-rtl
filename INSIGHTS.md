@@ -58,10 +58,16 @@ Measured. `exp_006_gelu_piecewise_linear_narrow` passes both strict resource tar
 
 Inference. A signed Q2.5 7-bit correction and 11-bit active arithmetic retain the copied error limits. Registering the input before the arithmetic removes the duplicate full-width magnitude pipeline. The measured 51 FFs match one 16-bit input register, two 16-bit result registers, and three valid registers. The run does not attribute individual LUT counts to each block.
 
+## Narrow piecewise-linear SiLU
+
+Measured. `exp_007_silu_piecewise_linear_narrow` passes both strict resource targets with 151 LUTs, 51 FFs, 0 DSPs, 50.06759262084961 MHz, and latency 3. Active MSE is 7.478062003115406e-05 and full MSE is 4.706676756877772e-06. Evidence is in `experiments/exp_007_silu_piecewise_linear_narrow/metrics.json`.
+
+Inference. A signed Q2.6 8-bit correction and 12-bit active arithmetic retain the copied SiLU error limits. Registering the input before the arithmetic removes the duplicate full-width magnitude pipeline. The measured 51 FFs match one 16-bit input register, two 16-bit result registers, and three valid registers. The run does not attribute individual LUT counts to each block.
+
 ## LUT accounting
 
 Rule. Read the final Yosys mapped statistics and count both generic `LUT4` and `TRELLIS_COMB` cells. Input-dependent outputs and nonzero mapped LUT and FF counts distinguish a working datapath from an empty or constant netlist.
 
 ## Research status
 
-Four GELU candidates and two SiLU candidates have passed their absolute predicates. The GELU frontier is exp_006's narrow piecewise-linear unit at 112 LUTs and 51 FFs. The SiLU LUT frontier is exp_005's piecewise-linear unit at 211 LUTs. The SiLU results establish two separate constructions, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.
+Four GELU candidates and three SiLU candidates have passed their absolute predicates. The GELU frontier is exp_006's narrow piecewise-linear unit at 112 LUTs and 51 FFs. The SiLU frontier is exp_007's narrow piecewise-linear unit at 151 LUTs and 51 FFs. The SiLU results establish three separate constructions, not a shared SiLU/GELU unit. Softmax and RMSNorm remain unmeasured.

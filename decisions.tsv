@@ -1,0 +1,6 @@
+ts	phase	decision	why	evidence	result
+2026-11-27T01:17:38Z	setup	scoped Git work to Research	the repository root is the home directory and unrelated files are untracked	.gitignore	unrelated work preserved
+2026-11-27T01:17:38Z	toolchain	used the local Darwin arm64 prebuilt CAD suite and Python environment	later experiments need the same reproducible tools	tools/env.sh; experiments/exp_000_baseline/metrics.json	smoke pass
+2026-11-27T01:17:38Z	tests	added a Bash and Zsh environment regression test	the environment script must locate tools outside the project directory	tests/test_measure_hw.py; tools/env.sh	failed before fix; tests green
+2026-11-27T01:17:38Z	baseline	added an internal register stage after the timing run found no interior path	the oracle must measure a real register-to-register path	experiments/exp_000_baseline/rtl/baseline_relu.sv; experiments/exp_000_baseline/metrics.json	exhaustive pass; Fmax available
+2026-11-27T01:17:38Z	oracle	froze the measurement oracle after baseline verification	later candidates must use one unchanged measurement path	tools/measure_hw.py; skills/hw-eval/SKILL.md	frozen at d2c35629ad0fc1f7679d7808c0abe3cb3ac608a9a2bb791e9c0b114493fe3ec9

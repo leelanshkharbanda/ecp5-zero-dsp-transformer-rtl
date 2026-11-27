@@ -1,0 +1,15 @@
+.tools/
+obj_dir/
+*.vcd
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+build/
+*.o
+*.a
+*.so
+*.dylib
+.DS_Store

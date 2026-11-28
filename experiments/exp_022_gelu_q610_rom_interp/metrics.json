@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "profile_name": "q610_single",
+  "oracle_sha256": "8cfe41067a8da73b961a7ba92c3465f68fd3acfc796df2e9357c1ce192c637fa",
+  "experiment": "exp_022_gelu_q610_rom_interp",
+  "top": "gelu_q610_rom_interp",
+  "status": "pass",
+  "timestamp_utc": "2026-11-28T16:33:25Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seed": 1,
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q6.10",
+    "width": 16,
+    "scale": 1024.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 16385
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 65536,
+    "unique_inputs": 65536,
+    "unique_outputs": 32764,
+    "output_min_raw": -176,
+    "output_max_raw": 32767,
+    "stream_vectors": 65536,
+    "unique_stream_inputs": 65536,
+    "stream_first_accept_cycle": 0,
+    "stream_last_accept_cycle": 65535,
+    "input_interval_cycles": 1,
+    "ii": 1,
+    "back_to_back": true,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "stream_report_sha256": "72a0f19870d28cd0ba77bed00b7f4493b44791a66e4bcc5388ca4ffe3ef92731"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/gelu_q610_rom_interp.sv": "5a1a8e7edb5391865bd03f2a0128b3730805862286abe12c9f9be1fd2f57e8a9",
+    "tb/tb_gelu_q610_rom_interp.cpp": "eb248dd70b4dd436ac93db61eaefeb09dde50b828940f4ffe87a3079c5a54ef8",
+    "reference.py": "6bc079953b401793c7ebb4a7099d7e76e58194ce505dbc07b2a773dd25033b57"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module gelu_q610_rom_interp --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/rtl/gelu_q610_rom_interp.sv /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/tb/tb_gelu_q610_rom_interp.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/experiments/exp_022_gelu_q610_rom_interp/obj_dir/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 123,
+  "FF": 34,
+  "DSP": 0,
+  "Fmax": 60.7459602355957,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "vectors": 65536,
+  "active_vectors": 16385,
+  "active_MSE": 5.643250445141283e-07,
+  "full_MSE": 1.41089872045349e-07,
+  "active_max_abs_error": 0.004028964062792,
+  "full_max_abs_error": 0.004028964062792,
+  "active_DWMSE": 1.4614000705802626e-06,
+  "dwmse_sigma": 1.5
+}

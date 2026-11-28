@@ -2,7 +2,7 @@
 
 ## Evidence scope
 
-The ledger contains fourteen passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. Exp_013 measures one runtime mode-selected GELU/SiLU core over all 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. Exp_021 measures uniform-grid ROM-interpolated Q6.10 SiLU over all 65,536 signed inputs with synchronous reset, II=1, and an independent mapped audit. The values below come from the corresponding verified `metrics.json` files.
+The ledger contains fifteen passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. Exp_013 measures one runtime mode-selected GELU/SiLU core over all 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. Exp_021 measures uniform-grid ROM-interpolated Q6.10 SiLU over all 65,536 signed inputs with synchronous reset, II=1, and an independent mapped audit. Exp_022 measures uniform-grid ROM-interpolated Q6.10 GELU under the same exhaustive contract. The values below come from the corresponding verified `metrics.json` files.
 
 ## Measured activation frontiers
 
@@ -14,6 +14,7 @@ The ledger contains fourteen passing experiments. Exp_000 through exp_009 measur
 | GELU | `exp_006_gelu_piecewise_linear_narrow` | 112 | 51 | 0 | 59.171600341796875 | 3 | 6.978275782625264e-05 | 4.362487164522661e-06 |
 | GELU | `exp_008_gelu_piecewise_linear_ultra_narrow` | 79 | 34 | 0 | 49.81816482543945 | 2 | 4.6883068405997194e-05 | 2.9309071542262345e-06 |
 | GELU | `exp_010_gelu_q88_timing_audit` | 80 | 34 | 0 | 50.976192474365234 | 1 | 4.6883068405997194e-05 | 2.9309071542262345e-06 |
+| GELU Q6.10 | `exp_022_gelu_q610_rom_interp` | 123 | 34 | 0 | 60.7459602355957 | 1 | 5.643250445141283e-07 | 1.41089872045349e-07 |
 | SiLU | `exp_003_silu_piecewise_quadratic` | 228 | 82 | 0 | 36.65151596069336 | 3 | 5.7560152152067276e-05 | 3.630134750947924e-06 |
 | SiLU | `exp_005_silu_piecewise_linear` | 211 | 61 | 0 | 85.80008697509766 | 3 | 4.137895807156859e-05 | 2.618563215489502e-06 |
 | SiLU | `exp_007_silu_piecewise_linear_narrow` | 151 | 51 | 0 | 50.06759262084961 | 3 | 7.478062003115406e-05 | 4.706676756877772e-06 |
@@ -21,9 +22,9 @@ The ledger contains fourteen passing experiments. Exp_000 through exp_009 measur
 | SiLU | `exp_011_silu_q88_timing_audit` | 112 | 34 | 0 | 49.62779235839844 | 1 | 8.594727284559059e-05 | 5.404762947379886e-06 |
 | SiLU Q6.10 | `exp_021_silu_q610_rom_interp` | 151 | 34 | 0 | 57.09392166137695 | 1 | 1.173643018944515e-06 | 4.207454387702731e-07 |
 
-The GELU resource frontier is `exp_008_gelu_piecewise_linear_ultra_narrow` at 79 LUTs and 34 FFs. The SiLU resource frontier is `exp_011_silu_q88_timing_audit` at 112 LUTs and 34 FFs. Both use 0 DSPs. The legacy exp_008 and exp_009 testbenches report 2 cycles. The streaming audits report 1 cycle for the same two-register schedule because they measure output cycle minus acceptance cycle.
+The Q8.8 GELU resource frontier is `exp_008_gelu_piecewise_linear_ultra_narrow` at 79 LUTs and 34 FFs, but its MaxAE remains above 0.005. The ML-safe Q6.10 GELU candidate is `exp_022_gelu_q610_rom_interp` at 123 LUTs and 34 FFs. The Q8.8 SiLU resource frontier is `exp_011_silu_q88_timing_audit` at 112 LUTs and 34 FFs. All three use 0 DSPs. The legacy exp_008 and exp_009 testbenches report 2 cycles. The streaming audits report 1 cycle for the same two-register schedule because they measure output cycle minus acceptance cycle.
 
-The GELU accuracy frontier is `exp_002_gelu_shift_add_polynomial` at 8.091800242909487e-06 active MSE and 5.058609862548855e-07 full MSE, but it uses 936 LUTs. For SiLU, `exp_005_silu_piecewise_linear` has lower LUT, FF, and MSE values than `exp_003_silu_piecewise_quadratic` under the copied contract. The narrow SiLU candidate trades higher MSE for fewer resources.
+The Q8.8 GELU accuracy frontier is `exp_002_gelu_shift_add_polynomial` at 8.091800242909487e-06 active MSE and 5.058609862548855e-07 full MSE, but it uses 936 LUTs. Under the Q6.10 oracle, `exp_022_gelu_q610_rom_interp` reaches 5.643250445141283e-07 active MSE and 1.41089872045349e-07 full MSE with MaxAE 0.004028964062792. The formats and references differ, so these values do not rank Q8.8 against Q6.10. For SiLU, `exp_005_silu_piecewise_linear` has lower LUT, FF, and MSE values than `exp_003_silu_piecewise_quadratic` under the copied contract. The narrow SiLU candidate trades higher MSE for fewer resources.
 
 ## Polynomial comparison
 
@@ -72,6 +73,14 @@ The multi-mode oracle uses exact `erf` GELU, while exp_010 used a tanh reference
 The immutable Q6.10 oracle verifies all 65,536 inputs, 16,385 active inputs, synchronous reset, and a contiguous II=1 burst. Active MSE is 1.173643018944515e-06, full MSE is 4.207454387702731e-07, MaxAE is 0.0044251087806624345, and active DWMSE is 2.031681253174662e-06 with sigma 1.5. The independent audit reproduces the mapped counts and Fmax, proves no pre-mapping `$mul` or `$div`, and times a 17.514999978244305 ns register-to-register path.
 
 The 151-LUT result is 167 LUTs below exp_020's rejected 318-LUT Q6.10 candidate. This supports the uniform-grid area premise under the fixed contract. It does not rank Q6.10 against Q8.8 because the scale and oracle differ. The one-seed Fmax has no spread and is not a speed comparison.
+
+## Uniform-grid Q6.10 GELU
+
+`exp_022_gelu_q610_rom_interp` tabulates the even GELU correction on 32 uniform intervals over `[0, 4)`. A six-bit value ROM and a signed five-bit delta ROM feed one four-bit fraction shift-add network. Exact ReLU tails start at magnitude 4. The design has no nonuniform segment decoder, no multiplication operator, and no inferred DSP. It measures 123 LUT4, 0 TRELLIS_COMB, 34 FFs, 0 DSPs, and 60.7459602355957 MHz on one seed-1 route.
+
+The immutable Q6.10 oracle verifies all 65,536 inputs, 16,385 active inputs, synchronous reset, and a contiguous II=1 burst. Active MSE is 5.643250445141283e-07, full MSE is 1.41089872045349e-07, MaxAE is 0.004028964062792, and active DWMSE is 1.4614000705802626e-06 with sigma 1.5. The independent audit reproduces the mapped counts and Fmax, proves no pre-mapping `$mul` or `$div`, and times a 16.46199994534254 ns register-to-register path.
+
+The first two candidates measured 196 and 168 LUTs. Halving the ROM depth saved 28 LUTs, but the fifth fraction bit still held the area gate. Returning to four fraction bits and fixing integer nodes within one code of FP64 round-to-nearest produced the 123-LUT pass. This supports the uniform-grid area premise under the fixed contract. The one-seed Fmax has no spread and is not a speed comparison. Downstream Transformer sensitivity remains unmeasured.
 
 ## Timing evidence
 

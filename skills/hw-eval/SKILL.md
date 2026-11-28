@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU and II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
+description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU, streaming attention-row Softmax, II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -10,9 +10,9 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 1. Read `AGENTS.md`, `AGENDA.md`, and the latest baseline notes.
 2. Source `tools/env.sh` from Bash or Zsh. Use the local CAD suite and Python environment.
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
-4. Write the falsifiable predicate and both MSE limits before implementing RTL.
+4. Write the falsifiable predicate and its accuracy limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
-6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, or `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, or `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows.
 
 ## Q6.10 single-input profile
 
@@ -171,29 +171,86 @@ tests/fixtures/multi_mode_passthrough/run.sh
 
 The integration suite includes deliberately ignored-mode and gapped-stream negative controls that must fail without producing or reusing metrics. The passthrough's zero-error metrics prove mode dispatch and evidence plumbing only, not GELU or SiLU accuracy.
 
+## Streaming attention-row Softmax profile
+
+Use `streaming_softmax` for signed Q8.8 logits and unsigned Q8.8 probability codes. Research runs use the built-in stable FP64 Softmax reference. The `--fixture-reference` override accepts only the SHA-256-bound uniform self-test and marks metrics with `research_use=false`.
+
+```bash
+source tools/env.sh
+python tools/profiles/streaming_softmax.py EXPERIMENT \
+  --top TOP \
+  --package CABGA381 \
+  --freq 100.0 \
+  --seeds 1 \
+  --max-kl-divergence LIMIT \
+  --max-probability-error LIMIT \
+  --max-probability-mse LIMIT
+```
+
+The profile drives six rows in this order: 64-element normal, near-zero, and outlier rows, then the same three 256-element rows. Seeds are `6401,6402,6403,25601,25602,25603`. Normal rows use seeded Gaussian logits. Near-zero rows include explicit `0,±1,±2` Q8.8 codes. Outlier rows include explicit `±8,±16,±4` logits and a `+32` logit. The profile writes the exact 960-logit vector file and passes `+vectors=PATH` to the testbench.
+
+The DUT contract uses `clk`, active-low `rst_n`, `in_valid`, signed `logit[15:0]`, `row_len[8:0]`, `valid_out`, and unsigned `probability[15:0]`. `row_len` is 64 or 256. Probability code 256 represents 1.0. Accept one logit every cycle across row boundaries with no idle input cycles. Emit each row's probabilities in element order after that row completes. Outputs must be contiguous within a row. Clock gaps between row bursts are allowed and reported as output duty cycle.
+
+### Testbench evidence contract
+
+The C++ testbench receives `+vectors=PATH` and `+stream_report=PATH`. It writes two fresh artifacts:
+
+1. Stdout contains exactly 960 TSV records: `row_index<TAB>element<TAB>logit<TAB>probability<TAB>latency`. The accuracy pass drains and checks each row independently.
+2. The JSON stream report contains `schema_version=1`, `input_count`, contiguous `first_accept_cycle` through `last_accept_cycle`, `input_interval_cycles=1`, `input_valid_cycles`, `row_lengths`, per-row summaries, `valid_cycles`, `records`, `probe_end_cycle`, and `reset`.
+   - Each record is `[accept_cycle,row_index,element,logit,output_cycle,probability]`.
+   - Each row summary proves its length, regime, seed, accept range, output range, latency, and output interval.
+   - Latency is `first_output_cycle-last_accept_cycle`. Zero is valid for a registered row output.
+   - `valid_cycles` equals the records' output cycles exactly. Missing, duplicate, stale, or misaligned probabilities fail.
+   - `reset` proves `active_low`, `synchronous`, `valid_out_low_after_assertion`, `valid_out_low_after_release`, `cleared_inflight_valid`, and `valid_before_assertion`. The clearing cycle is the cycle after reset assertion, and release follows the clearing cycle.
+
+The profile rejects wrong row lengths, dropped or duplicate elements, idle inputs, premature outputs, output gaps within a row, overlapping row bursts, invalid probability codes, incomplete reset evidence, and any stream output or latency that differs from the accuracy trace. The accuracy pass may drain between rows. The II=1 pass must accept all 960 logits contiguously across row boundaries.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=streaming_softmax` and `oracle_sha256` equals the profile file's SHA-256.
+- `input.row_lengths=[64,256]`, the six-row length and regime sequences, all six seeds, 960 logits, and `vectors_sha256`.
+- `reference.kind=builtin_fp64_stable_softmax` for research. Fixture overrides use `explicit_fixture_override` with `research_use=false`.
+- `accuracy.per_row`, `accuracy.per_length.{64,256}`, and `accuracy.aggregate` report natural-log KL-divergence, max probability error, and probability MSE. KL uses epsilon `1e-12`; aggregate KL sums row KL, and aggregate MSE weights by probability count.
+- `verification.ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, reset cycle evidence, and measured input/output throughput. `valid_gaps=0` means no missing expected probability, not no clock gap between row bursts. `verification.rows` binds each row's accept/output cycles and latency, and `throughput` reports elements per cycle, output duty cycle, and million elements per second at the achieved Fmax.
+- `LUT=LUT4+TRELLIS_COMB`, FF, DSP, achieved Fmax, and row latency from the same run. Top-level latency is the maximum row latency.
+- Tool versions, target settings, commands, source hashes, and `eda_timeout_seconds=60`.
+
+Accuracy limits apply to the aggregate and each row length separately. The frequency constraint defaults to `--freq 100.0`; a sub-constraint route remains reportable unless `--min-fmax MHZ` is explicit. Every Verilator, simulation, Yosys, nextpnr, and tool-version call has a hard 60-second timeout. One simulation and one netlist are reused across the requested route seeds.
+
+A failed run removes stale metrics and writes no replacement. A passing run removes `obj_dir`, VCDs, and Python caches before atomically writing metrics. Run the focused suite and registered uniform proof:
+
+```bash
+python -m unittest discover -s tests -p 'test_streaming_softmax*.py' -v
+tests/fixtures/streaming_softmax_uniform/run.sh
+```
+
+The integration suite includes gapped, misaligned, dropped, duplicate, reset, and row-length negative controls. The uniform fixture's zero-error metrics prove scaling, row handling, reset, II=1 evidence, and EDA plumbing only. They do not prove Softmax accuracy.
+
 ## Implement the experiment
 
-1. Use signed Q8.8 for 16-bit single-input operations. Follow the Q8.8 streaming contract for reset/II=1 and multi-seed audits, the Q6.10 contract for Q6.10, and the multi-mode contract for unified GELU/SiLU; keep `mode` live through every pipeline stage.
-2. Drive all 65,536 input codes. Assert the expected output in the testbench.
-3. Emit one TSV record per input with input, output, and observed latency.
+1. Use signed Q8.8 for 16-bit single-input operations. Follow the Q8.8 streaming contract for reset/II=1 and multi-seed audits, the Q6.10 contract for Q6.10, the multi-mode contract for unified GELU/SiLU, and the streaming Softmax row contract for attention rows. Keep `mode` live through every pipeline stage.
+2. For single-input operations, drive all 65,536 input codes and assert the expected output in the testbench. For streaming Softmax, consume all six profile rows and drain every probability.
+3. Emit one TSV record per accepted input or probability with its domain identity and observed latency.
 4. Measure latency at the pipeline stage where the output first becomes valid. Do not add idle clock edges before sampling.
-5. Keep the output live in the netlist. Check that simulation produces input-dependent results.
+5. Keep the output live in the netlist. Check that simulation produces input-dependent results for research datapaths.
 
 ## Measure
 
-1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, or `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU.
-2. Pass the top module and explicit active and full MSE limits.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, or `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows.
+2. Pass the top module and the profile's explicit accuracy limits. Declare Softmax KL, max probability error, and probability MSE limits before implementation.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.
-5. After exit 0, read the fresh `metrics.json` and verify source hashes, exhaustive coverage, tool versions, target settings, and both error metrics.
+5. After exit 0, read the fresh `metrics.json` and verify source hashes, vector coverage, tool versions, target settings, and the profile's error metrics.
 6. Confirm that `obj_dir` and VCD files are absent.
 
 ## Record evidence
 
-1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy, Q6.10, and Q8.8 streaming profiles, or from `accuracy.aggregate` for the multi-mode profile.
+1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy, Q6.10, and Q8.8 streaming profiles, or from `accuracy.aggregate` for multi-mode. For Softmax, copy `KL_divergence`, `max_probability_error`, and `probability_MSE` from `accuracy.aggregate`, and retain the per-length results.
 2. Copy `active_max_abs_error` and `active_DWMSE` from the top level for Q6.10 and Q8.8 streaming or from `accuracy.aggregate` for multi-mode. Existing legacy rows use `profile_name=legacy_measure_hw` and blank values for both fields because their evidence did not record them.
-3. Report active and full MSE together. State the unit for latency and Fmax.
-4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
+3. Report active and full MSE together for activation profiles. Report KL, max probability error, and probability MSE together for Softmax. State the unit for latency and Fmax.
+4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream` and `streaming_softmax`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
 5. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
 6. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
 7. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.

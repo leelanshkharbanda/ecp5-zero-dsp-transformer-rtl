@@ -2,7 +2,7 @@
 
 Date: 2026-11-28
 Branch: `research`
-HEAD: `593a816`
+HEAD: `64501c0`
 
 ## Verified frontier
 

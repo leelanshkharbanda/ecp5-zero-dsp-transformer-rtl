@@ -11,6 +11,11 @@ from tools.stamp_ledger import LedgerStampError, stamp_ledger
 
 PROJECT = Path(__file__).resolve().parents[1]
 STAMP_SCRIPT = PROJECT / "tools" / "stamp_ledger.py"
+SOFTMAX_METRIC_FIELDS = [
+    "probability_MSE",
+    "KL_divergence",
+    "max_probability_error",
+]
 FIELDS = [
     "metrics",
     "status",
@@ -27,7 +32,16 @@ FIELDS = [
     "Fmax_MHz",
     "latency_cycles",
     "oracle_sha256",
+    *SOFTMAX_METRIC_FIELDS,
 ]
+
+
+class RepositoryLedgerSchemaTests(unittest.TestCase):
+    def test_repository_ledger_has_profile_matching_softmax_columns(self):
+        with (PROJECT / "LEDGER.csv").open(encoding="utf-8", newline="") as stream:
+            fields = csv.DictReader(stream).fieldnames
+        self.assertIsNotNone(fields)
+        self.assertEqual(fields[-len(SOFTMAX_METRIC_FIELDS):], SOFTMAX_METRIC_FIELDS)
 
 
 class StampLedgerTests(unittest.TestCase):
@@ -79,6 +93,9 @@ class StampLedgerTests(unittest.TestCase):
             "Fmax_MHz": "48.797149658203125",
             "latency_cycles": "2",
             "oracle_sha256": "28d81d5b3c3fc6d38bcd7b995fadb3659b4643544d7df9b80c4308a10409e812",
+            "probability_MSE": "",
+            "KL_divergence": "",
+            "max_probability_error": "",
         }
 
     def write_ledger(self, rows, trailing_blank_line=True):
@@ -110,6 +127,9 @@ class StampLedgerTests(unittest.TestCase):
             profile_name="multi_mode_16b",
             active_max_abs_error="0.125",
             active_DWMSE="0.0625",
+            probability_MSE="0.0",
+            KL_divergence="0.0",
+            max_probability_error="0.0",
         )
         self.write_ledger(rows, trailing_blank_line=False)
         head_before = self.git("rev-parse", "HEAD")

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "profile_name": "q88_single_stream",
+  "oracle_sha256": "b115ac43f5413bb5d628f69bd79c9336fe17da0cdbe43a4f6b314ea0204968be",
+  "experiment": "q88_single_stream_passthrough",
+  "top": "q88_single_stream_passthrough",
+  "status": "pass",
+  "timestamp_utc": "2026-11-28T00:20:04Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 4097
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 65536,
+    "unique_inputs": 65536,
+    "unique_outputs": 65536,
+    "output_min_raw": -32768,
+    "output_max_raw": 32767,
+    "stream_vectors": 65536,
+    "unique_stream_inputs": 65536,
+    "stream_first_accept_cycle": 0,
+    "stream_last_accept_cycle": 65535,
+    "input_interval_cycles": 1,
+    "ii": 1,
+    "back_to_back": true,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "stream_report_sha256": "e7321678ae4ff8799789f267eec1eb0a5e442576cb26b1292fcc034ca124ae09"
+  },
+  "reference": {
+    "kind": "explicit_fp64_single_input_reference",
+    "path": "reference.py",
+    "sha256": "b25e7d8f6988aafccfd64b14a845dd9306f69e2533b637a6c5f967fe887d8dfb"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/q88_single_stream_passthrough.sv": "338ca33c2eecf3a8b7d775ff185730352172c749a458f66ecd65e8b9f7f08952",
+    "tb/tb_q88_single_stream_passthrough.cpp": "efea738e9a9d3d39f1330f6aed4d8b4226eebd4cb113f52979eaa935d7d7b887",
+    "reference.py": "b25e7d8f6988aafccfd64b14a845dd9306f69e2533b637a6c5f967fe887d8dfb"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module q88_single_stream_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/rtl/q88_single_stream_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/tb/tb_q88_single_stream_passthrough.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/seed-1.config --report /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/nextpnr-seed-1-report.json --freq 100.0 --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/seed-2.config --report /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/nextpnr-seed-2-report.json --freq 100.0 --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/seed-3.config --report /Users/leelanshkharbanda/Research/tests/fixtures/q88_single_stream_passthrough/obj_dir/nextpnr-seed-3-report.json --freq 100.0 --seed 3 --lpf-allow-unconstrained"
+    }
+  },
+  "reuse": {
+    "simulation_runs": 1,
+    "synthesis_runs": 1,
+    "route_runs": 3,
+    "simulation_trace_sha256": "b1723f7cce2bc13691cf1dfe6939c14f804348b5be3478e778bbd6d135714c9a",
+    "synth_netlist_sha256": "413ac070358c91c8e9141f6d8e5b8ecab4748140480852c7b42a6033a701212c"
+  },
+  "routing_evidence": {
+    "1": {
+      "report_sha256": "0c8ad60d3b1fc20c4b81718e95761849b716199d16ee0efbff8a81136da77c31",
+      "log_sha256": "9c2ae9f8653923c477df11a39d5c92817452c969ddeaaf94625b7ae496891419",
+      "textcfg_sha256": "e3f99dfe87b36a2958c458f921cb6c04ae40f76bbf42368d4a867c1af5963d60"
+    },
+    "2": {
+      "report_sha256": "b0e6ab854bbc9fe6d21e020d1e22a57007d7e9eda2d6e9d36a53abe5cf9b6fca",
+      "log_sha256": "2d7e39e9472cfcb0fdc335224ef9381b36e8aac9e7ee75b5395c8602a1258b64",
+      "textcfg_sha256": "2b35a3736b429f5339e9b9cd18f89edc592d62f5660c63f31dc3748f2eccda3d"
+    },
+    "3": {
+      "report_sha256": "d2a5b387f84e33acbf12b7c731a2b6ebcf4e6aafe30161314fb61ec772d31ed2",
+      "log_sha256": "0a8639866fb6629ba72a7dfb7e3abc2f472c3a5033e7a077183fabd770940aab",
+      "textcfg_sha256": "83f35f74b7b5a083694204347a84d3abdb7b070b7ad3c94dc69185083ad43017"
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "results": [
+      {
+        "seed": 1,
+        "Fmax": 975.6098022460938
+      },
+      {
+        "seed": 2,
+        "Fmax": 975.6098022460938
+      },
+      {
+        "seed": 3,
+        "Fmax": 973.7098999023438
+      }
+    ],
+    "median": 975.6098022460938,
+    "min": 973.7098999023438,
+    "max": 975.6098022460938,
+    "spread": 1.89990234375
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 1,
+  "FF": 34,
+  "DSP": 0,
+  "Fmax": 975.6098022460938,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "vectors": 65536,
+  "active_vectors": 4097,
+  "active_MSE": 0.0,
+  "full_MSE": 0.0,
+  "active_max_abs_error": 0.0,
+  "full_max_abs_error": 0.0,
+  "active_DWMSE": 0.0,
+  "dwmse_sigma": 1.5
+}

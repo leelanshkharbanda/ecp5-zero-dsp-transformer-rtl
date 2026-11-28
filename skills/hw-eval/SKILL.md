@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU and II=1 streaming, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
+description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU and II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -12,7 +12,7 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
 4. Write the falsifiable predicate and both MSE limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
-6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, or `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, or `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU.
 
 ## Q6.10 single-input profile
 
@@ -66,6 +66,58 @@ tests/fixtures/q610_passthrough/run.sh
 ```
 
 The integration suite includes a deliberately gapped stream negative control that must fail without producing or reusing metrics.
+
+## Q8.8 streaming multi-seed profile
+
+Use `q88_single_stream` for signed 16-bit Q8.8 single-input operations that need the Q-A1 synchronous-reset, back-to-back II=1, and multi-seed timing contract. It fixes the scale at 256.0 and measures the inclusive active range `[-8,+8]` plus the full range.
+
+```bash
+source tools/env.sh
+python tools/profiles/q88_single_stream.py EXPERIMENT \
+  --top TOP \
+  --package CABGA381 \
+  --freq 100.0 \
+  --seeds 1,2,3 \
+  --max-active-mse LIMIT \
+  --max-full-mse LIMIT \
+  --max-active-max-abs-error LIMIT
+```
+
+`--seeds` is a predeclared, ordered, unique comma-separated list and defaults to `1`. The frequency constraint defaults to `--freq 100.0`; lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit, in which case every seed must pass. One exhaustive simulation and one Yosys netlist are reused across all routes. Each seed gets its own nextpnr config, report, and log. A fresh `metrics.json` is atomically published only after every seed succeeds; any failure removes stale metrics and writes no replacement. Every Verilator, simulation, Yosys, nextpnr, and tool-version invocation has a hard 60-second timeout.
+
+### Testbench evidence contract
+
+The C++ testbench receives `+stream_report=PATH` and writes two fresh artifacts:
+
+1. stdout contains exactly 65,536 unique TSV records: `input<TAB>output<TAB>latency`. Inputs and outputs are signed int16 and the input set is exhaustive.
+2. The JSON stream report contains `schema_version=1`, `input_count`, `first_accept_cycle`, `last_accept_cycle`, `input_interval_cycles=1`, `input_valid_cycles`, `latency_cycles`, `probe_end_cycle`, `valid_cycles`, `records`, and `reset`.
+   - `input_valid_cycles` is the contiguous acceptance-cycle list, proving one input every cycle with no idle draining.
+   - `records` contains one `[accept_cycle,input,output_cycle,output]` array per accepted input, in acceptance order.
+   - `valid_cycles` lists every observed `valid_out=1` cycle and must equal the records' output cycles.
+   - `reset` proves `active_low`, `synchronous`, `valid_out_low_after_assertion`, `valid_out_low_after_release`, and `cleared_inflight_valid`; the testbench asserts active-low `rst_n` while a valid output is in flight and checks the synchronous clearing edge.
+
+The profile independently rejects missing or duplicate records, int16/cycle violations, valid gaps or duplicate valid cycles, idle input evidence, stale or misaligned outputs, inconsistent latency, incomplete reset evidence, and any report whose claims do not prove II=1. It cross-checks every stream output and its latency against the exhaustive accuracy trace.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=q88_single_stream` and `oracle_sha256` equals the profile file's SHA-256.
+- `input.scale=256.0`, `input.exhaustive=true`, and 65,536 accuracy and stream vectors.
+- `verification.ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, and `reset_clears_valid_out=true`.
+- `LUT=LUT4+TRELLIS_COMB`, FF, DSP, latency, active/full MSE, active MaxAE, and Gaussian-PDF-weighted active DWMSE with sigma 1.5 from the same run.
+- `timing.results` records every seed's achieved Fmax; `timing.median`, `min`, `max`, and `spread` summarize them. Top-level `Fmax` is the median.
+- `reuse` records one simulation, one synthesis, the route count, and trace/netlist hashes; per-seed routing report/log/config hashes bind the timing evidence.
+- Tool versions, target settings, commands, source hashes, and `eda_timeout_seconds=60`.
+
+Run the focused regression suite and registered passthrough proof:
+
+```bash
+python -m unittest discover -s tests -p 'test_q88_single_stream*.py' -v
+tests/fixtures/q88_single_stream_passthrough/run.sh
+```
+
+The integration suite includes deliberately gapped and misaligned stream negative controls that must fail without producing or reusing metrics. The passthrough's zero-error metrics prove scaling, reset, stream evidence, reuse, and timing plumbing only, not activation accuracy.
 
 ## Multi-mode 16-bit GELU/SiLU profile
 
@@ -121,7 +173,7 @@ The integration suite includes deliberately ignored-mode and gapped-stream negat
 
 ## Implement the experiment
 
-1. Use signed Q8.8 for 16-bit single-input operations measured by the legacy profile. For Q6.10, follow the testbench evidence contract above. For unified GELU/SiLU, follow the multi-mode contract above and keep `mode` live through every pipeline stage.
+1. Use signed Q8.8 for 16-bit single-input operations. Follow the Q8.8 streaming contract for reset/II=1 and multi-seed audits, the Q6.10 contract for Q6.10, and the multi-mode contract for unified GELU/SiLU; keep `mode` live through every pipeline stage.
 2. Drive all 65,536 input codes. Assert the expected output in the testbench.
 3. Emit one TSV record per input with input, output, and observed latency.
 4. Measure latency at the pipeline stage where the output first becomes valid. Do not add idle clock edges before sampling.
@@ -129,7 +181,7 @@ The integration suite includes deliberately ignored-mode and gapped-stream negat
 
 ## Measure
 
-1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q610_single.py` for Q6.10, or `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, or `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU.
 2. Pass the top module and explicit active and full MSE limits.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.
@@ -138,10 +190,10 @@ The integration suite includes deliberately ignored-mode and gapped-stream negat
 
 ## Record evidence
 
-1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy and Q6.10 profiles, or from `accuracy.aggregate` for the multi-mode profile.
-2. Copy `active_max_abs_error` and `active_DWMSE` from the top level for Q6.10 or from `accuracy.aggregate` for multi-mode. Existing legacy rows use `profile_name=legacy_measure_hw` and blank values for both fields because their evidence did not record them.
+1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy, Q6.10, and Q8.8 streaming profiles, or from `accuracy.aggregate` for the multi-mode profile.
+2. Copy `active_max_abs_error` and `active_DWMSE` from the top level for Q6.10 and Q8.8 streaming or from `accuracy.aggregate` for multi-mode. Existing legacy rows use `profile_name=legacy_measure_hw` and blank values for both fields because their evidence did not record them.
 3. Report active and full MSE together. State the unit for latency and Fmax.
-4. Treat Fmax as a single routed result unless repeated runs support a spread.
+4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
 5. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
 6. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
 7. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.

@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "SubagentStop": [
+      {
+        "matcher": "general-purpose",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${QODER_PROJECT_DIR}\"/.qoder/hooks/subagent_stop_signal.py",
+            "timeout": 10,
+            "statusMessage": "Recording exp_019 model completion"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${QODER_PROJECT_DIR}\"/.qoder/hooks/stop_launch_rtl.py",
+            "timeout": 10,
+            "statusMessage": "Checking exp_019 RTL launch signal"
+          }
+        ]
+      }
+    ]
+  }
+}

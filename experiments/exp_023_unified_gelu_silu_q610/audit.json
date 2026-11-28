@@ -1,0 +1,77 @@
+{
+  "DSP": 0,
+  "FF": 35,
+  "Fmax": 55.7196159362793,
+  "LUT": 231,
+  "LUT4": 231,
+  "TRELLIS_COMB": 0,
+  "commands": {
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_023_unified_gelu_silu_q610/obj_dir_audit/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_023_unified_gelu_silu_q610/obj_dir_audit/audit.config --report /Users/leelanshkharbanda/Research/experiments/exp_023_unified_gelu_silu_q610/obj_dir_audit/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_023_unified_gelu_silu_q610/obj_dir_audit/synth.ys"
+  },
+  "critical_paths": [
+    {
+      "delay_ns": 17.94699987024069,
+      "end_cell": "y_TRELLIS_FF_Q_15",
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "logic_delay_ns": 6.247000031173229,
+      "routing_delay_ns": 11.174999862909317,
+      "rtl_sources": [],
+      "start_cell": "input_stage1_TRELLIS_FF_Q_5",
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "delay_ns": 3.884999990463257,
+      "end_cell": "valid_stage1_TRELLIS_FF_Q",
+      "from": "<async>",
+      "logic_delay_ns": 0.0,
+      "routing_delay_ns": 3.884999990463257,
+      "rtl_sources": [],
+      "start_cell": "valid_in$tr_io",
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "delay_ns": 4.167999863624573,
+      "end_cell": "y[5]$tr_io",
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "logic_delay_ns": 0.0,
+      "routing_delay_ns": 3.6429998874664307,
+      "rtl_sources": [],
+      "start_cell": "y_TRELLIS_FF_Q_11",
+      "to": "<async>"
+    }
+  ],
+  "eda_timeout_seconds": 60,
+  "netlist_cell_counts": {
+    "CCU2C": 30,
+    "L6MUX21": 20,
+    "LUT4": 231,
+    "PFUMX": 76,
+    "TRELLIS_FF": 35
+  },
+  "netlist_sha256": "85e64424cd6fdeb5e4f3689d466f4d1a0dbe0569500a8f17c693c05fe0642a7a",
+  "premap_assertions": [
+    "select -assert-none t:$mul",
+    "select -assert-none t:$div"
+  ],
+  "premap_cell_counts": {
+    "$add": 6,
+    "$dff": 3,
+    "$ge": 1,
+    "$meminit_v2": 192,
+    "$memrd": 4,
+    "$mux": 11,
+    "$neg": 1,
+    "$not": 1,
+    "$sdff": 2,
+    "$sub": 1
+  },
+  "premap_divider_cells": 0,
+  "premap_memory_cells": 196,
+  "premap_multiplier_cells": 0,
+  "premap_number_of_cells": 222,
+  "routing_report_sha256": "5604826eedd387ae454502828952d486bc991e0a30bbb87e6d021e6b7f028545",
+  "rtl_has_multiplication_operator": false,
+  "rtl_sha256": "6aa02430131a08b120c6c4daf8dc08a7737509ff0b4bd3a0fa46baa97cb99116",
+  "schema_version": 1
+}

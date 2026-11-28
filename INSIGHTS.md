@@ -2,7 +2,7 @@
 
 ## Evidence scope
 
-The ledger contains fifteen passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. Exp_013 measures one runtime mode-selected GELU/SiLU core over all 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. Exp_021 measures uniform-grid ROM-interpolated Q6.10 SiLU over all 65,536 signed inputs with synchronous reset, II=1, and an independent mapped audit. Exp_022 measures uniform-grid ROM-interpolated Q6.10 GELU under the same exhaustive contract. The values below come from the corresponding verified `metrics.json` files.
+The ledger contains sixteen passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. Exp_013 measures one runtime mode-selected GELU/SiLU core over all 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. Exp_021 measures uniform-grid ROM-interpolated Q6.10 SiLU over all 65,536 signed inputs with synchronous reset, II=1, and an independent mapped audit. Exp_022 measures uniform-grid ROM-interpolated Q6.10 GELU under the same exhaustive contract. Exp_023 measures one shared Q6.10 GELU/SiLU datapath with mode-selected ROM contents under the multi-mode oracle. The values below come from the corresponding verified `metrics.json` files.
 
 ## Measured activation frontiers
 
@@ -21,6 +21,7 @@ The ledger contains fifteen passing experiments. Exp_000 through exp_009 measure
 | SiLU | `exp_009_silu_piecewise_linear_ultra_narrow` | 113 | 34 | 0 | 48.797149658203125 | 2 | 8.594727284559059e-05 | 5.404762947379886e-06 |
 | SiLU | `exp_011_silu_q88_timing_audit` | 112 | 34 | 0 | 49.62779235839844 | 1 | 8.594727284559059e-05 | 5.404762947379886e-06 |
 | SiLU Q6.10 | `exp_021_silu_q610_rom_interp` | 151 | 34 | 0 | 57.09392166137695 | 1 | 1.173643018944515e-06 | 4.207454387702731e-07 |
+| GELU and SiLU Q6.10 | `exp_023_unified_gelu_silu_q610` | 231 | 35 | 0 | 55.7196159362793 | 1 | 8.555946819951857e-07 | 2.7757011366901384e-07 |
 
 The Q8.8 GELU resource frontier is `exp_008_gelu_piecewise_linear_ultra_narrow` at 79 LUTs and 34 FFs, but its MaxAE remains above 0.005. The ML-safe Q6.10 GELU candidate is `exp_022_gelu_q610_rom_interp` at 123 LUTs and 34 FFs. The Q8.8 SiLU resource frontier is `exp_011_silu_q88_timing_audit` at 112 LUTs and 34 FFs. All three use 0 DSPs. The legacy exp_008 and exp_009 testbenches report 2 cycles. The streaming audits report 1 cycle for the same two-register schedule because they measure output cycle minus acceptance cycle.
 
@@ -81,6 +82,22 @@ The 151-LUT result is 167 LUTs below exp_020's rejected 318-LUT Q6.10 candidate.
 The immutable Q6.10 oracle verifies all 65,536 inputs, 16,385 active inputs, synchronous reset, and a contiguous II=1 burst. Active MSE is 5.643250445141283e-07, full MSE is 1.41089872045349e-07, MaxAE is 0.004028964062792, and active DWMSE is 1.4614000705802626e-06 with sigma 1.5. The independent audit reproduces the mapped counts and Fmax, proves no pre-mapping `$mul` or `$div`, and times a 16.46199994534254 ns register-to-register path.
 
 The first two candidates measured 196 and 168 LUTs. Halving the ROM depth saved 28 LUTs, but the fifth fraction bit still held the area gate. Returning to four fraction bits and fixing integer nodes within one code of FP64 round-to-nearest produced the 123-LUT pass. This supports the uniform-grid area premise under the fixed contract. The one-seed Fmax has no spread and is not a speed comparison. Downstream Transformer sensitivity remains unmeasured.
+
+## Unified Q6.10 activation core
+
+`exp_023_unified_gelu_silu_q610` shares one sign fold, one uniform index and fraction decode, one interpolation network, one rounding path, one correction extractor, one sign reconstruction path, one tail mux, and one output register set. Runtime mode selects the GELU or SiLU ROM contents and the tail threshold. The core measures 231 LUT4, 0 TRELLIS_COMB, 35 FFs, 0 DSPs, and 55.7196159362793 MHz on one seed-1 route.
+
+| Scope | Active MSE | Full MSE | Active MaxAE | Active DWMSE |
+| --- | --- | --- | --- | --- |
+| GELU | 5.375463450458566e-07 | 1.3439478856775452e-07 | 0.004028964062792 | 1.3795237248127967e-06 |
+| SiLU | 1.173643018944515e-06 | 4.207454387702731e-07 | 0.0044251087806624345 | 2.031681253174662e-06 |
+| Aggregate | 8.555946819951857e-07 | 2.7757011366901384e-07 | 0.0044251087806624345 | 1.7056024889937295e-06 |
+
+The 231-LUT core is 43 LUTs below the 274-LUT standalone sum and 9 LUTs below the strict gate. A hierarchy-preserved mux of the standalone cores measures 292 LUTs and 70 FFs. The shared candidate is smaller on both counted resources. Early control alignment used the current mode with the previous core output and failed II=1. Delaying the mux select by one stage fixed the control without changing the candidate.
+
+Exp_022's single-mode oracle used an experiment-local `erfc` reference, while the multi-mode oracle uses built-in `erf`. Bit-identical GELU outputs showed a tiny active-MSE increase under the new reference. Two one-code GELU node changes removed that cross-oracle regression. GELU MSE and DWMSE improve, MaxAE stays unchanged, and SiLU matches exp_021 exactly.
+
+The independent audit found 192 `$meminit_v2` cells and 4 `$memrd` cells for the four ROMs. It found no pre-mapping `$mul` or `$div`, no mapped multiplier, and no RTL multiplication operator. The worst timed path runs from `input_stage1_TRELLIS_FF_Q_5` to `y_TRELLIS_FF_Q_15` in 17.94699987024069 ns. The one-seed Fmax has no spread and is not a speed comparison. Downstream Transformer sensitivity remains open.
 
 ## Timing evidence
 

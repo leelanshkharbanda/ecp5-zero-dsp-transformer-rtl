@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU, streaming attention-row Softmax, 64-element streaming RMSNorm vectors with outlier and epsilon-sensitive regimes, II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
+description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU in Q8.8 or Q6.10, streaming attention-row Softmax, 64-element streaming RMSNorm vectors with outlier and epsilon-sensitive regimes, II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -12,7 +12,7 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
 4. Write the falsifiable predicate and its accuracy limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
-6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, `tools/profiles/multi_mode_q610.py` for mode-selected signed Q6.10 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
 
 ## Q6.10 single-input profile
 
@@ -171,6 +171,58 @@ tests/fixtures/multi_mode_passthrough/run.sh
 
 The integration suite includes deliberately ignored-mode and gapped-stream negative controls that must fail without producing or reusing metrics. The passthrough's zero-error metrics prove mode dispatch and evidence plumbing only, not GELU or SiLU accuracy.
 
+## Q6.10 multi-mode GELU/SiLU profile
+
+Use `multi_mode_q610` for one signed Q6.10 datapath with runtime `mode=0` selecting GELU and `mode=1` selecting SiLU. Research runs use the built-in independent FP64 references. The `--fixture-reference` override accepts only the SHA-256-bound passthrough self-test and marks metrics with `research_use=false`.
+
+```bash
+source tools/env.sh
+python tools/profiles/multi_mode_q610.py EXPERIMENT \
+  --top TOP \
+  --package CABGA381 \
+  --freq 100.0 \
+  --seed 1 \
+  --max-active-mse LIMIT \
+  --max-full-mse LIMIT \
+  --max-active-max-abs-error LIMIT
+```
+
+The profile fixes the scale at 1024.0 and drives all 65,536 signed codes independently for each mode. A separate 131,072-record burst alternates mode every accepted cycle with no idle input cycles. Accuracy limits apply to the aggregate and each mode. The active range is inclusive `[-8,+8]`, and DWMSE uses normalized Gaussian input-PDF weights with sigma 1.5. The frequency constraint defaults to `--freq 100.0`; lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit. Every Verilator, simulation, Yosys, nextpnr, and tool-version call has a hard 60-second timeout. Each nextpnr command includes `--timing-allow-fail`.
+
+### Testbench evidence contract
+
+The C++ testbench receives `+stream_report=PATH` and writes two fresh artifacts:
+
+1. Stdout contains exactly 131,072 TSV records: `mode<TAB>input<TAB>output<TAB>latency`. Mode is 0 or 1, input and output are signed int16, and each mode covers every signed 16-bit input exactly once.
+2. The JSON stream report contains `schema_version=1`, `input_count`, contiguous `first_accept_cycle` through `last_accept_cycle`, `input_interval_cycles=1`, `input_valid_cycles`, `latency_cycles`, `probe_end_cycle`, `valid_cycles`, `records`, and `reset`.
+   - Each record is `[accept_cycle,mode,input,output_cycle,output]` in acceptance order.
+   - Mode alternates on every record. `input_valid_cycles` equals the contiguous acceptance-cycle list.
+   - `valid_cycles` equals the records' output cycles exactly. Missing, duplicate, stale, gapped, or misaligned outputs fail.
+   - `reset` proves `active_low`, `synchronous`, `valid_before_assertion`, `valid_out_low_after_assertion`, `valid_out_low_after_release`, and `cleared_inflight_valid`.
+
+The profile rejects ignored mode, invalid mode, missing or duplicate records, valid gaps, idle input evidence, inconsistent latency, incomplete reset evidence, and any stream output that differs from the accuracy trace. It rejects outputs that are identical for every paired mode input. Metrics retain per-mode near-zero, tail, and outlier coverage plus the observed mode-switch count.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=multi_mode_q610` and `oracle_sha256` equals the profile file's SHA-256.
+- `input.scale=1024.0`, `input.total_vectors=131072`, `input.exhaustive_per_mode=true`, and 65,536 accuracy and stream records per mode.
+- `reference.kind=builtin_fp64_activation_reference` for research. The self-test override is `explicit_fixture_override` with `research_use=false`.
+- `verification.mixed_mode=true`, `interleaved=true`, `ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, and `reset_clears_valid_out=true`.
+- `accuracy.aggregate` and `accuracy.per_mode.{gelu,silu}` each report active and full MSE, active and full MaxAE, active DWMSE, and `dwmse_sigma=1.5`.
+- `LUT=LUT4+TRELLIS_COMB`, FF, DSP, achieved Fmax, and latency from the same run.
+- Tool versions, target settings, commands, source hashes, reset evidence, regime coverage, mode-switch count, stream-report hash, and `eda_timeout_seconds=60`.
+
+A failed run removes stale metrics and writes no replacement. A passing run removes `obj_dir`, VCDs, and Python caches before atomically writing metrics. Run the focused suite and registered dual-mode baseline:
+
+```bash
+python -m unittest discover -s tests -p 'test_multi_mode_q610*.py' -v
+tests/fixtures/multi_mode_q610_passthrough/run.sh
+```
+
+The suite includes ignored-mode, reset-not-clearing, valid-gap, and mixed-stream misalignment negative controls. The passthrough's zero-error metrics prove Q6.10 scaling, mode dispatch, reset, II=1 evidence, and EDA plumbing only. They do not prove GELU or SiLU accuracy.
+
 ## Streaming attention-row Softmax profile
 
 Use `streaming_softmax` for signed Q8.8 logits and unsigned Q8.8 probability codes. Research runs use the built-in stable FP64 Softmax reference. The `--fixture-reference` override accepts only the SHA-256-bound uniform self-test and marks metrics with `research_use=false`.
@@ -286,7 +338,7 @@ The integration suite includes gapped, misaligned, dropped, duplicate, reset, an
 
 ## Implement the experiment
 
-1. Use signed Q8.8 for 16-bit single-input operations. Follow the Q8.8 streaming contract for reset/II=1 and multi-seed audits, the Q6.10 contract for Q6.10, the multi-mode contract for unified GELU/SiLU, and the streaming Softmax row contract for attention rows. Keep `mode` live through every pipeline stage.
+1. Use signed Q8.8 for 16-bit single-input operations. Follow the Q8.8 streaming contract for reset/II=1 and multi-seed audits, the Q6.10 contract for Q6.10, the matching multi-mode contract for unified GELU/SiLU, and the streaming Softmax row contract for attention rows. Keep `mode` live through every pipeline stage.
 2. For single-input operations, drive all 65,536 input codes and assert the expected output in the testbench. For streaming Softmax, consume all six profile rows and drain every probability. For streaming RMSNorm, consume all four 64-element vectors, verify the independent accuracy pass, and capture the contiguous 256-input II=1 burst.
 3. Emit one TSV record per accepted input or probability with its domain identity and observed latency.
 4. Measure latency at the pipeline stage where the output first becomes valid. Do not add idle clock edges before sampling.
@@ -294,7 +346,7 @@ The integration suite includes gapped, misaligned, dropped, duplicate, reset, an
 
 ## Measure
 
-1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, `tools/profiles/multi_mode_q610.py` for mode-selected Q6.10 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
 2. Pass the top module and the profile's explicit accuracy limits. Declare Softmax KL, max probability error, and probability MSE limits or RMSNorm vector MSE, vector max absolute error, and minimum cosine similarity limits before implementation.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.

@@ -18,3 +18,5 @@ Rejected: the unfinished implementation reached 522 LUTs; Softmax/Norm must pivo
 Rejected after three bounded attempts: quantile segment decode and coefficient/interpolation logic stayed above the predeclared LUT limit, and the immutable Q6.10 profile rejected the sub-constraint route before publishing metrics; no failed RTL was committed.
 
 Follow-up: the Q6.10 oracle now passes `--timing-allow-fail`, so sub-constraint routes publish fresh metrics unless `--min-fmax` is explicit. This reporting repair does not overturn the Q-A2 premise rejection above.
+## Q-B1 1-bit E2Softmax bounded pipeline premise
+Rejected after three bounded attempts: the third run reached simulation but row 0 element 0 was probability code 1 versus the independent model's 5, so the registered-memory/data-alignment premise remained unclosed; no candidate metrics or failed RTL were committed.

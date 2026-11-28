@@ -22,3 +22,5 @@ Follow-up: the Q6.10 oracle now passes `--timing-allow-fail`, so sub-constraint 
 Rejected after three bounded attempts: the third run reached simulation but row 0 element 0 was probability code 1 versus the independent model's 5, so the registered-memory/data-alignment premise remained unclosed; no candidate metrics or failed RTL were committed.
 ## Q-B2 2-bit E2Softmax shared-unit premise
 Rejected after three bounded alignment fixes: the drained accuracy pass completed but II=1 row 1 element 0 returned 29 versus model 4 because one state-selected Log2Exp unit could not normalize concurrent input during output; no candidate metrics or failed RTL were committed.
+## Q-C1 exp_016 dynamic-compressed RMSNorm premise
+Rejected after three bounded attempts: width cleanup and two normalization fixes shared the untested premise that row scaling, LOD coefficient selection, and output exponent alignment were jointly correct, but the immutable profile still rejected normal-vector accuracy; no metrics or failed RTL were committed.

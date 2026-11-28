@@ -55,10 +55,10 @@ The Q6.10 GELU tables changed between the standalone and unified experiments. `e
 
 | Track | Verified position | Remaining gap |
 | --- | --- | --- |
-| A | `exp_023` is committed at 231 LUTs, 35 FFs, 0 DSPs, II=1, and 1-cycle latency | Track D sensitivity and a three-seed timing sweep remain open |
+| A | `exp_023` is committed at 231 LUTs, 35 FFs, 0 DSPs, II=1, and 1-cycle latency | Zero-retraining viability remains unproven; a three-seed timing sweep remains open |
 | B | No committed finalist | `exp_017` is an uncommitted 502-LUT near-miss, not a finalist |
 | C | No committed finalist | `exp_016`, `exp_018`, and `exp_019` are dead ends |
-| D | No measured downstream result | Export bit-exact finalist behavior and measure Transformer sensitivity |
+| D | Oracle verified at `593a816`; no committed downstream metrics | The fixed compact probe rejected `exp_023`; zero-retraining viability remains unproven |
 
 The strict `<500` LUT target leaves 268 integer LUTs for Tracks B and C after allocating 231 LUTs to Track A. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP and II=1 claims apply to the verified Track A finalist, not to the full suite.
 
@@ -66,7 +66,7 @@ The strict `<500` LUT target leaves 268 integer LUTs for Tracks B and C after al
 
 RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed.
 
-Track D has no result for `exp_023`. The exhaustive activation MaxAE gate is necessary evidence, not proof of zero-retraining Transformer accuracy.
+The Track D oracle is verified at `593a816`, but `exp_023` did not pass the strict compact-probe cosine gate. `exp_024` ran once, exited 1 in aggregate, GELU, and SiLU scopes, and published no metrics or sidecars. Zero-retraining viability remains unproven.
 
 ## Top 3 Buildable Post-Endsem Artifacts
 

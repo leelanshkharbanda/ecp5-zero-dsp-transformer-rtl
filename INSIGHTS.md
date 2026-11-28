@@ -2,7 +2,7 @@
 
 ## Evidence scope
 
-The ledger contains twelve passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. The values below come from the corresponding verified `metrics.json` files.
+The ledger contains thirteen passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. Exp_013 measures one runtime mode-selected GELU/SiLU core over all 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. The values below come from the corresponding verified `metrics.json` files.
 
 ## Measured activation frontiers
 
@@ -50,6 +50,20 @@ At a 100.0 MHz constraint, GELU seeds 1, 2, and 3 achieve 50.976192474365234 MHz
 
 GELU active MSE remains 4.6883068405997194e-05 and full MSE remains 2.9309071542262345e-06. Active DWMSE is 0.00012650115821159766 with sigma 1.5. MaxAE remains 0.024675350701685, above the 0.005 ML-safe target. SiLU active MSE remains 8.594727284559059e-05 and full MSE remains 5.404762947379886e-06. Active DWMSE is 9.616062486562985e-05 with sigma 1.5. MaxAE remains 0.02754041421009347, also above the 0.005 target. Reset and streaming compliance do not improve activation accuracy.
 
+## Unified Q8.8 activation core
+
+`exp_013_unified_gelu_silu_q88` shares sign folding, eight-segment decode, local coordinates, shift-add interpolation, line rounding, correction extraction, sign reconstruction, and output registers. Runtime mode selects coefficients and the tail threshold. The core measures 162 LUTs, 35 FFs, 0 DSPs, 1-cycle profile latency, and 49.72650146484375 MHz on one seed-1 route.
+
+| Scope | Active MSE | Full MSE | Active MaxAE | Active DWMSE |
+| --- | --- | --- | --- | --- |
+| GELU | 4.126178364111407e-05 | 2.579491082422552e-06 | 0.021581331778909973 | 0.00010715101511810245 |
+| SiLU | 8.554954763784106e-05 | 5.37989905309049e-06 | 0.02754041421009347 | 9.592530142895222e-05 |
+| Aggregate | 6.340566563947754e-05 | 3.979695067756521e-06 | 0.02754041421009347 | 0.00010153815827352733 |
+
+The hierarchy-preserved mux of separate audited cores measures 212 LUTs and 70 FFs. The shared candidate is smaller on both resources. Early mux controls without preserved hierarchy let Yosys merge duplicate instance logic and did not reject the resource gate. Separate RTL instances are not proof of separate mapped hardware.
+
+The multi-mode oracle uses exact `erf` GELU, while exp_010 used a tanh reference. Copying exp_010 outputs under the new oracle slightly regressed GELU MSE and DWMSE. Retuned GELU coefficients on the shared coordinate remove that regression. SiLU keeps the audited slopes and changes two intercepts by one count, which improves MSE and DWMSE without increasing MaxAE. Worst MaxAE remains above the 0.005 ML-safe target, so the result is a resource finalist rather than an ML-safe finalist.
+
 ## Timing evidence
 
 Exp_000 through exp_009 each report one nextpnr route for ECP5-25K, CABGA381, a 25.0 MHz constraint, and seed 1. Those runs have no repeated-seed spread and cannot rank candidate speed. Exp_010 uses a 100.0 MHz constraint and seeds 1, 2, and 3, so its values are not directly comparable with the legacy single-seed timings. The `q88_single_stream` profile passes `--timing-allow-fail` so a sub-constraint route still produces metrics. The `--freq` value remains the timing target.
@@ -58,7 +72,7 @@ The first `exp_006` schedule placed the arithmetic outside the interior register
 
 ## Top 3 Buildable Post-Research Projects
 
-1. Build a mode-selected GELU/SiLU core and test shared range reduction, interpolation, sign correction, and registers. Start from the verified separate RTL at `experiments/exp_008_gelu_piecewise_linear_ultra_narrow/rtl/gelu_piecewise_linear_ultra_narrow.sv` and `experiments/exp_009_silu_piecewise_linear_ultra_narrow/rtl/silu_piecewise_linear_ultra_narrow.sv`. Measurements verify only the separate single-input functions. A unified core, mode mux, multi-input schedule, resource total, latency, and accuracy remain unmeasured.
+1. Validate the unified Q8.8 core in the downstream PyTorch sensitivity check. Export its exact bit-level tables from `experiments/exp_013_unified_gelu_silu_q88/`. Its resource and streaming behavior are measured, but worst MaxAE remains above 0.005, so treat it as a resource finalist rather than an ML-safe finalist.
 
 2. Build a Softmax exp and reciprocal datapath with explicit shift-add arithmetic and registered stages. Use `experiments/exp_002_gelu_shift_add_polynomial/rtl/gelu_shift_add_polynomial.sv` and `experiments/exp_008_gelu_piecewise_linear_ultra_narrow/rtl/gelu_piecewise_linear_ultra_narrow.sv` as verified implementation references. Their measurements cover GELU only. The exp input and output representation, full-range behavior, reciprocal zero and near-zero behavior, and Softmax error remain unmeasured.
 

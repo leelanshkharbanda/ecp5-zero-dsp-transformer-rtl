@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "profile_name": "multi_mode_16b",
+  "oracle_sha256": "14f4c3c2fcdbf00dbe7b4d2334b5ade5d12a553e9240a7c75f4eeb02ab691ff6",
+  "experiment": "exp_013_unified_gelu_silu_q88",
+  "top": "unified_gelu_silu_q88",
+  "status": "pass",
+  "timestamp_utc": "2026-11-28T02:44:33Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seed": 1,
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "total_vectors": 131072,
+    "exhaustive_per_mode": true,
+    "modes": {
+      "0": "gelu",
+      "1": "silu"
+    },
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors_per_mode": {
+      "gelu": 4097,
+      "silu": 4097
+    }
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 131072,
+    "accuracy_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "unique_mode_inputs": 131072,
+    "unique_outputs": 32777,
+    "output_min_raw": -72,
+    "output_max_raw": 32767,
+    "stream_vectors": 131072,
+    "stream_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "mixed_mode": true,
+    "interleaved": true,
+    "ii": 1,
+    "back_to_back": true,
+    "input_interval_cycles": 1,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "stream_report_sha256": "a399118670c8fedff235e8cc11071444a83099e27c647b579ea9ef2134ecf489"
+  },
+  "reference": {
+    "kind": "builtin_fp64_activation_reference",
+    "research_use": true,
+    "mode_0": "GELU(x)=x*Phi(x)",
+    "mode_1": "SiLU(x)=x*sigmoid(x)"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/unified_gelu_silu_q88.sv": "b93651e15439536d37ae6230dcd36eaad0d8fd118c5aaad55f54007f7fb7d22d",
+    "tb/tb_unified_gelu_silu_q88.cpp": "b18f623e71d950bea4bc5bc3cbe252412cfdbe7d52e3b1aea920e1270773305b"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module unified_gelu_silu_q88 --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/rtl/unified_gelu_silu_q88.sv /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/tb/tb_unified_gelu_silu_q88.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/synth.ys",
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/experiments/exp_013_unified_gelu_silu_q88/obj_dir/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained"
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 162,
+  "FF": 35,
+  "DSP": 0,
+  "Fmax": 49.72650146484375,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "accuracy": {
+    "aggregate": {
+      "vectors": 131072,
+      "active_vectors": 8194,
+      "active_MSE": 6.340566563947754e-05,
+      "full_MSE": 3.979695067756521e-06,
+      "active_max_abs_error": 0.02754041421009347,
+      "full_max_abs_error": 0.02754041421009347,
+      "active_DWMSE": 0.00010153815827352733,
+      "dwmse_sigma": 1.5
+    },
+    "per_mode": {
+      "gelu": {
+        "vectors": 65536,
+        "active_vectors": 4097,
+        "active_MSE": 4.126178364111407e-05,
+        "full_MSE": 2.579491082422552e-06,
+        "active_max_abs_error": 0.021581331778909973,
+        "full_max_abs_error": 0.021581331778909973,
+        "active_DWMSE": 0.00010715101511810245,
+        "dwmse_sigma": 1.5
+      },
+      "silu": {
+        "vectors": 65536,
+        "active_vectors": 4097,
+        "active_MSE": 8.554954763784106e-05,
+        "full_MSE": 5.37989905309049e-06,
+        "active_max_abs_error": 0.02754041421009347,
+        "full_max_abs_error": 0.02754041421009347,
+        "active_DWMSE": 9.592530142895222e-05,
+        "dwmse_sigma": 1.5
+      }
+    }
+  }
+}

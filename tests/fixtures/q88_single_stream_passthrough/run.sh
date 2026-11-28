@@ -59,6 +59,7 @@ assert metrics["target"]["min_fmax_mhz"] is None
 assert sorted(metrics["commands"]["nextpnr-ecp5"]) == ["1", "2", "3"]
 for seed in ("1", "2", "3"):
     assert "--freq 100.0" in metrics["commands"]["nextpnr-ecp5"][seed]
+    assert "--timing-allow-fail" in metrics["commands"]["nextpnr-ecp5"][seed]
     assert f"--seed {seed}" in metrics["commands"]["nextpnr-ecp5"][seed]
 assert metrics["reuse"]["simulation_runs"] == 1
 assert metrics["reuse"]["synthesis_runs"] == 1

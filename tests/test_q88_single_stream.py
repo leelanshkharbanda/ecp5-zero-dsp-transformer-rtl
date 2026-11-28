@@ -69,6 +69,20 @@ class ProfileContractTests(unittest.TestCase):
             self.assertEqual(command[command.index("--seed") + 1], str(seed))
             self.assertEqual(command[command.index("--json") + 1], "/tmp/synth.json")
 
+    def test_nextpnr_reports_timing_miss_without_relaxing_frequency(self):
+        args = q88.build_parser().parse_args(
+            ["experiment", "--top", "dut", "--freq", "100.0", "--seeds", "1"]
+        )
+        command = q88.make_nextpnr_command(
+            args,
+            Path("/tmp/synth.json"),
+            Path("/tmp/seed-1.config"),
+            Path("/tmp/seed-1-report.json"),
+        )
+        self.assertIn("--timing-allow-fail", command)
+        self.assertEqual(command[command.index("--freq") + 1], "100.0")
+        self.assertIsNone(args.min_fmax)
+
 
 class AccuracyTests(unittest.TestCase):
     def test_q88_scaling_changes_real_values_by_256(self):

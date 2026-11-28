@@ -83,7 +83,7 @@ python tools/profiles/q88_single_stream.py EXPERIMENT \
   --max-active-max-abs-error LIMIT
 ```
 
-`--seeds` is a predeclared, ordered, unique comma-separated list and defaults to `1`. The frequency constraint defaults to `--freq 100.0`; lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit, in which case every seed must pass. One exhaustive simulation and one Yosys netlist are reused across all routes. Each seed gets its own nextpnr config, report, and log. A fresh `metrics.json` is atomically published only after every seed succeeds; any failure removes stale metrics and writes no replacement. Every Verilator, simulation, Yosys, nextpnr, and tool-version invocation has a hard 60-second timeout.
+`--seeds` is a predeclared, ordered, unique comma-separated list and defaults to `1`. The frequency constraint defaults to `--freq 100.0`; lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit, in which case every seed must pass. Each nextpnr command includes `--timing-allow-fail` so a timing miss produces metrics instead of a tool exit failure. One exhaustive simulation and one Yosys netlist are reused across all routes. Each seed gets its own nextpnr config, report, and log. A fresh `metrics.json` is atomically published only after every seed succeeds; any failure removes stale metrics and writes no replacement. Every Verilator, simulation, Yosys, nextpnr, and tool-version invocation has a hard 60-second timeout.
 
 ### Testbench evidence contract
 

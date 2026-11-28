@@ -23,7 +23,12 @@ TOOLS_AVAILABLE = all(
 
 @unittest.skipUnless(TOOLS_AVAILABLE, "local ECP5 CAD tools are required")
 class PassthroughIntegrationTests(unittest.TestCase):
-    def run_profile(self, experiment: Path, negative_control: str | None = None):
+    def run_profile(
+        self,
+        experiment: Path,
+        negative_control: str | None = None,
+        frequency: float = 100.0,
+    ):
         env = os.environ.copy()
         env.pop("Q88_SINGLE_STREAM_NEGATIVE_CONTROL", None)
         if negative_control is not None:
@@ -40,6 +45,8 @@ class PassthroughIntegrationTests(unittest.TestCase):
             "q88_single_stream_passthrough",
             "--seeds",
             "1,2,3",
+            "--freq",
+            str(frequency),
             "--max-active-mse",
             "0",
             "--max-full-mse",
@@ -146,6 +153,23 @@ class PassthroughIntegrationTests(unittest.TestCase):
             self.assertFalse((experiment / "obj_dir").exists())
             self.assertFalse(any(experiment.rglob("*.vcd")))
             self.assertFalse(any(experiment.rglob("__pycache__")))
+
+    def test_timing_miss_is_reported_without_relaxing_frequency(self):
+        with tempfile.TemporaryDirectory() as directory:
+            experiment = Path(directory) / "q88_single_stream_passthrough"
+            self.copy_fixture(experiment)
+            result = self.run_profile(experiment, frequency=1000.0)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            metrics = json.loads(
+                (experiment / "metrics.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(metrics["target"]["frequency_mhz"], 1000.0)
+            self.assertIsNone(metrics["target"]["min_fmax_mhz"])
+            self.assertLess(metrics["Fmax"], 1000.0)
+            self.assertTrue(
+                all("--timing-allow-fail" in command
+                    for command in metrics["commands"]["nextpnr-ecp5"].values())
+            )
 
     def test_deliberately_gapped_stream_fails_without_reusing_stale_metrics(self):
         self.assert_negative_control("gap", "valid-cycle")

@@ -223,6 +223,79 @@ tests/fixtures/multi_mode_q610_passthrough/run.sh
 
 The suite includes ignored-mode, reset-not-clearing, valid-gap, and mixed-stream misalignment negative controls. The passthrough's zero-error metrics prove Q6.10 scaling, mode dispatch, reset, II=1 evidence, and EDA plumbing only. They do not prove GELU or SiLU accuracy.
 
+## Track D activation sensitivity profile
+
+Use `track_d_activation` to export exact signed Q6.10 GELU and SiLU tables from one mode-selected RTL source, then measure downstream sensitivity in a fixed compact Transformer. This profile simulates and runs CPU Torch inference. It does not synthesize, route, or measure hardware timing.
+
+Research runs use separate FP32 references. Mode 0 uses `F.gelu(x, approximate="none")`. Mode 1 uses `F.silu(x)`. The quantized model replaces only the activation with the exported RTL table. The registered identity self-test uses a Q6.10 identity reference and sets `research_use=false`.
+
+```bash
+source tools/env.sh
+.tools/track-d-venv/bin/python tools/profiles/track_d_activation.py \
+  --rtl experiments/exp_023_unified_gelu_silu_q610/rtl/unified_gelu_silu_q610.sv \
+  --top unified_gelu_silu_q610 \
+  --output-metrics EXPERIMENT/metrics.json \
+  --model-config '{"vocab_size":32,"d_model":16,"n_layers":2,"n_heads":2,"d_ff":32,"seq_len":8,"batch_size":2}' \
+  --seeds 11,22,33 \
+  --max-activation-mse LIMIT \
+  --max-activation-max-ae LIMIT \
+  --max-perplexity-delta LIMIT \
+  --min-final-hidden-cosine LIMIT \
+  --min-top1-agreement LIMIT
+```
+
+Declare all five limits before the run. The profile has no built-in research thresholds. The perplexity limit applies to the absolute value of the signed delta. Limits apply to the aggregate and to GELU and SiLU separately.
+
+### Fixed model contract
+
+The standard config uses vocab size 32, model width 16, two pre-LN causal self-attention blocks, two heads, feed-forward width 32, sequence length 8, and batch size 2. Each feed-forward network expands 16 to 32, applies the selected activation, and contracts 32 to 16. A final LayerNorm and linear head produce logits.
+
+Weights use seed 11 with standard deviation 0.02. Biases are zero and LayerNorm scales are one. Tokens use seed 22 and the Torch seed is 33. Dropout is zero. The worker uses deterministic algorithms, one Torch thread, and eval mode. It performs no training.
+
+Shifted inputs and targets have shape `[2,7]`. Final hidden states have shape `[2,7,16]`. Logits have shape `[2,7,32]`. There are 14 next-token targets. Each preactivation uses FP32 round-to-even and int16 saturation at scale 1024. The model indexes the RTL table by `code+32768` and dequantizes by dividing by 1024. All other math remains FP32.
+
+### Export and streaming evidence
+
+The profile generates a temporary `track_d_activation_top` wrapper around `--top`. The C++ exporter reads the ordered RTL source and writes two fresh artifacts in its temporary build directory:
+
+1. The accuracy table has exactly 131,072 ordered `mode<TAB>input<TAB>output` records. Mode 0 covers every signed code from -32768 through 32767, followed by the same ordered coverage for mode 1.
+2. The JSON stream report has 131,072 interleaved records. Each record contains `[accept_cycle,mode,input,output_cycle,output]`. `input_valid_cycles` and `valid_cycles` are contiguous. The profile compares every stream output and the latency against the separate accuracy pass.
+
+The report must prove `II=1`, no idle input cycles, no valid gaps, and a synchronous active-low reset that clears in-flight `valid_out`. The parser rejects missing, duplicate, reordered, out-of-range, misaligned, gapped, reset-incomplete, and mode-invalid evidence. Research tables that ignore mode fail.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=track_d_activation` and `oracle_sha256` equals the profile file's SHA-256.
+- `exporter_sha256`, `model_config_sha256`, `source_sha256`, and both table hashes match the files used by the run.
+- `input.total_vectors=131072`, `input.exhaustive_per_mode=true`, and 65,536 records per mode.
+- `verification.accuracy_stream_equal=true`, `ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, and `reset_clears_valid_out=true`.
+- `tables.{gelu,silu}.artifact` names two little-endian signed int16 sidecars. Each has 65,536 values and uses index `code+32768`.
+- `reference.kind=builtin_fp32_activation_reference` and `research_use=true` for research. Identity fixtures use `identity_q610_self_test` and `research_use=false`.
+- `sensitivity.per_activation.{gelu,silu}` and `sensitivity.aggregate` report final-hidden cosine, reference and quantized perplexity, signed perplexity delta, top-1 agreement, activation MSE, and activation MaxAE.
+- Activation MSE and MaxAE cover all 65,536 codes per mode. The metrics also retain active-range MSE, active MaxAE, and Gaussian-PDF-weighted active DWMSE with sigma 1.5.
+- Final-hidden cosine flattens the `[2,7,16]` tensors. Perplexity is `exp(mean(next-token cross-entropy))` over all 14 targets. Top-1 agreement compares all 14 positions.
+- The aggregate averages the per-activation values except activation MaxAE, which takes the maximum. Each activation keeps its own matching FP32 reference perplexity.
+- `weights_sha256`, `tokens_sha256`, output hashes, one-thread evidence, deterministic algorithms, eval mode, and zero dropout bind the inference run.
+
+The identity tables must both hash to `697df5e3231fd569f25e5826e4aab08fe4526bb6730a7489aabeb4708e6efe5d`. Identity hidden states and logits must be bitwise equal to their references and equal across modes. Cosine is 1, perplexity delta is 0, top-1 agreement is 1, and activation MSE and MaxAE are 0.
+
+A passing identity fixture proves export, quantization, substitution, reset, streaming, and metric plumbing. It provides no research accuracy evidence. The suite also applies `clip(code+1024,-32768,32767)` to every identity code. That control must change downstream metrics, fail every zero threshold, and publish no metrics or sidecars.
+
+Every Verilator, simulator, and Torch subprocess has a hard 60-second timeout and process-group cleanup. The profile removes stale metrics and sidecars before validation. It publishes table sidecars and then atomically publishes metrics only after all checks pass. Any failure removes the public artifacts.
+
+Run the focused suite and registered identity proof:
+
+```bash
+source tools/env.sh
+PYTHONDONTWRITEBYTECODE=1 .tools/track-d-venv/bin/python \
+  -m unittest discover -s tests -p 'test_track_d_activation*.py' -v
+PYTHONDONTWRITEBYTECODE=1 bash tests/fixtures/track_d_activation_identity/run.sh
+```
+
+A research-mode smoke test reads the real `exp_023` source and writes only temporary metrics. Do not treat that test or the identity fixture as an `exp_024` sensitivity result. Record a research claim only after `exp_024` publishes fresh metrics with predeclared limits.
+
 ## Streaming attention-row Softmax profile
 
 Use `streaming_softmax` for signed Q8.8 logits and unsigned Q8.8 probability codes. Research runs use the built-in stable FP64 Softmax reference. The `--fixture-reference` override accepts only the SHA-256-bound uniform self-test and marks metrics with `research_use=false`.

@@ -16,7 +16,7 @@ Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. Existing verified Q8.8 baselines
 ## Converged Falsifiable Research Queue (Apply Max-3 Rule Across Tracks)
 
 ### Track A: ML-Safe Unified Activation Core (`GELU` + `SiLU`)
-- **Q-A1 (3-seed timing & `II = 1` audit of `exp_008`/`exp_009`):** Add `rst_n` + `II = 1` streaming TB to `exp_008` and `exp_009` and run `--freq 100.0` across seeds `{1, 2, 3}` to establish true baseline Fmax spread.
+- **Q-A1 (complete, 3-seed timing and `II = 1` audit of `exp_008`):** `exp_010_gelu_q88_timing_audit` adds synchronous active-low reset and verifies exhaustive accuracy plus back-to-back II=1 at 100.0 MHz across seeds 1, 2, and 3. It passes 80 LUTs, 34 FFs, 0 DSPs, and 1-cycle profile latency. Median Fmax is 50.976192474365234 MHz with 1.2273292541503906 MHz spread. MaxAE remains 0.024675350701685, so the ML-safe accuracy gap remains open. The `exp_009` SiLU audit remains queued.
 - **Q-A2 (Format shift `Q6.10` + DWMSE knots for `MaxAE <= 5e-3`):** Can a `Q6.10` correction-domain `GELU` using inverse-CDF DWMSE breakpoints beat `MaxAE <= 5e-3` (5x tighter than `exp_008`, safely below the `0.018` I-ViT cliff) in `<140 LUTs`, `0 DSPs`, `<=3 cycles`, and `II = 1`?
 - **Q-A3 (Unified Mode-Selected `GELU`/`SiLU` Core):** Can one `mode`-selected datapath sharing sign-folding, segment decode, shift-add interpolation, and output registers beat separate `exp_008` + `exp_009` (`<192 LUTs` in Q8.8, or `<240 LUTs` at `MaxAE <= 5e-3` in Q6.10) with zero accuracy regression on interleaved mixed-mode streams?
 

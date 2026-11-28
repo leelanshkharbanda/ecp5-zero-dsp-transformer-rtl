@@ -2,7 +2,7 @@
 
 ## Evidence scope
 
-The ledger contains ten passing experiments. Each measured 16-bit single-input operation covers all 65,536 signed Q8.8 inputs and reports active-range and full-range FP64 MSE. The values below come from the corresponding verified `metrics.json` files.
+The ledger contains eleven passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. The values below come from the corresponding verified `metrics.json` files.
 
 ## Measured activation frontiers
 
@@ -13,6 +13,7 @@ The ledger contains ten passing experiments. Each measured 16-bit single-input o
 | GELU | `exp_004_gelu_piecewise_linear` | 134 | 61 | 0 | 92.91090393066406 | 3 | 1.4368495114337762e-05 | 8.982501904822055e-07 |
 | GELU | `exp_006_gelu_piecewise_linear_narrow` | 112 | 51 | 0 | 59.171600341796875 | 3 | 6.978275782625264e-05 | 4.362487164522661e-06 |
 | GELU | `exp_008_gelu_piecewise_linear_ultra_narrow` | 79 | 34 | 0 | 49.81816482543945 | 2 | 4.6883068405997194e-05 | 2.9309071542262345e-06 |
+| GELU | `exp_010_gelu_q88_timing_audit` | 80 | 34 | 0 | 50.976192474365234 | 1 | 4.6883068405997194e-05 | 2.9309071542262345e-06 |
 | SiLU | `exp_003_silu_piecewise_quadratic` | 228 | 82 | 0 | 36.65151596069336 | 3 | 5.7560152152067276e-05 | 3.630134750947924e-06 |
 | SiLU | `exp_005_silu_piecewise_linear` | 211 | 61 | 0 | 85.80008697509766 | 3 | 4.137895807156859e-05 | 2.618563215489502e-06 |
 | SiLU | `exp_007_silu_piecewise_linear_narrow` | 151 | 51 | 0 | 50.06759262084961 | 3 | 7.478062003115406e-05 | 4.706676756877772e-06 |
@@ -36,9 +37,19 @@ For SiLU, `exp_005_silu_piecewise_linear` uses 211 LUTs and 61 FFs with 4.137895
 
 All six candidates use 0 DSPs. The four earlier piecewise-linear candidates use 3 cycles. `exp_008` and `exp_009` use 2 cycles. The narrow RTL reduces correction and active arithmetic widths, then registers the input before the arithmetic. `exp_008` uses five segments and folds one slope into a threshold. `exp_009` transfers the Q1.5 correction and Q0.5 local-coordinate strategy to SiLU with eight segments and a 6.0 tail. These changes keep the external Q8.8 interface and remove full-width pipeline duplicates. The measurements support a resource-for-error tradeoff within the predeclared limits. They do not show that precision can shrink further without another accuracy cost.
 
+## Reset and streaming audit
+
+`exp_010_gelu_q88_timing_audit` preserves the exp_008 combinational datapath byte-for-byte and adds synchronous active-low reset on the valid registers. It passes all 65,536 accuracy inputs and a separate 65,536-input reverse burst with one acceptance per cycle, no idle cycles, no valid gaps, and in-flight reset clearing. The reset-safe version measures one more LUT than exp_008. FF count stays at 34 and DSP count stays at 0.
+
+The streaming profile reports latency as output cycle minus acceptance cycle. Exp_010 therefore reports 1 cycle for the same two-register schedule that the legacy exp_008 testbench reported as 2 cycles by counting the acceptance edge. The schedule did not change.
+
+At a 100.0 MHz constraint, seeds 1, 2, and 3 achieve 50.976192474365234 MHz, 50.382911682128906 MHz, and 51.6102409362793 MHz. The median is 50.976192474365234 MHz and the spread is 1.2273292541503906 MHz. No achieved-Fmax limit was declared. The critical path is register-to-register through the GELU arithmetic, so the result is not an untimed-path artifact.
+
+Active MSE remains 4.6883068405997194e-05 and full MSE remains 2.9309071542262345e-06. Active DWMSE is 0.00012650115821159766 with sigma 1.5. MaxAE remains 0.024675350701685, above the 0.005 ML-safe target. Reset and streaming compliance do not improve activation accuracy.
+
 ## Timing evidence
 
-Each Fmax value is one nextpnr route result for ECP5-25K, CABGA381, a 25.0 MHz constraint, and seed 1. No repeated-seed or repeated-route spread was collected. These values cannot rank candidate speed.
+Exp_000 through exp_009 each report one nextpnr route for ECP5-25K, CABGA381, a 25.0 MHz constraint, and seed 1. Those runs have no repeated-seed spread and cannot rank candidate speed. Exp_010 uses a 100.0 MHz constraint and seeds 1, 2, and 3, so its values are not directly comparable with the legacy single-seed timings. The `q88_single_stream` profile passes `--timing-allow-fail` so a sub-constraint route still produces metrics. The `--freq` value remains the timing target.
 
 The first `exp_006` schedule placed the arithmetic outside the interior register path, so its timing result did not measure the datapath. The final schedule and its fresh `metrics.json` supersede that run. `exp_008` and `exp_009` place the arithmetic between their input and output registers, so their 2-cycle results time the datapath. Future timing claims need unchanged RTL, repeated routes, and a reported spread.
 

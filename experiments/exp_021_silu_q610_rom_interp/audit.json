@@ -1,0 +1,56 @@
+{
+  "DSP": 0,
+  "FF": 34,
+  "Fmax": 57.09392166137695,
+  "LUT": 151,
+  "LUT4": 151,
+  "TRELLIS_COMB": 0,
+  "commands": {
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_021_silu_q610_rom_interp/obj_dir_audit/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_021_silu_q610_rom_interp/obj_dir_audit/audit.config --report /Users/leelanshkharbanda/Research/experiments/exp_021_silu_q610_rom_interp/obj_dir_audit/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_021_silu_q610_rom_interp/obj_dir_audit/synth.ys"
+  },
+  "critical_paths": [
+    {
+      "delay_ns": 17.514999978244305,
+      "end_cell": "out_code_TRELLIS_FF_Q_14",
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "logic_delay_ns": 6.021999977529049,
+      "routing_delay_ns": 10.968000024557114,
+      "rtl_sources": [],
+      "start_cell": "input_stage1_TRELLIS_FF_Q_3",
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "delay_ns": 3.6989998817443848,
+      "end_cell": "input_stage1_TRELLIS_FF_Q_7",
+      "from": "<async>",
+      "logic_delay_ns": 0.0,
+      "routing_delay_ns": 3.6989998817443848,
+      "rtl_sources": [],
+      "start_cell": "in_code[5]$tr_io",
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "delay_ns": 4.387999892234802,
+      "end_cell": "out_code[2]$tr_io",
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "logic_delay_ns": 0.0,
+      "routing_delay_ns": 3.86299991607666,
+      "rtl_sources": [],
+      "start_cell": "out_code_TRELLIS_FF_Q_3",
+      "to": "<async>"
+    }
+  ],
+  "eda_timeout_seconds": 60,
+  "netlist_sha256": "b1119f4198e220478ee804cebcf442c6d3c353cd1dfab48b88ccd162d03cfbe8",
+  "premap_assertions": [
+    "select -assert-none t:$mul",
+    "select -assert-none t:$div"
+  ],
+  "premap_divider_cells": 0,
+  "premap_multiplier_cells": 0,
+  "routing_report_sha256": "8ab166086d2ec122e83232d64986c1ab119ab3a981d8a149175faa2754c46d8f",
+  "rtl_has_multiplication_operator": false,
+  "rtl_sha256": "ea199c9a52d5cfd45e036b22de56764e4657c64c33488d481ad66409020327b8",
+  "schema_version": 1
+}

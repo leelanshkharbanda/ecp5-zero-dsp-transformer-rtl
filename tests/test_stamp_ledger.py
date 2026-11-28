@@ -16,6 +16,11 @@ SOFTMAX_METRIC_FIELDS = [
     "KL_divergence",
     "max_probability_error",
 ]
+RMSNORM_METRIC_FIELDS = [
+    "vector_MSE",
+    "vector_max_abs_error",
+    "cosine_similarity",
+]
 FIELDS = [
     "metrics",
     "status",
@@ -33,6 +38,7 @@ FIELDS = [
     "latency_cycles",
     "oracle_sha256",
     *SOFTMAX_METRIC_FIELDS,
+    *RMSNORM_METRIC_FIELDS,
 ]
 
 
@@ -41,7 +47,25 @@ class RepositoryLedgerSchemaTests(unittest.TestCase):
         with (PROJECT / "LEDGER.csv").open(encoding="utf-8", newline="") as stream:
             fields = csv.DictReader(stream).fieldnames
         self.assertIsNotNone(fields)
-        self.assertEqual(fields[-len(SOFTMAX_METRIC_FIELDS):], SOFTMAX_METRIC_FIELDS)
+        softmax_start = (
+            len(fields) - len(SOFTMAX_METRIC_FIELDS) - len(RMSNORM_METRIC_FIELDS)
+        )
+        self.assertEqual(
+            fields[softmax_start:softmax_start + len(SOFTMAX_METRIC_FIELDS)],
+            SOFTMAX_METRIC_FIELDS,
+        )
+
+    def test_repository_ledger_has_blank_profile_matching_rmsnorm_columns(self):
+        with (PROJECT / "LEDGER.csv").open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            fields = reader.fieldnames
+            rows = list(reader)
+        self.assertIsNotNone(fields)
+        self.assertEqual(fields[-len(RMSNORM_METRIC_FIELDS):], RMSNORM_METRIC_FIELDS)
+        self.assertTrue(rows)
+        for row in rows:
+            for field in RMSNORM_METRIC_FIELDS:
+                self.assertEqual(row[field], "", f"{row['exp_id']}: {field}")
 
 
 class StampLedgerTests(unittest.TestCase):
@@ -96,6 +120,9 @@ class StampLedgerTests(unittest.TestCase):
             "probability_MSE": "",
             "KL_divergence": "",
             "max_probability_error": "",
+            "vector_MSE": "",
+            "vector_max_abs_error": "",
+            "cosine_similarity": "",
         }
 
     def write_ledger(self, rows, trailing_blank_line=True):
@@ -130,6 +157,9 @@ class StampLedgerTests(unittest.TestCase):
             probability_MSE="0.0",
             KL_divergence="0.0",
             max_probability_error="0.0",
+            vector_MSE="0.0",
+            vector_max_abs_error="0.0",
+            cosine_similarity="1.0",
         )
         self.write_ledger(rows, trailing_blank_line=False)
         head_before = self.git("rev-parse", "HEAD")

@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "profile_name": "streaming_rmsnorm",
+  "oracle_sha256": "f593a52a0ef181da7dbd0b617bd616faadd34c63651899b2a4436d1f74c4f6a9",
+  "experiment": "streaming_rmsnorm_passthrough",
+  "top": "streaming_rmsnorm_passthrough",
+  "status": "pass",
+  "timestamp_utc": "2026-11-28T06:50:58Z",
+  "epsilon": 1e-06,
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1
+    ],
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vector_lengths": [
+      64
+    ],
+    "vector_length_sequence": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "regimes": [
+      "normal",
+      "outlier",
+      "near_zero",
+      "low_variance"
+    ],
+    "regime_sequence": [
+      "normal",
+      "outlier",
+      "near_zero",
+      "low_variance"
+    ],
+    "seeds": [
+      6401,
+      6402,
+      6403,
+      6404
+    ],
+    "outlier_scale": 10.0,
+    "outlier_channels": [
+      0,
+      7,
+      15,
+      23,
+      31,
+      39,
+      47,
+      55
+    ],
+    "vectors": 4,
+    "elements": 256,
+    "vectors_sha256": "41166d421d2615a501b11195e2ee8958b5fdb47aec0f9a2c6281502ec753ae66"
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 256,
+    "stream_records": 256,
+    "vector_lengths": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "ii": 1,
+    "back_to_back": true,
+    "input_interval_cycles": 1,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "reset_assertion_cycle": 5,
+    "reset_clearing_cycle": 6,
+    "reset_release_cycle": 7,
+    "input_throughput_elements_per_cycle": 1.0,
+    "output_throughput_elements_per_cycle": 1.0,
+    "burst_throughput_elements_per_cycle": 0.9961089494163424,
+    "output_duty_cycle": 1.0,
+    "stream_report_sha256": "381d552a4eff090917785ae2c20e4798e93a873aebd420a4ea45f26a0df26e87",
+    "vectors": [
+      {
+        "vector_index": 0,
+        "vector_length": 64,
+        "regime": "normal",
+        "seed": 6401,
+        "first_accept_cycle": 1,
+        "last_accept_cycle": 64,
+        "first_output_cycle": 2,
+        "last_output_cycle": 65,
+        "latency_cycles_min": 1,
+        "latency_cycles_max": 1,
+        "output_interval_cycles": 1
+      },
+      {
+        "vector_index": 1,
+        "vector_length": 64,
+        "regime": "outlier",
+        "seed": 6402,
+        "first_accept_cycle": 65,
+        "last_accept_cycle": 128,
+        "first_output_cycle": 66,
+        "last_output_cycle": 129,
+        "latency_cycles_min": 1,
+        "latency_cycles_max": 1,
+        "output_interval_cycles": 1
+      },
+      {
+        "vector_index": 2,
+        "vector_length": 64,
+        "regime": "near_zero",
+        "seed": 6403,
+        "first_accept_cycle": 129,
+        "last_accept_cycle": 192,
+        "first_output_cycle": 130,
+        "last_output_cycle": 193,
+        "latency_cycles_min": 1,
+        "latency_cycles_max": 1,
+        "output_interval_cycles": 1
+      },
+      {
+        "vector_index": 3,
+        "vector_length": 64,
+        "regime": "low_variance",
+        "seed": 6404,
+        "first_accept_cycle": 193,
+        "last_accept_cycle": 256,
+        "first_output_cycle": 194,
+        "last_output_cycle": 257,
+        "latency_cycles_min": 1,
+        "latency_cycles_max": 1,
+        "output_interval_cycles": 1
+      }
+    ]
+  },
+  "accuracy": {
+    "epsilon": 1e-06,
+    "per_vector": [
+      {
+        "vector_index": 0,
+        "vector_length": 64,
+        "regime": "normal",
+        "seed": 6401,
+        "elements": 64,
+        "vector_MSE": 0.0,
+        "vector_max_abs_error": 0.0,
+        "cosine_similarity": 1.0
+      },
+      {
+        "vector_index": 1,
+        "vector_length": 64,
+        "regime": "outlier",
+        "seed": 6402,
+        "elements": 64,
+        "vector_MSE": 0.0,
+        "vector_max_abs_error": 0.0,
+        "cosine_similarity": 1.0
+      },
+      {
+        "vector_index": 2,
+        "vector_length": 64,
+        "regime": "near_zero",
+        "seed": 6403,
+        "elements": 64,
+        "vector_MSE": 0.0,
+        "vector_max_abs_error": 0.0,
+        "cosine_similarity": 1.0
+      },
+      {
+        "vector_index": 3,
+        "vector_length": 64,
+        "regime": "low_variance",
+        "seed": 6404,
+        "elements": 64,
+        "vector_MSE": 0.0,
+        "vector_max_abs_error": 0.0,
+        "cosine_similarity": 1.0
+      }
+    ],
+    "aggregate": {
+      "vectors": 4,
+      "elements": 256,
+      "MSE": 0.0,
+      "max_abs_error": 0.0,
+      "mean_vector_MSE": 0.0,
+      "minimum_cosine_similarity": 1.0,
+      "worst_vector_MSE": 0.0,
+      "worst_vector_max_abs_error": 0.0,
+      "worst_cosine_similarity": 1.0,
+      "worst_mse_vector_index": 0,
+      "worst_max_abs_error_vector_index": 0,
+      "worst_cosine_vector_index": 0
+    }
+  },
+  "reference": {
+    "kind": "explicit_fixture_override",
+    "research_use": false,
+    "path": "reference.py",
+    "sha256": "ce942ff4a1c1554b8b80099c6c70ffd38fd0bb6ba6647263c63c53c20dca710d",
+    "epsilon": 1e-06
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/streaming_rmsnorm_passthrough.sv": "2dc48800f3285a2d915fccfb5c65db049300ab6f1ba69056154553a696b77707",
+    "tb/tb_streaming_rmsnorm_passthrough.cpp": "300cace8fd4f9cea22b189203060da1d3305230f12354c48d4db1e0e80da7f55",
+    "reference.py": "ce942ff4a1c1554b8b80099c6c70ffd38fd0bb6ba6647263c63c53c20dca710d"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module streaming_rmsnorm_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/rtl/streaming_rmsnorm_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/tb/tb_streaming_rmsnorm_passthrough.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/verilator/dut_sim +vectors=/Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/vectors.tsv +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/seed-1.config --report /Users/leelanshkharbanda/Research/tests/fixtures/streaming_rmsnorm_passthrough/obj_dir/nextpnr-seed-1-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained"
+    }
+  },
+  "reuse": {
+    "simulation_runs": 1,
+    "synthesis_runs": 1,
+    "route_runs": 1,
+    "simulation_trace_sha256": "4b7817caf5eafacc69f5c4cc39f7a68b809b9ee80231ac49ba4061c169c63da0",
+    "stream_report_sha256": "381d552a4eff090917785ae2c20e4798e93a873aebd420a4ea45f26a0df26e87",
+    "vectors_sha256": "41166d421d2615a501b11195e2ee8958b5fdb47aec0f9a2c6281502ec753ae66",
+    "synth_netlist_sha256": "d5516c6bcb8137d1b0e0517d50231fdbebde8e5c333d03df6cdde74a6bf04770"
+  },
+  "routing_evidence": {
+    "1": {
+      "report_sha256": "232866232b153c30c040a6e3e9c14a26778a2fbadf0ee8d4b32607f3f5bbfd9f",
+      "log_sha256": "38059e69c431f4e2613b5fb262e24d8eebef23c6bedd609896af64c10425c76d",
+      "textcfg_sha256": "4749681aaf656625a02fee72838e32aff862766c6ba4126e383d5eb5e77f9b31"
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "results": [
+      {
+        "seed": 1,
+        "Fmax": 407.9967346191406
+      }
+    ],
+    "median": 407.9967346191406,
+    "min": 407.9967346191406,
+    "max": 407.9967346191406,
+    "spread": 0.0
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 1,
+  "FF": 34,
+  "DSP": 0,
+  "Fmax": 407.9967346191406,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "throughput": {
+    "input_elements_per_cycle": 1.0,
+    "output_elements_per_cycle": 1.0,
+    "input_melements_per_second": 407.9967346191406,
+    "output_melements_per_second": 407.9967346191406,
+    "burst_elements_per_cycle": 0.9961089494163424,
+    "burst_melements_per_second": 406.4091986867704,
+    "output_duty_cycle": 1.0
+  }
+}

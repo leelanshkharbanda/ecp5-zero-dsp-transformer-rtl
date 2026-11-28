@@ -1,6 +1,6 @@
 ---
 name: hw-eval
-description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU, streaming attention-row Softmax, II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
+description: Run or review ECP5 25k hardware experiments with immutable measurement profiles. Use when creating RTL candidates, checking exhaustive Q8.8 or Q6.10 accuracy, mode-selected GELU/SiLU, streaming attention-row Softmax, 64-element streaming RMSNorm vectors with outlier and epsilon-sensitive regimes, II=1 streaming, auditing synchronous reset or multi-seed Fmax spread, interpreting LUT/FF/DSP/Fmax/latency results, recording measured evidence, or stamping ledger commit SHAs.
 ---
 
 # Evaluate hardware experiments
@@ -12,7 +12,7 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
 4. Write the falsifiable predicate and its accuracy limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
-6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, or `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
 
 ## Q6.10 single-input profile
 
@@ -228,18 +228,74 @@ tests/fixtures/streaming_softmax_uniform/run.sh
 
 The integration suite includes gapped, misaligned, dropped, duplicate, reset, and row-length negative controls. The uniform fixture's zero-error metrics prove scaling, row handling, reset, II=1 evidence, and EDA plumbing only. They do not prove Softmax accuracy.
 
+## Streaming 64-element RMSNorm profile
+
+Use `streaming_rmsnorm` for signed Q8.8 RMSNorm inputs and outputs on fixed 64-element vectors. Research runs use the built-in stable FP64 reference `x / sqrt(mean(x^2) + 1e-6)`. The `--fixture-reference` override accepts only the SHA-256-bound identity self-test and marks metrics with `research_use=false`.
+
+```bash
+source tools/env.sh
+python tools/profiles/streaming_rmsnorm.py EXPERIMENT \
+  --top TOP \
+  --package CABGA381 \
+  --freq 100.0 \
+  --seeds 1 \
+  --max-vector-mse LIMIT \
+  --max-vector-max-abs-error LIMIT \
+  --min-cosine-similarity LIMIT
+```
+
+The profile drives four vectors in this order: normal, 10x outlier, near-zero, and low-variance. Seeds are `6401,6402,6403,6404`. Each Gaussian regime uses its own recorded seed; outlier channels `0,7,15,23,31,39,47,55` are exactly 10x their seeded base values. Near-zero inputs use explicit `0,±1,±2` Q8.8 codes, and low-variance inputs use a small seeded perturbation around code `2` so epsilon materially affects the reference. The profile writes the exact 256-input vector file and passes `+vectors=PATH` to the testbench.
+
+The DUT contract uses `clk`, active-low `rst_n`, `in_valid`, signed `x[15:0]`, `vector_len[8:0]`, `valid_out`, and signed `y[15:0]`. `vector_len` must be 64. Accept one element every cycle across vector boundaries with no idle input cycles. Emit each vector's 64 outputs in element order; outputs must be contiguous within a vector and may not precede the corresponding input acceptance. Clock gaps between vector output bursts are allowed and reduce measured output duty cycle. This permits both a registered passthrough fixture and a buffered research datapath.
+
+### Testbench evidence contract
+
+The C++ testbench receives `+vectors=PATH` and `+stream_report=PATH`. It writes two fresh artifacts:
+
+1. Stdout contains exactly 256 TSV records: `vector_index<TAB>element<TAB>input<TAB>output<TAB>latency`. The accuracy pass checks each vector independently.
+2. The JSON stream report contains `schema_version=1`, `input_count`, contiguous `first_accept_cycle` through `last_accept_cycle`, `input_interval_cycles=1`, `input_valid_cycles`, `vector_lengths`, per-vector summaries, `valid_cycles`, `records`, `probe_end_cycle`, and `reset`.
+   - Each record is `[accept_cycle,vector_index,element,input,output_cycle,output]`.
+   - Each vector summary proves its length, regime, seed, accept range, output range, per-element latency range, and output interval.
+   - Element latency is `output_cycle-accept_cycle`; top-level latency is the maximum observed element latency.
+   - `valid_cycles` equals the records' output cycles exactly. Missing, duplicate, stale, premature, or misaligned outputs fail.
+   - `reset` proves `active_low`, `synchronous`, `valid_out_low_after_assertion`, `valid_out_low_after_release`, `cleared_inflight_valid`, and `valid_before_assertion`. The clearing cycle is the cycle after reset assertion, and release follows the clearing cycle.
+
+The profile rejects wrong vector lengths, dropped or duplicate elements, idle inputs, output gaps within a vector, overlapping or out-of-order vector bursts, invalid int16 codes, incomplete reset evidence, and any stream output or latency that differs from the accuracy trace. The accuracy pass may drain between vectors. The II=1 pass must accept all 256 inputs contiguously across vector boundaries.
+
+### Metrics evidence contract
+
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=streaming_rmsnorm`, `oracle_sha256`, `epsilon=1e-6`, and `reference.kind=builtin_fp64_stable_rmsnorm` for research. Fixture overrides use `explicit_fixture_override` with `research_use=false`.
+- `input.vector_lengths=[64]`, four-vector length/regime sequences, all four seeds, 256 elements, `outlier_scale=10.0`, outlier channels, and `vectors_sha256`.
+- `accuracy.per_vector` reports vector MSE, vector max absolute error, and cosine similarity. `accuracy.aggregate` reports pooled MSE/max absolute error, mean vector MSE, minimum cosine similarity, worst-vector values, and worst-vector indices.
+- `verification.ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, reset cycle evidence, and measured input/output throughput. `valid_gaps=0` means no missing expected output within a vector; gaps between vector output bursts remain visible in output duty cycle. Burst throughput includes pipeline fill/drain.
+- `LUT=LUT4+TRELLIS_COMB`, FF, DSP, achieved Fmax, and maximum element latency from the same run. Top-level `Fmax` is the median across requested route seeds.
+- Tool versions, target settings, commands, source hashes, vector/report/netlist hashes, and `eda_timeout_seconds=60`.
+
+Accuracy limits apply to the aggregate and every vector independently. The frequency constraint defaults to `--freq 100.0`; a sub-constraint route remains reportable unless `--min-fmax MHZ` is explicit. Every Verilator, simulation, Yosys, nextpnr, and tool-version call has a hard 60-second timeout. One simulation and one netlist are reused across the requested route seeds.
+
+A failed run removes stale metrics and writes no replacement. A passing run removes `obj_dir`, VCDs, and Python caches before atomically writing metrics. Run the focused suite and registered identity proof:
+
+```bash
+python -m unittest discover -s tests -p 'test_streaming_rmsnorm*.py' -v
+tests/fixtures/streaming_rmsnorm_passthrough/run.sh
+```
+
+The integration suite includes gapped, misaligned, dropped, duplicate, reset, and vector-length negative controls. The identity fixture's zero-error metrics prove scaling, vector handling, reset, II=1 evidence, metrics, and EDA plumbing only. They do not prove RMSNorm accuracy.
+
 ## Implement the experiment
 
 1. Use signed Q8.8 for 16-bit single-input operations. Follow the Q8.8 streaming contract for reset/II=1 and multi-seed audits, the Q6.10 contract for Q6.10, the multi-mode contract for unified GELU/SiLU, and the streaming Softmax row contract for attention rows. Keep `mode` live through every pipeline stage.
-2. For single-input operations, drive all 65,536 input codes and assert the expected output in the testbench. For streaming Softmax, consume all six profile rows and drain every probability.
+2. For single-input operations, drive all 65,536 input codes and assert the expected output in the testbench. For streaming Softmax, consume all six profile rows and drain every probability. For streaming RMSNorm, consume all four 64-element vectors, verify the independent accuracy pass, and capture the contiguous 256-input II=1 burst.
 3. Emit one TSV record per accepted input or probability with its domain identity and observed latency.
 4. Measure latency at the pipeline stage where the output first becomes valid. Do not add idle clock edges before sampling.
 5. Keep the output live in the netlist. Check that simulation produces input-dependent results for research datapaths.
 
 ## Measure
 
-1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, or `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows.
-2. Pass the top module and the profile's explicit accuracy limits. Declare Softmax KL, max probability error, and probability MSE limits before implementation.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
+2. Pass the top module and the profile's explicit accuracy limits. Declare Softmax KL, max probability error, and probability MSE limits or RMSNorm vector MSE, vector max absolute error, and minimum cosine similarity limits before implementation.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.
 5. After exit 0, read the fresh `metrics.json` and verify source hashes, vector coverage, tool versions, target settings, and the profile's error metrics.
@@ -247,10 +303,10 @@ The integration suite includes gapped, misaligned, dropped, duplicate, reset, an
 
 ## Record evidence
 
-1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy, Q6.10, and Q8.8 streaming profiles, or from `accuracy.aggregate` for multi-mode. For Softmax, copy `KL_divergence`, `max_probability_error`, and `probability_MSE` from `accuracy.aggregate`, and retain the per-length results.
+1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy, Q6.10, and Q8.8 streaming profiles, or from `accuracy.aggregate` for multi-mode. For Softmax, copy `KL_divergence`, `max_probability_error`, and `probability_MSE` from `accuracy.aggregate`, and retain the per-length results. For RMSNorm, copy `MSE`, `max_abs_error`, and `minimum_cosine_similarity` from `accuracy.aggregate`, retain every `accuracy.per_vector` result, and record the worst-vector values and indices.
 2. Copy `active_max_abs_error` and `active_DWMSE` from the top level for Q6.10 and Q8.8 streaming or from `accuracy.aggregate` for multi-mode. Existing legacy rows use `profile_name=legacy_measure_hw` and blank values for both fields because their evidence did not record them.
-3. Report active and full MSE together for activation profiles. Report KL, max probability error, and probability MSE together for Softmax. State the unit for latency and Fmax.
-4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream` and `streaming_softmax`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
+3. Report active and full MSE together for activation profiles. Report KL, max probability error, and probability MSE together for Softmax. Report aggregate and per-vector MSE, max absolute error, and cosine similarity together for RMSNorm. State the unit for latency and Fmax.
+4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream`, `streaming_softmax`, and `streaming_rmsnorm`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
 5. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
 6. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
 7. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.

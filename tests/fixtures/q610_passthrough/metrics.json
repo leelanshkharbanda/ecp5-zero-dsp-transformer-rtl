@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "profile_name": "q610_single",
-  "oracle_sha256": "1b9e3c5861ad5e775f3a77465f4c22ff2e1305183d2c2bf837fb5450e9fea493",
+  "oracle_sha256": "8cfe41067a8da73b961a7ba92c3465f68fd3acfc796df2e9357c1ce192c637fa",
   "experiment": "q610_passthrough",
   "top": "q610_passthrough",
   "status": "pass",
-  "timestamp_utc": "2026-11-27T23:00:33Z",
+  "timestamp_utc": "2026-11-28T01:54:55Z",
   "target": {
     "device": "ECP5-25K",
     "package": "CABGA381",
@@ -57,7 +57,7 @@
     "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module q610_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/rtl/q610_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/tb/tb_q610_passthrough.cpp",
     "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/stream-report.json",
     "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/synth.ys",
-    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/nextpnr-report.json --freq 100.0 --seed 1 --lpf-allow-unconstrained"
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/tests/fixtures/q610_passthrough/obj_dir/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained"
   },
   "eda_timeout_seconds": 60,
   "LUT": 1,

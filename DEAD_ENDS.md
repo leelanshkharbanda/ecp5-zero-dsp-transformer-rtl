@@ -16,3 +16,5 @@ Using `BASH_SOURCE` made `tools/env.sh` resolve the wrong root when sourced from
 Rejected: the unfinished implementation reached 522 LUTs; Softmax/Norm must pivot to log-domain `E2Softmax` and dynamic-compressed `RMSNorm` per `RESEARCH_BRIEF.md`.
 ## Q-A2 Q6.10 DWMSE correction-domain premise
 Rejected after three bounded attempts: quantile segment decode and coefficient/interpolation logic stayed above the predeclared LUT limit, and the immutable Q6.10 profile rejected the sub-constraint route before publishing metrics; no failed RTL was committed.
+
+Follow-up: the Q6.10 oracle now passes `--timing-allow-fail`, so sub-constraint routes publish fresh metrics unless `--min-fmax` is explicit. This reporting repair does not overturn the Q-A2 premise rejection above.

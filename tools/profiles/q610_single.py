@@ -507,6 +507,7 @@ def make_nextpnr_command(
         str(report_path),
         "--freq",
         str(args.freq),
+        "--timing-allow-fail",
         "--seed",
         str(args.seed),
         "--lpf-allow-unconstrained",

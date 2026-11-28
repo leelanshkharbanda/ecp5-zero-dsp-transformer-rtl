@@ -21,7 +21,13 @@ TOOLS_AVAILABLE = all(
 
 @unittest.skipUnless(TOOLS_AVAILABLE, "local ECP5 CAD tools are required")
 class PassthroughIntegrationTests(unittest.TestCase):
-    def run_profile(self, experiment: Path, negative_gap: bool = False):
+    def run_profile(
+        self,
+        experiment: Path,
+        negative_gap: bool = False,
+        frequency: float = 100.0,
+        min_fmax: float | None = None,
+    ):
         env = os.environ.copy()
         if negative_gap:
             env["Q610_NEGATIVE_CONTROL"] = "gap"
@@ -43,7 +49,11 @@ class PassthroughIntegrationTests(unittest.TestCase):
             "0",
             "--max-active-max-abs-error",
             "0",
+            "--freq",
+            str(frequency),
         ]
+        if min_fmax is not None:
+            command.extend(["--min-fmax", str(min_fmax)])
         return subprocess.run(
             command,
             cwd=experiment,
@@ -93,6 +103,36 @@ class PassthroughIntegrationTests(unittest.TestCase):
                     hashlib.sha256((experiment / relative_path).read_bytes()).hexdigest(),
                     expected,
                 )
+
+    def test_timing_miss_is_reported_without_relaxing_frequency(self):
+        with tempfile.TemporaryDirectory() as directory:
+            experiment = Path(directory) / "q610_passthrough"
+            self.copy_fixture(experiment)
+            started = time.time_ns()
+            result = self.run_profile(experiment, frequency=1000.0)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            metrics_path = experiment / "metrics.json"
+            self.assertGreaterEqual(metrics_path.stat().st_mtime_ns, started)
+            metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+            self.assertEqual(metrics["target"]["frequency_mhz"], 1000.0)
+            self.assertIsNone(metrics["target"]["min_fmax_mhz"])
+            self.assertLess(metrics["Fmax"], 1000.0)
+            command = metrics["commands"]["nextpnr-ecp5"]
+            self.assertIn("--freq 1000.0", command)
+            self.assertIn("--timing-allow-fail", command)
+
+    def test_explicit_min_fmax_rejects_timing_miss_without_reusing_metrics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            experiment = Path(directory) / "q610_passthrough"
+            self.copy_fixture(experiment)
+            stale = experiment / "metrics.json"
+            stale.write_text('{"status": "pass", "stale": true}', encoding="utf-8")
+            result = self.run_profile(
+                experiment, frequency=1000.0, min_fmax=1000.0
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("below explicit minimum Fmax", result.stderr)
+            self.assertFalse(stale.exists())
 
     def test_deliberately_gapped_stream_fails_without_reusing_stale_metrics(self):
         with tempfile.TemporaryDirectory() as directory:

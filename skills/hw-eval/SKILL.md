@@ -30,7 +30,7 @@ python tools/profiles/q610_single.py EXPERIMENT \
   --max-active-max-abs-error LIMIT
 ```
 
-The frequency constraint defaults to `--freq 100.0`. A routed result below 100 MHz remains reportable; add `--min-fmax MHZ` only when the experiment explicitly declares a speed predicate. Accuracy predicates are optional and must be declared before implementation. Every Verilator, Yosys, and nextpnr invocation has a hard 60-second timeout.
+The frequency constraint defaults to `--freq 100.0`. A routed result below 100 MHz remains reportable; add `--min-fmax MHZ` only when the experiment explicitly declares a speed predicate. Each nextpnr command includes `--timing-allow-fail`, so a timing miss produces metrics rather than a tool exit failure. Accuracy predicates are optional and must be declared before implementation. Every Verilator, Yosys, and nextpnr invocation has a hard 60-second timeout.
 
 ### Testbench evidence contract
 

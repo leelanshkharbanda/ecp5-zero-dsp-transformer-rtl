@@ -85,6 +85,18 @@ class ProfileContractTests(unittest.TestCase):
         self.assertEqual(command[command.index("--freq") + 1], "100.0")
         self.assertIn("--25k", command)
 
+    def test_nextpnr_reports_timing_miss_without_relaxing_frequency(self):
+        args = multi.build_parser().parse_args(
+            ["experiment", "--top", "dut", "--freq", "100.0"]
+        )
+        command = multi.make_nextpnr_command(
+            args, Path("/tmp/synth.json"), Path("/tmp/baseline.config"),
+            Path("/tmp/report.json"),
+        )
+        self.assertIn("--timing-allow-fail", command)
+        self.assertEqual(command[command.index("--freq") + 1], "100.0")
+        self.assertIsNone(args.min_fmax)
+
 
 class ReferenceAndAccuracyTests(unittest.TestCase):
     def test_mode_zero_gelu_and_mode_one_silu_are_independent_fp64_references(self):

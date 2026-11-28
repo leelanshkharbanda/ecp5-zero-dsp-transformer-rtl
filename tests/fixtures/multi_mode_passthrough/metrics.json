@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "profile_name": "multi_mode_16b",
-  "oracle_sha256": "4a28facca94b60eec29c7ed9c00b2ce0ebb52bf9036c85408c6ff29973681cc6",
+  "oracle_sha256": "14f4c3c2fcdbf00dbe7b4d2334b5ade5d12a553e9240a7c75f4eeb02ab691ff6",
   "experiment": "multi_mode_passthrough",
   "top": "multi_mode_passthrough",
   "status": "pass",
-  "timestamp_utc": "2026-11-27T23:46:51Z",
+  "timestamp_utc": "2026-11-28T02:32:20Z",
   "target": {
     "device": "ECP5-25K",
     "package": "CABGA381",
@@ -79,7 +79,7 @@
     "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module multi_mode_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/rtl/multi_mode_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/tb/tb_multi_mode_passthrough.cpp",
     "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/stream-report.json",
     "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/synth.ys",
-    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/nextpnr-report.json --freq 100.0 --seed 1 --lpf-allow-unconstrained"
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/baseline.config --report /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_passthrough/obj_dir/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained"
   },
   "eda_timeout_seconds": 60,
   "LUT": 2,

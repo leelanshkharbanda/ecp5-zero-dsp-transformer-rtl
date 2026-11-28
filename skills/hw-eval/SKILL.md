@@ -135,7 +135,7 @@ python tools/profiles/multi_mode_16b.py EXPERIMENT \
   --max-active-max-abs-error LIMIT
 ```
 
-The profile drives all 65,536 signed Q8.8 codes independently for each mode, then a separate 131,072-record mixed-mode burst that alternates mode every accepted cycle. Accuracy limits apply to the aggregate and to each mode independently, so one mode cannot hide the other's regression. The active range is inclusive `[-8,+8]`; DWMSE uses normalized Gaussian input-PDF weights with sigma 1.5. The frequency constraint defaults to `--freq 100.0`, lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit, and every Verilator, Yosys, nextpnr, and simulation invocation has a hard 60-second timeout.
+The profile drives all 65,536 signed Q8.8 codes independently for each mode, then a separate 131,072-record mixed-mode burst that alternates mode every accepted cycle. Accuracy limits apply to the aggregate and to each mode independently, so one mode cannot hide the other's regression. The active range is inclusive `[-8,+8]`; DWMSE uses normalized Gaussian input-PDF weights with sigma 1.5. The frequency constraint defaults to `--freq 100.0`, lower achieved Fmax remains reportable unless `--min-fmax MHZ` is explicit, and every Verilator, Yosys, nextpnr, and simulation invocation has a hard 60-second timeout. Each nextpnr command includes `--timing-allow-fail`, so a timing miss produces metrics instead of a tool exit failure.
 
 ### Testbench evidence contract
 

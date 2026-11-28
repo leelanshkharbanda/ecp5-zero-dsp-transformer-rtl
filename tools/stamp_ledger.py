@@ -188,8 +188,9 @@ def stamp_ledger(
 
     Explicit IDs select individual rows. Backfill selects every existing row.
     All rows are validated before the ledger is atomically rewritten. A correct
-    existing stamp is left byte-for-byte unchanged. The caller owns the required
-    focused follow-up ledger commit.
+    existing stamp is left byte-for-byte unchanged. Every other column, including
+    blank optional metrics, is preserved. The caller owns the required focused
+    follow-up ledger commit.
     """
 
     if isinstance(experiment_ids, str):

@@ -15,10 +15,13 @@ FIELDS = [
     "metrics",
     "status",
     "exp_id",
+    "profile_name",
     "full_MSE",
     "commit",
     "LUT",
     "active_MSE",
+    "active_max_abs_error",
+    "active_DWMSE",
     "FF",
     "DSP",
     "Fmax_MHz",
@@ -64,10 +67,13 @@ class StampLedgerTests(unittest.TestCase):
             "metrics": f"experiments/{experiment_id}/metrics.json",
             "status": "pass",
             "exp_id": experiment_id,
+            "profile_name": "legacy_measure_hw",
             "full_MSE": "5.404762947379886e-06",
             "commit": commit,
             "LUT": "113",
             "active_MSE": "8.594727284559059e-05",
+            "active_max_abs_error": "",
+            "active_DWMSE": "",
             "FF": "34",
             "DSP": "0",
             "Fmax_MHz": "48.797149658203125",
@@ -100,6 +106,11 @@ class StampLedgerTests(unittest.TestCase):
         first_sha = self.commit_metrics("exp_000_baseline", '{"run": 1}\n')
         second_sha = self.commit_metrics("exp_001_test", '{"run": 2}\n')
         rows = [self.row("exp_000_baseline"), self.row("exp_001_test")]
+        rows[1].update(
+            profile_name="multi_mode_16b",
+            active_max_abs_error="0.125",
+            active_DWMSE="0.0625",
+        )
         self.write_ledger(rows, trailing_blank_line=False)
         head_before = self.git("rev-parse", "HEAD")
 

@@ -138,12 +138,13 @@ The integration suite includes deliberately ignored-mode and gapped-stream negat
 
 ## Record evidence
 
-1. Copy hardware and error values verbatim from the same fresh `metrics.json`.
-2. Report active and full MSE together. State the unit for latency and Fmax.
-3. Treat Fmax as a single routed result unless repeated runs support a spread.
-4. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
-5. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
-6. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.
+1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy and Q6.10 profiles, or from `accuracy.aggregate` for the multi-mode profile.
+2. Copy `active_max_abs_error` and `active_DWMSE` from the top level for Q6.10 or from `accuracy.aggregate` for multi-mode. Existing legacy rows use `profile_name=legacy_measure_hw` and blank values for both fields because their evidence did not record them.
+3. Report active and full MSE together. State the unit for latency and Fmax.
+4. Treat Fmax as a single routed result unless repeated runs support a spread.
+5. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
+6. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
+7. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.
 
 ## Stamp and commit evidence
 

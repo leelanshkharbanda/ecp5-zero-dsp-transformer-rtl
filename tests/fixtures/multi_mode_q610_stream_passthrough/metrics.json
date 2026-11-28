@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "profile_name": "multi_mode_q610_stream",
+  "oracle_sha256": "3dee8669336ba3f8b96544f1d90f7583511a9962927cfe9f8d34efb78c772f49",
+  "behavioral_contract": {
+    "profile_name": "multi_mode_q610",
+    "sha256": "b7e0c0c9ca395c3a2f2d8317ba48e211aff42913c863bd1359afbf4ebc8150ef"
+  },
+  "experiment": "multi_mode_q610_stream_passthrough",
+  "top": "multi_mode_q610_stream_passthrough",
+  "status": "pass",
+  "timestamp_utc": "2026-11-28T21:34:55Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q6.10",
+    "width": 16,
+    "scale": 1024.0,
+    "vectors": 65536,
+    "total_vectors": 131072,
+    "exhaustive_per_mode": true,
+    "modes": {
+      "0": "gelu",
+      "1": "silu"
+    },
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors_per_mode": {
+      "gelu": 16385,
+      "silu": 16385
+    }
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 131072,
+    "accuracy_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "unique_mode_inputs": 131072,
+    "unique_outputs": 65536,
+    "output_min_raw": -32768,
+    "output_max_raw": 32767,
+    "stream_vectors": 131072,
+    "stream_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "mixed_mode": true,
+    "interleaved": true,
+    "accuracy_stream_equal": true,
+    "ii": 1,
+    "back_to_back": true,
+    "input_interval_cycles": 1,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "reset_evidence": {
+      "active_low": true,
+      "synchronous": true,
+      "valid_before_assertion": true,
+      "valid_out_low_after_assertion": true,
+      "valid_out_low_after_release": true,
+      "cleared_inflight_valid": true
+    },
+    "mode_dispatch_differs": true,
+    "mode_switch_count": 131071,
+    "regime_coverage": {
+      "near_zero": {
+        "gelu": 5,
+        "silu": 5
+      },
+      "tail": {
+        "gelu": 2,
+        "silu": 2
+      },
+      "outlier": {
+        "gelu": 4,
+        "silu": 4
+      }
+    },
+    "stream_first_accept_cycle": 0,
+    "stream_last_accept_cycle": 131071,
+    "stream_report_sha256": "b6b48fe415deb77d5bcaf58463ad3a266cc2f88f2e72bb27b808c574264c5a37"
+  },
+  "reference": {
+    "kind": "explicit_fixture_override",
+    "research_use": false,
+    "path": "reference.py",
+    "sha256": "cca5ed4ee5998fb59ab12fc2a8e9b7459ef221d6ca808fc28530412447d32160"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/multi_mode_q610_stream_passthrough.sv": "b1011851c8bb4c82775b1301db9d11dab5f836bfa1fe34853837ee7d3b754ebe",
+    "tb/tb_multi_mode_q610_stream_passthrough.cpp": "42a4e113ab0df1940796809d256014281348b68170d3dc0d792b2c25e94ba599",
+    "reference.py": "cca5ed4ee5998fb59ab12fc2a8e9b7459ef221d6ca808fc28530412447d32160"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module multi_mode_q610_stream_passthrough --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/rtl/multi_mode_q610_stream_passthrough.sv /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/tb/tb_multi_mode_q610_stream_passthrough.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/seed-1.config --report /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/nextpnr-seed-1-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/seed-2.config --report /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/nextpnr-seed-2-report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/seed-3.config --report /Users/leelanshkharbanda/Research/tests/fixtures/multi_mode_q610_stream_passthrough/obj_dir/nextpnr-seed-3-report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  },
+  "reuse": {
+    "verilator_builds": 1,
+    "simulation_runs": 1,
+    "synthesis_runs": 1,
+    "route_runs": 3,
+    "simulation_trace_sha256": "e99e42c680882b48644f664945183717b04cbb90c7fa93fe48db2634b2b77e4b",
+    "synth_netlist_sha256": "4db9e34083d4b6baeb4932114f1f02840db03b0cdb601057dcb2151d8982656e"
+  },
+  "routing_evidence": {
+    "1": {
+      "report_sha256": "4d75926b48cf45037495f12e9c1bb33563f8f3eaee30a1ebddf27a3e37efd60c",
+      "log_sha256": "3054534db35e374bbfdc5e438c7a5c3636fb94f4798a12d17ad805d11ddab4fb",
+      "textcfg_sha256": "0f0c3c151d0dc98438b5933313f107ec9eefcb4a4fcf84855858895c6790f7cb"
+    },
+    "2": {
+      "report_sha256": "5b900d560871aa740fc07711a6557c6581c04a10230a1e42105f9bf356ef7dab",
+      "log_sha256": "c394f2b1a3e00f93f0b77e0ee3214213b91593aec58e0f872498fa4b09db4667",
+      "textcfg_sha256": "611f11edf9e431846e903f46fec9a218c5a02568d95fff41487fce14c6a01f77"
+    },
+    "3": {
+      "report_sha256": "5f88ca5c8ac243b43c3878f9b4385ed2b5c84ee4fa8e054f0c24cdfada0bbec8",
+      "log_sha256": "5a51df1af15b8c279d8ac485a071fa794c28b1327f1c651db94d24260d0f7a26",
+      "textcfg_sha256": "778d957867c6c44abad3e8e0424366c06c1e96c262e9cd1732715e4e294e0ebf"
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "results": [
+      {
+        "seed": 1,
+        "Fmax": 636.5372314453125
+      },
+      {
+        "seed": 2,
+        "Fmax": 655.7377319335938
+      },
+      {
+        "seed": 3,
+        "Fmax": 653.5947875976562
+      }
+    ],
+    "median": 653.5947875976562,
+    "min": 636.5372314453125,
+    "max": 655.7377319335938,
+    "spread": 19.20050048828125
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 2,
+  "FF": 36,
+  "DSP": 0,
+  "Fmax": 653.5947875976562,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "accuracy": {
+    "aggregate": {
+      "vectors": 131072,
+      "active_vectors": 32770,
+      "active_MSE": 0.0,
+      "full_MSE": 0.0,
+      "active_max_abs_error": 0.0,
+      "full_max_abs_error": 0.0,
+      "active_DWMSE": 0.0,
+      "dwmse_sigma": 1.5
+    },
+    "per_mode": {
+      "gelu": {
+        "vectors": 65536,
+        "active_vectors": 16385,
+        "active_MSE": 0.0,
+        "full_MSE": 0.0,
+        "active_max_abs_error": 0.0,
+        "full_max_abs_error": 0.0,
+        "active_DWMSE": 0.0,
+        "dwmse_sigma": 1.5
+      },
+      "silu": {
+        "vectors": 65536,
+        "active_vectors": 16385,
+        "active_MSE": 0.0,
+        "full_MSE": 0.0,
+        "active_max_abs_error": 0.0,
+        "full_max_abs_error": 0.0,
+        "active_DWMSE": 0.0,
+        "dwmse_sigma": 1.5
+      }
+    }
+  }
+}

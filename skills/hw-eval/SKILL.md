@@ -12,7 +12,7 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 3. Choose a new experiment directory. Keep `rtl/`, `tb/`, `reference.py`, and `run.sh` separate from the baseline.
 4. Write the falsifiable predicate and its accuracy limits before implementing RTL.
 5. Add reference and testbench checks first. Keep the FP64 reference independent of the RTL.
-6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, `tools/profiles/multi_mode_q610.py` for mode-selected signed Q6.10 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
+6. Select the immutable profile by contract: `tools/measure_hw.py` for legacy signed Q8.8 single-input operations, `tools/profiles/q88_single_stream.py` for signed Q8.8 reset/II=1 and multi-seed timing audits, `tools/profiles/q610_single.py` for signed Q6.10 single-input operations, `tools/profiles/multi_mode_16b.py` for mode-selected signed Q8.8 GELU/SiLU, `tools/profiles/multi_mode_q610.py` for mode-selected signed Q6.10 GELU/SiLU, `tools/profiles/multi_mode_q610_stream.py` for Q6.10 multi-mode multi-seed timing audits, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
 
 ## Q6.10 single-input profile
 
@@ -223,6 +223,38 @@ tests/fixtures/multi_mode_q610_passthrough/run.sh
 
 The suite includes ignored-mode, reset-not-clearing, valid-gap, and mixed-stream misalignment negative controls. The passthrough's zero-error metrics prove Q6.10 scaling, mode dispatch, reset, II=1 evidence, and EDA plumbing only. They do not prove GELU or SiLU accuracy.
 
+## Q6.10 multi-mode multi-seed timing profile
+Use `multi_mode_q610_stream` for a three-seed timing audit of an unchanged signed Q6.10 mode-selected GELU/SiLU datapath. It reuses the `multi_mode_q610` behavioral contract and adds ordered nextpnr seeds. Research runs use the built-in FP64 references and omit `--fixture-reference`.
+```bash
+source tools/env.sh
+python tools/profiles/multi_mode_q610_stream.py EXPERIMENT \
+  --top unified_gelu_silu_q610 --package CABGA381 --freq 100.0 --seeds 1,2,3 \
+  --max-active-mse 1.173643018944515e-06 --max-full-mse 4.207454387702731e-07 \
+  --max-active-max-abs-error 0.0044251087806624345
+```
+`--seeds` is an ordered, unique comma-separated list of positive integers and defaults to `1`. The `--seed SEED` alias preserves the single-seed `multi_mode_q610` CLI. The profile drives all 65,536 signed Q6.10 codes independently for each mode, then a separate 131,072-record alternating-mode II=1 burst. It enforces the same mode-dispatch, accuracy, stream, reset, and accuracy/stream equality rules as `multi_mode_q610`.
+
+One Verilator build, one simulation, and one Yosys netlist serve every requested seed. Each seed gets its own nextpnr config, report, and log. Every EDA call has a hard 60-second timeout. Each route uses `--freq 100.0` and `--timing-allow-fail` by default. A sub-constraint result remains reportable unless `--min-fmax MHZ` is explicit, in which case every seed must pass.
+### Metrics evidence contract
+Accept only exit 0 with a newly written `metrics.json`. Verify:
+
+- `profile_name=multi_mode_q610_stream`, `oracle_sha256`, and `behavioral_contract.sha256` match the profile files used by the run.
+- `input.scale=1024.0`, `input.total_vectors=131072`, `input.exhaustive_per_mode=true`, and 65,536 accuracy and stream records per mode.
+- `verification.mixed_mode=true`, `interleaved=true`, `accuracy_stream_equal=true`, `ii=1`, `back_to_back=true`, `idle_input_cycles=0`, `valid_gaps=0`, and complete synchronous-reset evidence.
+- `accuracy.aggregate` and `accuracy.per_mode.{gelu,silu}` retain active/full MSE, active/full MaxAE, active DWMSE, and `dwmse_sigma=1.5`.
+- `target.seeds` preserves the requested order. `timing.results` contains every seed. `timing.median/min/max/spread` summarizes the results, and top-level `Fmax` equals the median.
+- `reuse` records one Verilator build, one simulation, one synthesis, the route count, and trace/netlist hashes. `routing_evidence` binds each seed's report, log, and config hashes.
+- Tool versions, commands, source hashes, stream-report hash, regime coverage, mode-switch count, and `eda_timeout_seconds=60` come from the same run.
+
+A failed run removes stale metrics and publishes no replacement. A passing run removes `obj_dir`, VCDs, and Python caches before atomically publishing metrics. Run the focused suite and registered identity proof:
+
+```bash
+source tools/env.sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_multi_mode_q610_stream*.py' -v
+PYTHONDONTWRITEBYTECODE=1 tests/fixtures/multi_mode_q610_stream_passthrough/run.sh
+```
+
+The suite includes ignored-mode, gapped and misaligned stream, false reset evidence, duplicate/invalid seed, explicit-minimum, and later-route-failure controls. The identity fixture proves scaling, mode handling, reset, II=1, reuse, atomic publication, and timing plumbing only. It provides no activation accuracy or research timing claim.
 ## Track D activation sensitivity profile
 
 Use `track_d_activation` to export exact signed Q6.10 GELU and SiLU tables from one mode-selected RTL source, then measure downstream sensitivity in a fixed compact Transformer. This profile simulates and runs CPU Torch inference. It does not synthesize, route, or measure hardware timing.
@@ -419,7 +451,7 @@ The integration suite includes gapped, misaligned, dropped, duplicate, reset, an
 
 ## Measure
 
-1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, `tools/profiles/multi_mode_q610.py` for mode-selected Q6.10 GELU/SiLU, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
+1. Call the selected immutable profile through the experiment `run.sh`: `tools/measure_hw.py` for legacy Q8.8, `tools/profiles/q88_single_stream.py` for Q8.8 reset/II=1 and multi-seed audits, `tools/profiles/q610_single.py` for Q6.10, `tools/profiles/multi_mode_16b.py` for mode-selected Q8.8 GELU/SiLU, `tools/profiles/multi_mode_q610.py` for mode-selected Q6.10 GELU/SiLU, `tools/profiles/multi_mode_q610_stream.py` for Q6.10 multi-mode multi-seed timing audits, `tools/profiles/streaming_softmax.py` for 64-element and 256-element attention rows, or `tools/profiles/streaming_rmsnorm.py` for 64-element RMSNorm vectors.
 2. Pass the top module and the profile's explicit accuracy limits. Declare Softmax KL, max probability error, and probability MSE limits or RMSNorm vector MSE, vector max absolute error, and minimum cosine similarity limits before implementation.
 3. Let the oracle enforce the 60-second timeout for every EDA call.
 4. Treat a nonzero exit as a failed run. Do not reuse an older `metrics.json`.
@@ -431,7 +463,7 @@ The integration suite includes gapped, misaligned, dropped, duplicate, reset, an
 1. Copy hardware and error values verbatim from the same fresh `metrics.json`. Set `profile_name` from its top-level field. Copy `active_MSE` and `full_MSE` from the top level for legacy, Q6.10, and Q8.8 streaming profiles, or from `accuracy.aggregate` for multi-mode. For Softmax, copy `KL_divergence`, `max_probability_error`, and `probability_MSE` from `accuracy.aggregate`, and retain the per-length results. For RMSNorm, copy `MSE`, `max_abs_error`, and `minimum_cosine_similarity` from `accuracy.aggregate`, retain every `accuracy.per_vector` result, and record the worst-vector values and indices.
 2. Copy `active_max_abs_error` and `active_DWMSE` from the top level for Q6.10 and Q8.8 streaming or from `accuracy.aggregate` for multi-mode. Existing legacy rows use `profile_name=legacy_measure_hw` and blank values for both fields because their evidence did not record them.
 3. Report active and full MSE together for activation profiles. Report KL, max probability error, and probability MSE together for Softmax. Report aggregate and per-vector MSE, max absolute error, and cosine similarity together for RMSNorm. State the unit for latency and Fmax.
-4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream`, `streaming_softmax`, and `streaming_rmsnorm`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
+4. Treat Fmax as a single routed result unless repeated runs support a spread. For `q88_single_stream`, `multi_mode_q610_stream`, `streaming_softmax`, and `streaming_rmsnorm`, record the per-seed `timing.results` and median/min/max/spread; use the median as top-level `Fmax`.
 5. Explain unexpected resource counts with simulation coverage and netlist evidence. Rule out removed logic and constant folding.
 6. Append the result to `LEDGER.csv` and `decisions.tsv`. Add durable findings to `INSIGHTS.md` and rejected approaches to `DEAD_ENDS.md`.
 7. Use `commit=none` only as a provisional ledger value, then commit the passing experiment with fresh metrics and verified cleanup.

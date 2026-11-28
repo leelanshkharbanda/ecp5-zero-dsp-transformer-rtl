@@ -2,7 +2,7 @@
 
 ## Evidence scope
 
-The ledger contains eleven passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. The values below come from the corresponding verified `metrics.json` files.
+The ledger contains twelve passing experiments. Exp_000 through exp_009 measure 16-bit single-input operations over all 65,536 signed Q8.8 inputs and report active-range and full-range FP64 MSE. Exp_010 repeats the exp_008 GELU datapath with synchronous reset, exhaustive back-to-back II=1 evidence, DWMSE, and three routed seeds. Exp_011 repeats the exp_009 SiLU datapath under the same audit contract. The values below come from the corresponding verified `metrics.json` files.
 
 ## Measured activation frontiers
 
@@ -18,8 +18,9 @@ The ledger contains eleven passing experiments. Exp_000 through exp_009 measure 
 | SiLU | `exp_005_silu_piecewise_linear` | 211 | 61 | 0 | 85.80008697509766 | 3 | 4.137895807156859e-05 | 2.618563215489502e-06 |
 | SiLU | `exp_007_silu_piecewise_linear_narrow` | 151 | 51 | 0 | 50.06759262084961 | 3 | 7.478062003115406e-05 | 4.706676756877772e-06 |
 | SiLU | `exp_009_silu_piecewise_linear_ultra_narrow` | 113 | 34 | 0 | 48.797149658203125 | 2 | 8.594727284559059e-05 | 5.404762947379886e-06 |
+| SiLU | `exp_011_silu_q88_timing_audit` | 112 | 34 | 0 | 49.62779235839844 | 1 | 8.594727284559059e-05 | 5.404762947379886e-06 |
 
-The GELU resource frontier is `exp_008_gelu_piecewise_linear_ultra_narrow` at 79 LUTs and 34 FFs. The SiLU resource frontier is `exp_009_silu_piecewise_linear_ultra_narrow` at 113 LUTs and 34 FFs. Both use 0 DSPs and 2-cycle latency.
+The GELU resource frontier is `exp_008_gelu_piecewise_linear_ultra_narrow` at 79 LUTs and 34 FFs. The SiLU resource frontier is `exp_011_silu_q88_timing_audit` at 112 LUTs and 34 FFs. Both use 0 DSPs. The legacy exp_008 and exp_009 testbenches report 2 cycles. The streaming audits report 1 cycle for the same two-register schedule because they measure output cycle minus acceptance cycle.
 
 The GELU accuracy frontier is `exp_002_gelu_shift_add_polynomial` at 8.091800242909487e-06 active MSE and 5.058609862548855e-07 full MSE, but it uses 936 LUTs. For SiLU, `exp_005_silu_piecewise_linear` has lower LUT, FF, and MSE values than `exp_003_silu_piecewise_quadratic` under the copied contract. The narrow SiLU candidate trades higher MSE for fewer resources.
 
@@ -41,11 +42,13 @@ All six candidates use 0 DSPs. The four earlier piecewise-linear candidates use 
 
 `exp_010_gelu_q88_timing_audit` preserves the exp_008 combinational datapath byte-for-byte and adds synchronous active-low reset on the valid registers. It passes all 65,536 accuracy inputs and a separate 65,536-input reverse burst with one acceptance per cycle, no idle cycles, no valid gaps, and in-flight reset clearing. The reset-safe version measures one more LUT than exp_008. FF count stays at 34 and DSP count stays at 0.
 
-The streaming profile reports latency as output cycle minus acceptance cycle. Exp_010 therefore reports 1 cycle for the same two-register schedule that the legacy exp_008 testbench reported as 2 cycles by counting the acceptance edge. The schedule did not change.
+`exp_011_silu_q88_timing_audit` applies the same contract to exp_009. Its combinational datapath and declarations remain byte-for-byte unchanged. It passes both exhaustive phases and the in-flight reset check with 112 LUTs, 34 FFs, and 0 DSPs. The measured one-LUT decrease from exp_009 is not attributed to reset because the run does not isolate each block's mapped contribution.
 
-At a 100.0 MHz constraint, seeds 1, 2, and 3 achieve 50.976192474365234 MHz, 50.382911682128906 MHz, and 51.6102409362793 MHz. The median is 50.976192474365234 MHz and the spread is 1.2273292541503906 MHz. No achieved-Fmax limit was declared. The critical path is register-to-register through the GELU arithmetic, so the result is not an untimed-path artifact.
+The streaming profile reports latency as output cycle minus acceptance cycle. Exp_010 and exp_011 therefore report 1 cycle for the same two-register schedules that the legacy exp_008 and exp_009 testbenches reported as 2 cycles by counting the acceptance edge. The schedules did not change.
 
-Active MSE remains 4.6883068405997194e-05 and full MSE remains 2.9309071542262345e-06. Active DWMSE is 0.00012650115821159766 with sigma 1.5. MaxAE remains 0.024675350701685, above the 0.005 ML-safe target. Reset and streaming compliance do not improve activation accuracy.
+At a 100.0 MHz constraint, GELU seeds 1, 2, and 3 achieve 50.976192474365234 MHz, 50.382911682128906 MHz, and 51.6102409362793 MHz. The median is 50.976192474365234 MHz and the spread is 1.2273292541503906 MHz. SiLU seeds 1, 2, and 3 achieve 50.355003356933594 MHz, 49.62779235839844 MHz, and 48.969200134277344 MHz. The median is 49.62779235839844 MHz and the spread is 1.38580322265625 MHz. Neither audit declared an achieved-Fmax limit. Both critical paths run from the input register through activation arithmetic into the output register, so the results are not untimed-path artifacts.
+
+GELU active MSE remains 4.6883068405997194e-05 and full MSE remains 2.9309071542262345e-06. Active DWMSE is 0.00012650115821159766 with sigma 1.5. MaxAE remains 0.024675350701685, above the 0.005 ML-safe target. SiLU active MSE remains 8.594727284559059e-05 and full MSE remains 5.404762947379886e-06. Active DWMSE is 9.616062486562985e-05 with sigma 1.5. MaxAE remains 0.02754041421009347, also above the 0.005 target. Reset and streaming compliance do not improve activation accuracy.
 
 ## Timing evidence
 

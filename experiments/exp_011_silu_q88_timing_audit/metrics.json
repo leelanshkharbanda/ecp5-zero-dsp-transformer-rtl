@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "profile_name": "q88_single_stream",
+  "oracle_sha256": "193101d3f036f9a6694f8e679263eb62ee38b064398ba6a737cc11c8cf5538d1",
+  "experiment": "exp_011_silu_q88_timing_audit",
+  "top": "silu_q88_timing_audit",
+  "status": "pass",
+  "timestamp_utc": "2026-11-28T01:05:45Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q8.8",
+    "width": 16,
+    "scale": 256.0,
+    "vectors": 65536,
+    "exhaustive": true,
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors": 4097
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 65536,
+    "unique_inputs": 65536,
+    "unique_outputs": 32705,
+    "output_min_raw": -72,
+    "output_max_raw": 32767,
+    "stream_vectors": 65536,
+    "unique_stream_inputs": 65536,
+    "stream_first_accept_cycle": 0,
+    "stream_last_accept_cycle": 65535,
+    "input_interval_cycles": 1,
+    "ii": 1,
+    "back_to_back": true,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "stream_report_sha256": "0e997b491dfbfadf00fbd2a9f6c0a3ddb0530c06771092e7eae7543ace50c5b3"
+  },
+  "reference": {
+    "kind": "explicit_fp64_single_input_reference",
+    "path": "reference.py",
+    "sha256": "281daafcd07737995a66c3ef2bebdd35bb1819df7c5057c7fb82f5ee73e41018"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/silu_q88_timing_audit.sv": "1b8071bab671c6244c39cb1a2cb79e971dad4b0653b8a4a912e7ade00062e64a",
+    "tb/tb_silu_q88_timing_audit.cpp": "6a557c9f0fe0a4fb7651bcbc06e0075853755550321af345695b5c98180f1adc",
+    "reference.py": "281daafcd07737995a66c3ef2bebdd35bb1819df7c5057c7fb82f5ee73e41018"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module silu_q88_timing_audit --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/rtl/silu_q88_timing_audit.sv /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/tb/tb_silu_q88_timing_audit.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/seed-1.config --report /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/nextpnr-seed-1-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/seed-2.config --report /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/nextpnr-seed-2-report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/seed-3.config --report /Users/leelanshkharbanda/Research/experiments/exp_011_silu_q88_timing_audit/obj_dir/nextpnr-seed-3-report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  },
+  "reuse": {
+    "simulation_runs": 1,
+    "synthesis_runs": 1,
+    "route_runs": 3,
+    "simulation_trace_sha256": "41cfbedbbff501f5990da9ad498c8ac41f9536c91eb919b751bc7d4008a2c763",
+    "synth_netlist_sha256": "08205d174096f9a1a92eb27850fb8570163fbe929b2161cecf59d3215a3f5e96"
+  },
+  "routing_evidence": {
+    "1": {
+      "report_sha256": "275eda74b0e70df4511df1361906ce1137cc861572ba0b7f2bee23ff29731fd3",
+      "log_sha256": "f2dfbfa2350213824909fe3a58ba43d7589c7da35268e27a414406ccbd8f5a1a",
+      "textcfg_sha256": "c84650335c15f26cc67d738e154f7a26992ffa7b47910b975edf5e9c9ef05bce"
+    },
+    "2": {
+      "report_sha256": "65e35721d9f7f782b2be3475352a61ba4d8fe2972ec81c68d611850e65c987ed",
+      "log_sha256": "5af7c64fd5504b5e545bc8ff7877887bd864bf5ca5551ce058b07db2555a1e56",
+      "textcfg_sha256": "3545032426fcb95e507829b70dac945b47749b4662ef65722e9f05df0d33a6fd"
+    },
+    "3": {
+      "report_sha256": "c0da4688c4953f2eeddb6d69850bf4ff9e9053a7807958770e9e2a2ead67fd7c",
+      "log_sha256": "7ff2ee3bc5192d2e3dda450e74235c63fec1298a416bd10813e0ab28d197b55a",
+      "textcfg_sha256": "a40bd32b2ddac952a90fe50a19747dc6db0259513d912519c33142b10e09b4f3"
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "results": [
+      {
+        "seed": 1,
+        "Fmax": 50.355003356933594
+      },
+      {
+        "seed": 2,
+        "Fmax": 49.62779235839844
+      },
+      {
+        "seed": 3,
+        "Fmax": 48.969200134277344
+      }
+    ],
+    "median": 49.62779235839844,
+    "min": 48.969200134277344,
+    "max": 50.355003356933594,
+    "spread": 1.38580322265625
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 112,
+  "FF": 34,
+  "DSP": 0,
+  "Fmax": 49.62779235839844,
+  "latency": 1,
+  "latency_cycles_min": 1,
+  "latency_cycles_max": 1,
+  "vectors": 65536,
+  "active_vectors": 4097,
+  "active_MSE": 8.594727284559059e-05,
+  "full_MSE": 5.404762947379886e-06,
+  "active_max_abs_error": 0.02754041421009347,
+  "full_max_abs_error": 0.02754041421009347,
+  "active_DWMSE": 9.616062486562985e-05,
+  "dwmse_sigma": 1.5
+}

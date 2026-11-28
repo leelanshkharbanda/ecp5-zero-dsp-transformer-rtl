@@ -14,3 +14,5 @@ Using `BASH_SOURCE` made `tools/env.sh` resolve the wrong root when sourced from
 
 ## Exact Q8.8 reciprocal premise
 Rejected: the unfinished implementation reached 522 LUTs; Softmax/Norm must pivot to log-domain `E2Softmax` and dynamic-compressed `RMSNorm` per `RESEARCH_BRIEF.md`.
+## Q-A2 Q6.10 DWMSE correction-domain premise
+Rejected after three bounded attempts: quantile segment decode and coefficient/interpolation logic stayed above the predeclared LUT limit, and the immutable Q6.10 profile rejected the sub-constraint route before publishing metrics; no failed RTL was committed.

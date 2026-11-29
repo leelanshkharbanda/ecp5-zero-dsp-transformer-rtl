@@ -4,8 +4,9 @@
 The immutable v1 profile remains the behavioral contract. This version defers
 accuracy predicates until after measurement, records DP16KD as EBR, and always
 publishes diagnostics. Probability codes remain unsigned Q8.8 at the DUT
-boundary. Accuracy metrics normalize each row by its integer code sum.
-metrics.json is published only after every gate passes.
+boundary. Accuracy metrics normalize each row by its integer code sum and gate
+zero-safe JSD, optional TV, MaxProbErr, and probability MSE. KL is diagnostic
+only. metrics.json is published only after every gate passes.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ PROFILE_PATH = Path(__file__).resolve()
 EDA_TIMEOUT_SECONDS = 60
 SCHEMA_VERSION = 2
 KL_NONNEGATIVE_TOLERANCE = 1e-12
+JSD_NONNEGATIVE_TOLERANCE = 1e-12
 ToolTimeout = behavioral.ToolTimeout
 run_tool = behavioral.run_tool
 sha256 = behavioral.sha256
@@ -105,21 +107,40 @@ def _optional_nonnegative(name, value, integer=False):
     return value
 
 
-def _row_metrics(expected: np.ndarray, codes: np.ndarray, row_index: int) -> dict:
-    raw_code_sum = int(np.sum(codes, dtype=np.int64))
-    if raw_code_sum == 0:
-        raise ValueError(f"row {row_index} has zero total probability code mass")
-    raw_probability_mass = raw_code_sum / behavioral.FIXED_POINT_SCALE
-    normalization_factor = 1.0 / raw_probability_mass
-    actual = codes.astype(np.float64) / raw_code_sum
-    error = actual - expected
-    positive = expected > 0
+def _distribution_metrics(
+    expected: np.ndarray, actual: np.ndarray, row_index: int
+) -> tuple[float, float, float]:
+    midpoint = (expected + actual) / 2.0
+    expected_positive = expected > 0
+    actual_positive = actual > 0
+    jsd = float(
+        np.sum(
+            0.5
+            * expected[expected_positive]
+            * np.log(expected[expected_positive] / midpoint[expected_positive]),
+            dtype=np.float64,
+        )
+        + np.sum(
+            0.5
+            * actual[actual_positive]
+            * np.log(actual[actual_positive] / midpoint[actual_positive]),
+            dtype=np.float64,
+        )
+    )
+    if not math.isfinite(jsd):
+        raise ValueError(f"row {row_index} JSD must be finite")
+    if jsd < -JSD_NONNEGATIVE_TOLERANCE:
+        raise ValueError(f"row {row_index} JSD must be nonnegative")
+    jsd = max(0.0, jsd)
+    tv = float(0.5 * np.sum(np.abs(expected - actual), dtype=np.float64))
+    if not math.isfinite(tv) or not 0.0 <= tv <= 1.0:
+        raise ValueError(f"row {row_index} TV distance must be finite and in [0,1]")
     kl = float(
         np.sum(
-            expected[positive]
+            expected[expected_positive]
             * (
-                np.log(expected[positive])
-                - np.log(np.maximum(actual[positive], behavioral.KL_EPSILON))
+                np.log(expected[expected_positive])
+                - np.log(np.maximum(actual[expected_positive], behavioral.KL_EPSILON))
             ),
             dtype=np.float64,
         )
@@ -128,11 +149,25 @@ def _row_metrics(expected: np.ndarray, codes: np.ndarray, row_index: int) -> dic
         raise ValueError(f"row {row_index} KL divergence must be finite")
     if kl < -KL_NONNEGATIVE_TOLERANCE:
         raise ValueError(f"row {row_index} KL divergence must be nonnegative")
-    kl = max(0.0, kl)
+    return jsd, tv, max(0.0, kl)
+
+
+def _row_metrics(expected: np.ndarray, codes: np.ndarray, row_index: int) -> dict:
+    raw_code_sum = int(np.sum(codes, dtype=np.int64))
+    if raw_code_sum == 0:
+        raise ValueError(f"row {row_index} has zero total probability code mass")
+    raw_probability_mass = raw_code_sum / behavioral.FIXED_POINT_SCALE
+    normalization_factor = 1.0 / raw_probability_mass
+    actual = codes.astype(np.float64) / raw_code_sum
+    error = actual - expected
+    jsd, tv, kl = _distribution_metrics(expected, actual, row_index)
     probability_sum = float(np.sum(actual, dtype=np.float64))
     return {
         "probabilities": int(expected.size),
+        "JSD": jsd,
+        "TV_distance": tv,
         "KL_divergence": kl,
+        "kl_role": "diagnostic_only",
         "max_probability_error": float(np.max(np.abs(error))),
         "probability_MSE": float(np.mean(np.square(error), dtype=np.float64)),
         "probability_sum": probability_sum,
@@ -151,7 +186,10 @@ def _combine_metrics(row_metrics: list[dict]) -> dict:
     return {
         "rows": len(row_metrics),
         "probabilities": count,
+        "JSD": float(sum(row["JSD"] for row in row_metrics)),
+        "TV_distance": float(sum(row["TV_distance"] for row in row_metrics)),
         "KL_divergence": float(sum(row["KL_divergence"] for row in row_metrics)),
+        "kl_role": "diagnostic_only",
         "max_probability_error": float(
             max(row["max_probability_error"] for row in row_metrics)
         ),
@@ -219,6 +257,11 @@ def compute_probability_metrics(
     return {
         "kl_base": "natural_log",
         "kl_epsilon": behavioral.KL_EPSILON,
+        "kl_role": "diagnostic_only",
+        "jsd_base": "natural_log",
+        "jsd_midpoint": "(p+q)/2",
+        "jsd_zero_safe": True,
+        "tv_formula": "0.5*sum(abs(p-q))",
         "probability_encoding": "unsigned Q8.8",
         "accuracy_normalization": "per_row_integer_code_sum",
         "per_row": per_row,
@@ -231,7 +274,8 @@ def validate_gate_args(args: argparse.Namespace) -> None:
     for name in ("max_lut", "max_ff", "max_ebr", "max_dsp", "max_latency"):
         _optional_nonnegative(name, getattr(args, name, None), integer=True)
     for name in (
-        "max_kl_divergence", "max_probability_error", "max_probability_mse"
+        "max_js_divergence", "max_tv_distance",
+        "max_probability_error", "max_probability_mse",
     ):
         _optional_nonnegative(name, getattr(args, name, None))
     minimum_fmax = getattr(args, "min_fmax", None)
@@ -253,7 +297,8 @@ def accuracy_failures(accuracy: dict, args: argparse.Namespace) -> list[str]:
     failures = []
     for scope, values in groups:
         for metric, argument in (
-            ("KL_divergence", "max_kl_divergence"),
+            ("JSD", "max_js_divergence"),
+            ("TV_distance", "max_tv_distance"),
             ("max_probability_error", "max_probability_error"),
             ("probability_MSE", "max_probability_mse"),
         ):
@@ -287,7 +332,8 @@ def evaluate_gates(metrics: dict, args: argparse.Namespace) -> tuple[list[str], 
         for length, values in metrics["accuracy"]["per_length"].items()
     ]:
         for metric, argument in (
-            ("KL_divergence", "max_kl_divergence"),
+            ("JSD", "max_js_divergence"),
+            ("TV_distance", "max_tv_distance"),
             ("max_probability_error", "max_probability_error"),
             ("probability_MSE", "max_probability_mse"),
         ):
@@ -450,7 +496,12 @@ def run_model_gate(args: argparse.Namespace, rows) -> dict:
                 "inputs": list(row.logits),
                 "outputs": values,
                 "reference_probability_codes": [
-                    int(value) for value in np.rint(expected * behavioral.PROBABILITY_MAX_CODE)
+                    int(value)
+                    for value in np.clip(
+                        np.rint(expected * behavioral.PROBABILITY_MAX_CODE),
+                        0,
+                        behavioral.PROBABILITY_MAX_CODE,
+                    )
                 ],
                 "metrics": measured,
             }
@@ -668,7 +719,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--freq", type=float, default=100.0)
     parser.add_argument("--seeds", type=behavioral.parse_seed_list, default=(1,))
     parser.add_argument("--min-fmax", type=float, default=None)
-    parser.add_argument("--max-kl-divergence", type=float, default=None)
+    parser.add_argument("--max-js-divergence", type=float, default=None)
+    parser.add_argument("--max-tv-distance", type=float, default=None)
     parser.add_argument("--max-probability-error", type=float, default=None)
     parser.add_argument("--max-probability-mse", type=float, default=None)
     parser.add_argument("--max-lut", type=int, default=None)
@@ -704,7 +756,9 @@ def main() -> int:
     aggregate = result["accuracy"]["aggregate"]
     print(
         f"pass {PROFILE_NAME} stage={result['stage']} "
-        f"KL={aggregate['KL_divergence']} "
+        f"JSD={aggregate['JSD']} "
+        f"TV={aggregate['TV_distance']} "
+        f"KL_diagnostic={aggregate['KL_divergence']} "
         f"MaxProbErr={aggregate['max_probability_error']} "
         f"ProbMSE={aggregate['probability_MSE']}"
     )

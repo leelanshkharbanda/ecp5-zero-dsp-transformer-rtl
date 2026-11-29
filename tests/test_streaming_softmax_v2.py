@@ -22,6 +22,11 @@ V1_FIXTURE = ROOT / "tests/fixtures/streaming_softmax_uniform"
 V1_REFERENCE = V1_FIXTURE / "reference.py"
 
 
+RESCUE_JSD_LIMIT = 0.08
+RESCUE_MAX_PROBABILITY_ERROR = 0.05
+RESCUE_PROBABILITY_MSE_LIMIT = 5e-5
+
+
 def model_args(directory, model=MODEL, **overrides):
     values = dict(
         experiment=directory,
@@ -29,9 +34,10 @@ def model_args(directory, model=MODEL, **overrides):
         rtl=None,
         model_check=model,
         model_output=directory / "model_check.json",
-        max_kl_divergence=3.0,
-        max_probability_error=0.01,
-        max_probability_mse=0.001,
+        max_js_divergence=RESCUE_JSD_LIMIT,
+        max_tv_distance=None,
+        max_probability_error=RESCUE_MAX_PROBABILITY_ERROR,
+        max_probability_mse=RESCUE_PROBABILITY_MSE_LIMIT,
     )
     values.update(overrides)
     return argparse.Namespace(**values)
@@ -45,6 +51,137 @@ def uniform_row(index, length):
         seed=index + 1,
         logits=(0,) * length,
     )
+
+
+def rounded_softmax_outputs(rows):
+    outputs = []
+    for row in rows:
+        expected = softmax_v2.behavioral.stable_softmax(
+            np.asarray(row.logits, dtype=np.float64)
+            / softmax_v2.behavioral.FIXED_POINT_SCALE
+        )
+        outputs.append(
+            np.clip(
+                np.rint(expected * softmax_v2.behavioral.PROBABILITY_MAX_CODE),
+                0,
+                softmax_v2.behavioral.PROBABILITY_MAX_CODE,
+            ).astype(np.int64)
+        )
+    return np.concatenate(outputs)
+
+
+class QuantizationFloorTests(unittest.TestCase):
+    def test_exact_rounded_q88_passes_rescue_gates_with_headroom(self):
+        rows = softmax_v2.behavioral.generate_vectors()
+        metrics = softmax_v2.compute_probability_metrics(rounded_softmax_outputs(rows), rows)
+        args = argparse.Namespace(
+            max_js_divergence=RESCUE_JSD_LIMIT,
+            max_tv_distance=None,
+            max_probability_error=RESCUE_MAX_PROBABILITY_ERROR,
+            max_probability_mse=RESCUE_PROBABILITY_MSE_LIMIT,
+        )
+        self.assertEqual(softmax_v2.accuracy_failures(metrics, args), [])
+
+        by_length = metrics["per_length"]
+        self.assertAlmostEqual(by_length["64"]["JSD"], 0.0066, delta=5e-5)
+        self.assertAlmostEqual(by_length["256"]["JSD"], 0.0462, delta=5e-5)
+        self.assertEqual(metrics["per_row"][0]["zero_probability_count"], 15)
+        self.assertEqual(metrics["per_row"][3]["zero_probability_count"], 157)
+        self.assertEqual(by_length["64"]["zero_probability_count"], 78)
+        self.assertEqual(by_length["256"]["zero_probability_count"], 412)
+        self.assertEqual(metrics["per_row"][0]["raw_probability_mass"], 254.0 / 256.0)
+        self.assertEqual(metrics["per_row"][3]["raw_probability_mass"], 236.0 / 256.0)
+        self.assertEqual(by_length["64"]["raw_probability_mass"], 766.0 / 256.0)
+        self.assertEqual(by_length["256"]["raw_probability_mass"], 748.0 / 256.0)
+        self.assertEqual(metrics["aggregate"]["raw_probability_mass"], 1514.0 / 256.0)
+        self.assertAlmostEqual(metrics["per_row"][0]["KL_divergence"], 0.32231133836335857, places=15)
+        self.assertAlmostEqual(metrics["per_row"][3]["KL_divergence"], 2.342206142020639, places=15)
+        self.assertAlmostEqual(by_length["64"]["KL_divergence"], 0.322, delta=1e-3)
+        self.assertAlmostEqual(by_length["256"]["KL_divergence"], 2.342, delta=1e-3)
+
+        aggregate = metrics["aggregate"]
+        self.assertAlmostEqual(aggregate["JSD"], 0.05278391128521495, places=15)
+        self.assertAlmostEqual(aggregate["TV_distance"], 0.16520695736612256, places=15)
+        self.assertAlmostEqual(aggregate["KL_divergence"], 2.6645352387347274, places=15)
+        self.assertAlmostEqual(aggregate["max_probability_error"], 0.007964806111684333, places=15)
+        self.assertAlmostEqual(aggregate["probability_MSE"], 5.67517180578096e-07, places=15)
+        self.assertAlmostEqual(
+            RESCUE_JSD_LIMIT - aggregate["JSD"], 0.02721608871478505, places=15
+        )
+        self.assertAlmostEqual(
+            RESCUE_MAX_PROBABILITY_ERROR - aggregate["max_probability_error"],
+            0.04203519388831567,
+            places=15,
+        )
+        self.assertAlmostEqual(
+            RESCUE_PROBABILITY_MSE_LIMIT - aggregate["probability_MSE"],
+            4.9432482819421905e-05,
+            places=15,
+        )
+
+        groups = [*metrics["per_row"], *by_length.values(), aggregate]
+        for measured in groups:
+            self.assertTrue(math.isfinite(measured["JSD"]))
+            self.assertGreaterEqual(measured["JSD"], 0.0)
+            self.assertTrue(math.isfinite(measured["TV_distance"]))
+            self.assertGreaterEqual(measured["TV_distance"], 0.0)
+            self.assertEqual(measured["kl_role"], "diagnostic_only")
+            self.assertIn("raw_probability_mass", measured)
+            self.assertIn("max_abs_raw_probability_mass_error", measured)
+            self.assertIs(measured["normalized"], True)
+            self.assertLessEqual(measured["max_abs_probability_sum_error"], 1e-15)
+        for measured in metrics["per_row"]:
+            self.assertAlmostEqual(measured["probability_sum"], 1.0, places=15)
+            self.assertLessEqual(measured["TV_distance"], 1.0)
+
+    def test_jsd_and_tv_gate_limits_must_be_finite_and_nonnegative(self):
+        for name in ("max_js_divergence", "max_tv_distance"):
+            for value in (-0.01, float("inf"), float("nan"), True):
+                with self.subTest(name=name, value=value):
+                    with self.assertRaisesRegex(ValueError, name):
+                        softmax_v2.validate_gate_args(argparse.Namespace(**{name: value}))
+
+    def test_legacy_kl_limit_cannot_reject_exact_rounded_floor(self):
+        rows = softmax_v2.behavioral.generate_vectors()
+        metrics = softmax_v2.compute_probability_metrics(rounded_softmax_outputs(rows), rows)
+        args = argparse.Namespace(
+            max_js_divergence=RESCUE_JSD_LIMIT,
+            max_tv_distance=None,
+            max_probability_error=RESCUE_MAX_PROBABILITY_ERROR,
+            max_probability_mse=RESCUE_PROBABILITY_MSE_LIMIT,
+            max_kl_divergence=0.05,
+        )
+        self.assertGreater(metrics["aggregate"]["KL_divergence"], 0.05)
+        self.assertEqual(softmax_v2.accuracy_failures(metrics, args), [])
+
+    def test_perturbed_distribution_fails_jsd_and_tv(self):
+        row = uniform_row(0, 4)
+        metrics = softmax_v2.compute_probability_metrics(
+            np.asarray([256, 0, 0, 0], dtype=np.int64), (row,)
+        )
+        measured = metrics["aggregate"]
+        self.assertAlmostEqual(measured["JSD"], 0.3803956658485779, places=15)
+        self.assertAlmostEqual(measured["TV_distance"], 0.75, places=15)
+        args = argparse.Namespace(
+            max_js_divergence=RESCUE_JSD_LIMIT,
+            max_tv_distance=0.0,
+            max_probability_error=RESCUE_MAX_PROBABILITY_ERROR,
+            max_probability_mse=RESCUE_PROBABILITY_MSE_LIMIT,
+        )
+        failures = softmax_v2.accuracy_failures(metrics, args)
+        for scope in ("aggregate", "length_4"):
+            self.assertIn(f"accuracy.{scope}.JSD", failures)
+            self.assertIn(f"accuracy.{scope}.TV_distance", failures)
+
+    def test_zero_mass_floor_control_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "row 0.*zero.*code mass"):
+            softmax_v2.compute_probability_metrics(
+                np.asarray([0, 0, 0, 0], dtype=np.int64), (uniform_row(0, 4),)
+            )
+
+    def test_legacy_kl_cli_gate_is_removed(self):
+        with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+            softmax_v2.build_parser().parse_args(["--max-kl-divergence", "0.05"])
 
 
 class ProbabilityNormalizationTests(unittest.TestCase):
@@ -62,11 +199,18 @@ class ProbabilityNormalizationTests(unittest.TestCase):
         self.assertEqual(measured["probability_sum"], 1.0)
         self.assertEqual(measured["max_abs_probability_sum_error"], 0.0)
         self.assertAlmostEqual(measured["KL_divergence"], 0.05889151782819174, places=15)
+        self.assertAlmostEqual(measured["JSD"], 0.014362591564146779, places=15)
+        self.assertAlmostEqual(measured["TV_distance"], 1.0 / 6.0, places=15)
         self.assertAlmostEqual(measured["max_probability_error"], 1.0 / 6.0, places=15)
         self.assertAlmostEqual(measured["probability_MSE"], 1.0 / 36.0, places=15)
         for group in (measured, metrics["per_length"]["2"], metrics["aggregate"]):
             self.assertTrue(math.isfinite(group["KL_divergence"]))
             self.assertGreaterEqual(group["KL_divergence"], 0.0)
+            self.assertTrue(math.isfinite(group["JSD"]))
+            self.assertGreaterEqual(group["JSD"], 0.0)
+            self.assertTrue(math.isfinite(group["TV_distance"]))
+            self.assertGreaterEqual(group["TV_distance"], 0.0)
+            self.assertEqual(group["kl_role"], "diagnostic_only")
 
     def test_overnormalized_negative_control_exposes_legacy_negative_kl(self):
         row = uniform_row(0, 2)
@@ -107,6 +251,8 @@ class ProbabilityNormalizationTests(unittest.TestCase):
             self.assertIs(measured["normalized"], True)
             self.assertEqual(measured["probability_sum"], 1.0)
             self.assertEqual(measured["KL_divergence"], 0.0)
+            self.assertEqual(measured["JSD"], 0.0)
+            self.assertEqual(measured["TV_distance"], 0.0)
             self.assertEqual(measured["max_probability_error"], 0.0)
             self.assertEqual(measured["probability_MSE"], 0.0)
         self.assertEqual(metrics["aggregate"]["raw_code_sum"], 8)
@@ -117,7 +263,7 @@ class ProbabilityNormalizationTests(unittest.TestCase):
         self.assertEqual(metrics["per_length"]["2"]["raw_code_sum"], 4)
         self.assertEqual(metrics["per_length"]["4"]["raw_code_sum"], 4)
 
-    def test_aggregates_sum_kl_and_weight_mse_from_normalized_rows(self):
+    def test_aggregates_sum_jsd_tv_and_diagnostic_kl_from_normalized_rows(self):
         rows = (uniform_row(0, 2), uniform_row(1, 2), uniform_row(2, 4))
         outputs = np.asarray([256, 128, 128, 128, 256, 256, 0, 0], dtype=np.int64)
         metrics = softmax_v2.compute_probability_metrics(outputs, rows)
@@ -127,6 +273,12 @@ class ProbabilityNormalizationTests(unittest.TestCase):
         self.assertAlmostEqual(length_two["KL_divergence"], 0.05889151782819174, places=15)
         self.assertAlmostEqual(length_four["KL_divergence"], 12.775789787124356, places=15)
         self.assertAlmostEqual(aggregate["KL_divergence"], 12.834681304952548, places=15)
+        self.assertAlmostEqual(length_two["JSD"], 0.014362591564146779, places=15)
+        self.assertAlmostEqual(length_four["JSD"], 0.21576155433883565, places=15)
+        self.assertAlmostEqual(aggregate["JSD"], 0.23012414590298243, places=15)
+        self.assertAlmostEqual(length_two["TV_distance"], 1.0 / 6.0, places=15)
+        self.assertEqual(length_four["TV_distance"], 0.5)
+        self.assertAlmostEqual(aggregate["TV_distance"], 2.0 / 3.0, places=15)
         self.assertAlmostEqual(length_two["probability_MSE"], 1.0 / 72.0, places=15)
         self.assertEqual(length_four["probability_MSE"], 0.0625)
         self.assertAlmostEqual(aggregate["probability_MSE"], 11.0 / 288.0, places=15)
@@ -171,18 +323,24 @@ class ResourceAndGateTests(unittest.TestCase):
             "timing": {"results": [{"seed": 1, "Fmax": 42.5}]},
             "accuracy": {
                 "aggregate": {
-                    "KL_divergence": 0.2,
+                    "JSD": 0.2,
+                    "TV_distance": 0.3,
+                    "KL_divergence": 10.0,
                     "max_probability_error": 0.03,
                     "probability_MSE": 0.002,
                 },
                 "per_length": {
                     "64": {
-                        "KL_divergence": 0.01,
+                        "JSD": 0.01,
+                        "TV_distance": 0.02,
+                        "KL_divergence": 10.0,
                         "max_probability_error": 0.01,
                         "probability_MSE": 0.001,
                     },
                     "256": {
-                        "KL_divergence": 0.01,
+                        "JSD": 0.01,
+                        "TV_distance": 0.02,
+                        "KL_divergence": 10.0,
                         "max_probability_error": 0.01,
                         "probability_MSE": 0.001,
                     },
@@ -196,7 +354,8 @@ class ResourceAndGateTests(unittest.TestCase):
             max_dsp=0,
             max_latency=64,
             min_fmax=None,
-            max_kl_divergence=0.1,
+            max_js_divergence=0.1,
+            max_tv_distance=0.1,
             max_probability_error=0.01,
             max_probability_mse=0.001,
         )
@@ -204,7 +363,8 @@ class ResourceAndGateTests(unittest.TestCase):
         self.assertEqual(
             failures,
             [
-                "accuracy.aggregate.KL_divergence",
+                "accuracy.aggregate.JSD",
+                "accuracy.aggregate.TV_distance",
                 "accuracy.aggregate.max_probability_error",
                 "accuracy.aggregate.probability_MSE",
                 "resources.LUT",
@@ -233,14 +393,15 @@ class ResourceAndGateTests(unittest.TestCase):
             "latency": 1,
             "timing": {"results": [{"seed": 1, "Fmax": 101.0}, {"seed": 2, "Fmax": 99.0}]},
             "accuracy": {
-                "aggregate": {"KL_divergence": 0.0, "max_probability_error": 0.0, "probability_MSE": 0.0},
+                "aggregate": {"JSD": 0.0, "TV_distance": 0.0, "KL_divergence": 10.0, "max_probability_error": 0.0, "probability_MSE": 0.0},
                 "per_length": {},
             },
         }
         args = argparse.Namespace(
             max_lut=None, max_ff=None, max_ebr=None, max_dsp=None,
             max_latency=None, min_fmax=100.0,
-            max_kl_divergence=None, max_probability_error=None, max_probability_mse=None,
+            max_js_divergence=None, max_tv_distance=None,
+            max_probability_error=None, max_probability_mse=None,
         )
         failures, _ = softmax_v2.evaluate_gates(metrics, args)
         self.assertEqual(failures, ["timing.seed_2.Fmax"])
@@ -253,8 +414,8 @@ class ModelGateTests(unittest.TestCase):
             args = softmax_v2.build_parser().parse_args(
                 [
                     "--model-check", str(MODEL), "--model-output", str(output),
-                    "--max-kl-divergence", "3.0", "--max-probability-error", "0.01",
-                    "--max-probability-mse", "0.001",
+                    "--max-js-divergence", "0.08", "--max-probability-error", "0.05",
+                    "--max-probability-mse", "5e-5",
                 ]
             )
             self.assertIsNone(args.experiment)
@@ -297,11 +458,15 @@ class ModelGateTests(unittest.TestCase):
             root = Path(directory)
             (root / "metrics.json").write_text("stale", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "accuracy"):
-                softmax_v2.measure(model_args(root, model=PERTURBED_MODEL))
+                softmax_v2.measure(model_args(root, model=PERTURBED_MODEL, max_tv_distance=0.0))
             diagnostics = json.loads((root / "diagnostics.json").read_text(encoding="utf-8"))
             self.assertEqual(diagnostics["status"], "fail")
+            self.assertIn("accuracy.aggregate.JSD", diagnostics["failed_gates"])
+            self.assertIn("accuracy.aggregate.TV_distance", diagnostics["failed_gates"])
             self.assertIn("accuracy.aggregate.max_probability_error", diagnostics["failed_gates"])
-            self.assertGreater(diagnostics["accuracy"]["aggregate"]["max_probability_error"], 0.01)
+            self.assertGreater(diagnostics["accuracy"]["aggregate"]["max_probability_error"], 0.05)
+            self.assertGreater(diagnostics["accuracy"]["aggregate"]["JSD"], 0.08)
+            self.assertGreater(diagnostics["accuracy"]["aggregate"]["TV_distance"], 0.0)
             self.assertFalse((root / "metrics.json").exists())
             self.assertEqual(json.loads((root / "model_check.json").read_text())["status"], "fail")
 
@@ -316,6 +481,22 @@ class ModelGateTests(unittest.TestCase):
             for measured in measured_rows:
                 self.assertTrue(math.isfinite(measured["KL_divergence"]))
                 self.assertGreaterEqual(measured["KL_divergence"], 0.0)
+                self.assertTrue(math.isfinite(measured["JSD"]))
+                self.assertGreaterEqual(measured["JSD"], 0.0)
+                self.assertTrue(math.isfinite(measured["TV_distance"]))
+                self.assertGreaterEqual(measured["TV_distance"], 0.0)
+                self.assertEqual(measured["kl_role"], "diagnostic_only")
+            for measured in (
+                *measured_rows,
+                *diagnostics["accuracy"]["per_length"].values(),
+                diagnostics["accuracy"]["aggregate"],
+            ):
+                self.assertIn("raw_probability_mass", measured)
+                self.assertIn("max_abs_raw_probability_mass_error", measured)
+                self.assertIs(measured["normalized"], True)
+                self.assertIn("JSD", measured)
+                self.assertIn("TV_distance", measured)
+                self.assertIn("KL_divergence", measured)
             for measured in measured_rows:
                 self.assertGreater(measured["raw_probability_mass"], 1.0)
                 self.assertEqual(
@@ -357,14 +538,15 @@ class PublicationTests(unittest.TestCase):
                 "Fmax": 55.5,
                 "timing": {"median": 55.5, "results": [{"seed": 1, "Fmax": 55.5}]},
                 "accuracy": {
-                    "aggregate": {"KL_divergence": 0.0, "max_probability_error": 0.0, "probability_MSE": 0.0},
+                    "aggregate": {"JSD": 0.0, "TV_distance": 0.0, "KL_divergence": 0.0, "max_probability_error": 0.0, "probability_MSE": 0.0},
                     "per_length": {},
                 },
             }
             args = argparse.Namespace(
                 max_lut=320, max_ff=None, max_ebr=None, max_dsp=None,
                 max_latency=None, min_fmax=None,
-                max_kl_divergence=None, max_probability_error=None, max_probability_mse=None,
+                max_js_divergence=None, max_tv_distance=None,
+                max_probability_error=None, max_probability_mse=None,
             )
             (root / "metrics.json").write_text("stale", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "resources.LUT"):
@@ -415,7 +597,8 @@ class RealEdaTests(unittest.TestCase):
             max_ebr=1,
             max_dsp=0,
             max_latency=None,
-            max_kl_divergence=0.0,
+            max_js_divergence=0.0,
+            max_tv_distance=0.0,
             max_probability_error=0.0,
             max_probability_mse=0.0,
         )

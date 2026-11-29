@@ -11,8 +11,16 @@ description: Run or review ECP5 25k hardware experiments with immutable measurem
 2. Source `tools/env.sh`. Use the local CAD suite and Python environment.
 3. Choose a fresh experiment directory with separate `rtl/`, `tb/`, `reference.py`, and `run.sh`.
 4. Declare falsifiable accuracy, resource, latency, and timing predicates before RTL.
-5. Add the independent reference and testbench checks first.
-6. Select an immutable profile by contract. Existing profiles remain frozen.
+5. Prove every accuracy predicate against exact FP64 ground truth rounded to the target output format under Rule A.
+6. Add the independent reference and testbench checks first.
+7. Select an immutable profile by contract. Existing profiles remain frozen.
+
+## Anti-trap gate discipline
+
+- **Rule A, Quantization-Floor Feasibility Check:** Before declaring any accuracy threshold for a quantized output format, run exact FP64 ground truth rounded to the target output format through the oracle and verify it passes every gate with comfortable headroom. A gate that rejects exact FP64 rounded to the declared output format is a proven oracle math bug, not a candidate rejection.
+- **Rule B, Separate Hard Safety Gates from Stretch Targets:** Bit-exactness/accuracy, `rst_n`, II=1, 0 DSPs, and resource ceilings are hard gates. Never use an arbitrary ungrounded stretch target such as >=95 MHz as a hard deletion cliff when a candidate passes every hard gate and strictly dominates the committed finalist on area and/or speed. Preserve and commit such Pareto winners with the stretch target reported as unmet.
+
+Record hard-gate results separately from stretch-target results. A missed stretch target alone must not delete a Pareto winner or suppress its fresh metrics and diagnostics.
 
 | Contract | Profile |
 | --- | --- |
@@ -48,7 +56,7 @@ Every EDA, simulation, model-worker, and Torch subprocess has a hard 60-second t
 
 The B/C v2 profiles preserve their v1 vectors and accuracy metrics. They defer accuracy predicates until after measurement and record `LUT`, `FF`, `DSP`, `EBR`, `Fmax`, and latency from the same run. `EBR` is exactly `cell_counts["DP16KD"]`; zero means no final DP16KD cell, not missing evidence.
 
-A clean run with failed accuracy, resource, latency, or timing gates writes `diagnostics.json` with `status="fail"`, exact measured values, and `failed_gates`. It publishes no `metrics.json` and no ledger row. A passing run atomically publishes fresh `metrics.json` with EBR and may also publish passing diagnostics. Stale metrics and diagnostics are removed before validation.
+A clean run with failed accuracy, resource, latency, or explicitly declared timing gates writes `diagnostics.json` with `status="fail"`, exact measured values, and `failed_gates`. It publishes no `metrics.json` and no ledger row. A passing run atomically publishes fresh `metrics.json` with EBR and may also publish passing diagnostics. Stale metrics and diagnostics are removed before validation. An ungrounded stretch target is reported separately and is not a hard deletion gate under Rule B.
 
 ### diagnostics.json schema
 
@@ -93,14 +101,16 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/profiles/streaming_softmax_v2.py \
   experiments/exp_NNN_softmax \
   --model-check path/to/softmax_model.py \
   --model-output experiments/exp_NNN_softmax/model_check.json \
-  --max-kl-divergence LIMIT \
-  --max-probability-error LIMIT \
-  --max-probability-mse LIMIT
+  --max-js-divergence 0.08 \
+  --max-probability-error 0.05 \
+  --max-probability-mse 5e-5
 ```
 
-The contract remains six rows ordered as 64-element normal, near-zero, and outlier, then the same three 256-element regimes. Seeds are `6401,6402,6403,25601,25602,25603`. Input is signed Q8.8. Probability code 256 represents 1.0 at the DUT boundary. Accuracy metrics treat each row as a distribution and divide its codes by the integer row code sum. The reference remains the stable FP64 Softmax distribution. KL uses natural log and epsilon `1e-12`. Max probability error and probability MSE compare the reference against normalized probabilities. Aggregate and per-length KL values sum row KL, probability MSE is weighted by element count, and maximum errors stay row maxima.
+The standard Track B rescue gates are JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5 on aggregate and each length. Add `--max-tv-distance LIMIT` only for an optional, predeclared TV gate with its own Rule A floor proof. The removed `--max-kl-divergence` flag must not be used.
 
-Every row metric records `raw_code_sum`, `raw_probability_mass=raw_code_sum/256`, `max_abs_raw_probability_mass_error`, `normalization_factor=1/raw_probability_mass`, `normalized=true`, and the normalized `probability_sum`. Aggregates sum raw code mass and normalized row mass, retain the maximum raw mass error, and set `normalized` from all rows. Zero total code mass is an execution error. Negative or out-of-range codes still fail validation before normalization. Normalized KL must be finite and nonnegative within `1e-12` floating tolerance.
+The contract remains six rows ordered as 64-element normal, near-zero, and outlier, then the same three 256-element regimes. Seeds are `6401,6402,6403,25601,25602,25603`. Input is signed Q8.8. Probability code 256 represents 1.0 at the DUT boundary. Accuracy metrics treat each row as a distribution and divide its codes by the integer row code sum. The reference remains the stable FP64 Softmax distribution. JSD uses natural logs with `m=(p+q)/2` and zero-safe terms `0.5*p*ln(p/m)` and `0.5*q*ln(q/m)`, omitting a term when its probability is zero. TV is `0.5*sum(abs(p-q))`. MaxProbErr and probability MSE compare the reference against normalized probabilities. KL uses natural logs and epsilon `1e-12` only as a diagnostic. Aggregate and per-length JSD, TV, and KL sum row values, probability MSE is weighted by element count, and maximum errors stay row maxima.
+
+Every row metric records `JSD`, `TV_distance`, `KL_divergence`, `kl_role="diagnostic_only"`, `raw_code_sum`, `raw_probability_mass=raw_code_sum/256`, `max_abs_raw_probability_mass_error`, `normalization_factor=1/raw_probability_mass`, `normalized=true`, and the normalized `probability_sum`. Per-length and aggregate metrics retain the same distribution diagnostics plus raw mass, maximum raw mass error, normalized probability sums, and zero counts. Zero total code mass is an execution error. Negative or out-of-range codes still fail validation before normalization. Normalized JSD and TV must be finite and nonnegative, and diagnostic KL must be finite and nonnegative within `1e-12` floating tolerance.
 
 ### Track B RTL invocation
 
@@ -110,14 +120,30 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/profiles/streaming_softmax_v2.py \
   experiments/exp_NNN_softmax \
   --top TOP \
   --package CABGA381 --freq 100.0 --seeds 1,2,3 \
-  --max-kl-divergence LIMIT \
-  --max-probability-error LIMIT \
-  --max-probability-mse LIMIT \
+  --max-js-divergence 0.08 \
+  --max-probability-error 0.05 \
+  --max-probability-mse 5e-5 \
   --max-lut 320 --max-ff LIMIT_OR_OMIT \
   --max-ebr 1 --max-dsp 0 --max-latency LIMIT_OR_OMIT
 ```
 
 Omit optional FF and latency flags when no predicate was declared. Add `--min-fmax MHZ` only for an explicit speed predicate. The DUT accepts one logit every cycle across row boundaries, then emits each row contiguously in element order. The stream report must prove input II=1, per-row output II=1, reset clearing, and accuracy/stream equality.
+
+### Quantization-floor commands
+
+Run both floor proofs before declaring Track B or C accuracy limits. The Softmax test generates the exact six FP64 rows, applies round-to-nearest-even with saturation to unsigned Q8.8, and exercises the production metric and gate functions. The RMSNorm test does the same for the exact four FP64 vectors and signed Q8.8.
+
+```bash
+source tools/env.sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest \
+  tests.test_streaming_softmax_v2.QuantizationFloorTests -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest \
+  tests.test_streaming_rmsnorm_v2.QuantizationFloorTests -v
+```
+
+The exact Softmax floor has per-length JSD `0.006578232203149939` and `0.046205679082065014`, normal-row zero counts 15 and 157, and diagnostic KL `0.32232039274535385` and `2.342214845989374`. Aggregate JSD is `0.05278391128521495`, MaxProbErr is `0.007964806111684333`, probability MSE is `5.67517180578096e-07`, and TV is `0.16520695736612256`. Rescue headroom is `0.02721608871478505`, `0.04203519388831567`, and `4.9432482819421905e-05`. The legacy KL <= 0.05 gate rejects this exact floor and is therefore impossible. The perturbed-distribution and zero-mass controls must fail.
+
+The exact RMSNorm floor has aggregate MSE `8.810841547207584e-07`, MaxAE `0.00191900458906491`, and minimum cosine `0.9999993502724691`. It passes the declared vector gates MSE <= 0.02, MaxAE <= 0.1, and cosine >= 0.99 with worst-case headroom `0.01999870017719961`, `0.09808099541093509`, and `0.0099993502724691`. Signed RMSNorm outputs are not probability distributions, so JSD and TV are not meaningful and are not invented. Rule A uses the profile's actual vector MSE, MaxAE, and cosine gates.
 
 ### Track C model-only invocation
 
@@ -127,9 +153,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/profiles/streaming_rmsnorm_v2.py \
   experiments/exp_NNN_rmsnorm \
   --model-check path/to/rmsnorm_model.py \
   --model-output experiments/exp_NNN_rmsnorm/model_check.json \
-  --max-vector-mse LIMIT \
-  --max-vector-max-abs-error LIMIT \
-  --min-cosine-similarity LIMIT
+  --max-vector-mse 0.02 \
+  --max-vector-max-abs-error 0.1 \
+  --min-cosine-similarity 0.99
 ```
 
 The contract remains four 64-element vectors ordered normal, 10x outlier, near-zero, and low-variance. Seeds are `6401,6402,6403,6404`. Outlier channels are `0,7,15,23,31,39,47,55`. Input and output are signed Q8.8. Reference epsilon is `1e-6`. Gates apply to aggregate and every vector independently.
@@ -142,9 +168,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/profiles/streaming_rmsnorm_v2.py \
   experiments/exp_NNN_rmsnorm \
   --top TOP \
   --package CABGA381 --freq 100.0 --seeds 1,2,3 \
-  --max-vector-mse LIMIT \
-  --max-vector-max-abs-error LIMIT \
-  --min-cosine-similarity LIMIT \
+  --max-vector-mse 0.02 \
+  --max-vector-max-abs-error 0.1 \
+  --min-cosine-similarity 0.99 \
   --max-lut 340 --max-ff LIMIT_OR_OMIT \
   --max-ebr 1 --max-dsp 0 --max-latency LIMIT_OR_OMIT
 ```

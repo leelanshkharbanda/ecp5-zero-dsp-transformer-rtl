@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import numpy as np
+
 from tools.profiles import streaming_rmsnorm_v2 as rmsnorm_v2
 
 
@@ -17,6 +19,9 @@ MODEL = ROOT / "tests/fixtures/streaming_rmsnorm_v2/model.py"
 PERTURBED_MODEL = ROOT / "tests/fixtures/streaming_rmsnorm_v2/model_perturbed.py"
 V1_FIXTURE = ROOT / "tests/fixtures/streaming_rmsnorm_passthrough"
 V1_REFERENCE = V1_FIXTURE / "reference.py"
+RESCUE_VECTOR_MSE_LIMIT = 0.02
+RESCUE_VECTOR_MAX_ABS_ERROR_LIMIT = 0.1
+RESCUE_MIN_COSINE_SIMILARITY = 0.99
 
 
 def model_args(directory, model=MODEL, **overrides):
@@ -26,12 +31,81 @@ def model_args(directory, model=MODEL, **overrides):
         rtl=None,
         model_check=model,
         model_output=directory / "model_check.json",
-        max_vector_mse=0.02,
-        max_vector_max_abs_error=0.1,
-        min_cosine_similarity=0.99,
+        max_vector_mse=RESCUE_VECTOR_MSE_LIMIT,
+        max_vector_max_abs_error=RESCUE_VECTOR_MAX_ABS_ERROR_LIMIT,
+        min_cosine_similarity=RESCUE_MIN_COSINE_SIMILARITY,
     )
     values.update(overrides)
     return argparse.Namespace(**values)
+
+
+def rounded_rmsnorm_outputs(vectors):
+    outputs = []
+    for vector in vectors:
+        expected = rmsnorm_v2.behavioral.stable_rmsnorm(
+            np.asarray(vector.inputs, dtype=np.float64)
+            / rmsnorm_v2.behavioral.FIXED_POINT_SCALE
+        )
+        outputs.append(
+            np.clip(
+                np.rint(expected * rmsnorm_v2.behavioral.FIXED_POINT_SCALE),
+                rmsnorm_v2.behavioral.INT16_MIN,
+                rmsnorm_v2.behavioral.INT16_MAX,
+            ).astype(np.int64)
+        )
+    return np.concatenate(outputs)
+
+
+class QuantizationFloorTests(unittest.TestCase):
+    def test_exact_rounded_q88_passes_declared_vector_gates_with_headroom(self):
+        vectors = rmsnorm_v2.behavioral.generate_vectors()
+        outputs = rounded_rmsnorm_outputs(vectors)
+        self.assertEqual(outputs.size, 256)
+        self.assertTrue(np.all(outputs >= rmsnorm_v2.behavioral.INT16_MIN))
+        self.assertTrue(np.all(outputs <= rmsnorm_v2.behavioral.INT16_MAX))
+        accuracy = rmsnorm_v2.behavioral.compute_vector_metrics(outputs, vectors)
+        args = argparse.Namespace(
+            max_vector_mse=RESCUE_VECTOR_MSE_LIMIT,
+            max_vector_max_abs_error=RESCUE_VECTOR_MAX_ABS_ERROR_LIMIT,
+            min_cosine_similarity=RESCUE_MIN_COSINE_SIMILARITY,
+        )
+        self.assertEqual(rmsnorm_v2.accuracy_failures(accuracy, args), [])
+
+        expected_floors = [
+            (1.2998228003893628e-06, 0.00191900458906491, 0.9999993502724691),
+            (1.1651878989243184e-06, 0.0019058791445106527, 0.9999994175621139),
+            (5.299330748509625e-07, 0.0013822968595469387, 1.0),
+            (5.293928447183897e-07, 0.000869283824692868, 0.999999943478849),
+        ]
+        for measured, expected in zip(accuracy["per_vector"], expected_floors):
+            self.assertAlmostEqual(measured["vector_MSE"], expected[0], places=15)
+            self.assertAlmostEqual(measured["vector_max_abs_error"], expected[1], places=15)
+            self.assertAlmostEqual(measured["cosine_similarity"], expected[2], places=15)
+            self.assertLess(measured["vector_MSE"], RESCUE_VECTOR_MSE_LIMIT)
+            self.assertLess(measured["vector_max_abs_error"], RESCUE_VECTOR_MAX_ABS_ERROR_LIMIT)
+            self.assertGreater(measured["cosine_similarity"], RESCUE_MIN_COSINE_SIMILARITY)
+
+        aggregate = accuracy["aggregate"]
+        self.assertAlmostEqual(aggregate["MSE"], 8.810841547207584e-07, places=15)
+        self.assertAlmostEqual(aggregate["max_abs_error"], 0.00191900458906491, places=15)
+        self.assertAlmostEqual(aggregate["minimum_cosine_similarity"], 0.9999993502724691, places=15)
+        self.assertAlmostEqual(
+            RESCUE_VECTOR_MSE_LIMIT - aggregate["worst_vector_MSE"],
+            0.01999870017719961,
+            places=15,
+        )
+        self.assertAlmostEqual(
+            RESCUE_VECTOR_MAX_ABS_ERROR_LIMIT - aggregate["worst_vector_max_abs_error"],
+            0.09808099541093509,
+            places=15,
+        )
+        self.assertAlmostEqual(
+            aggregate["worst_cosine_similarity"] - RESCUE_MIN_COSINE_SIMILARITY,
+            0.0099993502724691,
+            places=15,
+        )
+        self.assertNotIn("JSD", aggregate)
+        self.assertNotIn("TV_distance", aggregate)
 
 
 class ResourceAndGateTests(unittest.TestCase):

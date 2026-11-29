@@ -1,0 +1,1 @@
+streaming_softmax_v2.py: failed gates: accuracy.aggregate.JSD, accuracy.aggregate.max_probability_error, accuracy.aggregate.probability_MSE, accuracy.length_64.JSD, accuracy.length_64.max_probability_error, accuracy.length_64.probability_MSE, accuracy.length_256.JSD, accuracy.length_256.max_probability_error, accuracy.length_256.probability_MSE

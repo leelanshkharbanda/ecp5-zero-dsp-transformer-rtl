@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Branch: `research`
-HEAD at checkpoint: `b22c28b`
+HEAD at checkpoint: `<documentation-commit>`
 Track A finalist commit: `98f2d47`
 Track D trained compact commit: `3a5c7c4`
 
@@ -29,8 +29,16 @@ Track D trained compact commit: `3a5c7c4`
 - `exp_031_track_d_unified_q610_trained` passes the trained Track D v2 gates on the exact `exp_030` tables. One deterministic compact Transformer trained for exactly 400 Adam steps. Aggregate perplexity delta is `-4.026873733575798e-06`, top-1 agreement is `1.0`, and final hidden cosine is `0.999979168176651`. GELU values are `1.25126968142375e-06`, `1.0`, and `0.9999892115592957`. SiLU values are `-9.305017148575345e-06`, `1.0`, and `0.9999691247940063`. All nine gates pass.
 - The `exp_031` profile exited 0 and the focused audit passed. It verified 65,536 records per mode, 131,072 interleaved II=1 records, reset, fixed config and seeds, deterministic repeated inference, checkpoint contents, table/source/profile hashes, and cleanup. Checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. Metrics SHA-256 is `318c43983d25d600782fcbbf095016bacc561938b89e4e88a9524baf9fd86b5a`.
 - The `exp_031` claim is limited to one deterministic compact synthetic task with 14 targets per scope. It has no spread and is not a production benchmark. Production-model sensitivity remains open.
-- Track B has no committed finalist. The one-bit `exp_027` and two-bit `exp_028` model premises failed before RTL under the legacy KL gate and remain historical evidence. The exact-floor proof now rules out that KL gate. `exp_032` will rerun the fixed two-bit model under the JSD contract. The dual-unit Softmax near-miss was 502 LUTs and remains uncommitted. Do not retune Softmax coefficients.
-- Track C has no committed finalist. Exact-bit RMSNorm reached 8191 LUTs and 11 DSPs and is rejected. `exp_029` closed its model-first LOD rescue before RTL on the third and final bounded attempt.
+- `exp_032_e2softmax_2bit_jsd_rescue` passed the fixed two-bit JSD model gate with coefficients `(256, 205, 171, 146)`. The full-logit pivot replaced clipped nibble rebasing with exact signed Q8.8 logit storage and online integer summation. The full-logit model and fixed-corpus schedule passed, and the perturbed model failed the intended JSD gates. The model artifacts remain committed at `3f3958b` and `10a976a`.
+- The full-logit RTL ran once at `2026-11-29T17:43:04Z` and failed only `resources.LUT`. Fresh `diagnostics.json` has SHA-256 `57a977e2dbc671c28505bb3765e14fee5510861523f0c03b803f3571a833d4f8`, `status="fail"`, `stage="rtl"`, and `metrics_published=false`.
+- The failed RTL measured 916 LUT4 plus 0 TRELLIS_COMB against the fixed 320-LUT limit, an excess of 596 LUTs. It measured 192 FFs, 0 DSPs, exactly 1 DP16KD, and latency 2. Accuracy, reset, II=1, schedule, collision, FF, DSP, EBR, and latency gates passed.
+- Seeds 1, 2, and 3 achieved `33.46832275390625`, `34.06806564331055`, and `33.52104949951172` MHz. The median was `33.52104949951172` MHz and the spread was `0.5997428894042969` MHz. No minimum Fmax gate applied. One simulation, one synthesis, and three routes ran with 60-second EDA timeouts.
+- The audit helper stopped on a parser defect that counted `$memrd` and `$memwr_v2` as two memories. An independent exact-profile synthesis reproduced 916 LUT4s, 192 FFs, 0 DSPs, one DP16KD, and netlist SHA-256 `c3f4d729849916b4afdcfad274720143c3eb9573b73531c49b7da35e991f5b76`. It found no `$mul`, `$div`, LUTRAM, or FF row-buffer fallback.
+- One DP16KD solved row buffering, but the concurrent full-logit arithmetic still cost 916 LUTs. The evidence does not isolate the exact LUT limiter, so no cell-level cause is claimed.
+- The failed RTL, testbench, runner, audit helper, schedule helper, controls, and build directory were removed. The committed model artifacts, fresh diagnostics, and measured notes remain. No failed-RTL metrics, audit, ledger row, finalist, or experiment commit was created. Q-B6 in `DEAD_ENDS.md` is the exact record. `exp_032` is closed without retuning.
+- Track B has no committed finalist. The one-bit `exp_027` and two-bit `exp_028` model premises failed before RTL under the legacy KL gate and remain historical evidence. The exact-floor proof now rules out that KL gate. `exp_032` passed the JSD model gates but its full-logit RTL missed the LUT allocation. The dual-unit Softmax near-miss was 502 LUTs and remains uncommitted. Do not retune Softmax coefficients or restore the failed RTL.
+- `exp_013` remains a committed unified Q8.8 resource result, not an ML-safe finalist. Its worst MaxAE is `0.02754041421009347`.
+- Track C has no committed finalist. `exp_016` and `exp_018` failed accuracy. Exact-bit `exp_019` reached 8191 LUTs and 11 DSPs and is rejected. `exp_029` closed its model-first LOD rescue before RTL on the third and final bounded attempt.
 - The fixed `exp_029` 64-element smoke passed. The pure-integer leading-one model failed aggregate and all four vector MSE/MaxAE gates. Aggregate MSE was `0.9196355071538281`, MaxAE was `3.649162323437132`, and minimum cosine was `0.999270830734553`. Worst-vector MSE was `0.9368679889957694` and MaxAE was `3.649162323437132`.
 - The `exp_029` near-zero vector produced 38 nonzero outputs. Its first eight outputs were `[0, 8, -8, 15, -15, 0, 8, -8]` versus reference `[0, 236, -236, 472, -472, 0, 236, -236]`. The discrepancy is consistent with an inverse-root scale error, but the measured outputs do not isolate the exact cause.
 - No `exp_029` threshold, LUT, formula, vector regime, or seed changed. No perturbed control ran after the base failure. No RTL, hardware metrics, ledger row, or experiment commit was created. The failed directory was removed. Q-C4 in `DEAD_ENDS.md` is the exact record. No fourth attempt is allowed.
@@ -46,6 +54,8 @@ Track D trained compact commit: `3a5c7c4`
 - Legacy Track D sensitivity profile: `tools/profiles/track_d_activation.py`, verified in `593a816`.
 - Trained Track D v2 sensitivity profile: `tools/profiles/track_d_activation_v2.py`, SHA-256 `861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c`, verified in `24da9a8` and used by `exp_031`.
 - Track D trained compact evidence: `experiments/exp_031_track_d_unified_q610_trained/metrics.json`, `diagnostics.json`, `metrics.checkpoint.pt`, `metrics.gelu.i2`, `metrics.silu.i2`, `audit.json`, `notes.md`, `run.sh`, and `audit.py`.
+- Track B model evidence: `experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model.py`, `full_logit_model_check.json`, `full_logit_perturbed.py`, `full_logit_perturbed_check.json`, and `full_logit_schedule_check.json`.
+- Track B failure evidence: `experiments/exp_032_e2softmax_2bit_jsd_rescue/diagnostics.json` and `notes.md`, plus Q-B6 in `DEAD_ENDS.md`. No failed RTL, testbench, runner, audit helper, metrics, or controls remain in the repository.
 - Q8.8 streaming and multi-mode profiles: `tools/profiles/q88_single_stream.py`, `tools/profiles/multi_mode_16b.py`.
 - Streaming profiles: `tools/profiles/streaming_softmax.py`, `tools/profiles/streaming_rmsnorm.py`.
 - Ledger SHA stamper: `tools/stamp_ledger.py`.
@@ -54,15 +64,15 @@ Track D trained compact commit: `3a5c7c4`
 
 ## Next run
 
-1. Read `AGENTS.md`, Track B in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
-2. Resume at `exp_032`, the model-only two-bit Softmax JSD gate. Reuse coefficients `(256, 205, 171, 146)` without retuning. Run `tools/profiles/streaming_softmax_v2.py --model-check` before any Softmax RTL.
-3. Apply JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5 on aggregate and both lengths. KL is diagnostic only. Declare TV only after its own exact-floor proof.
-4. Author RTL only after the model gate and a perturbed negative control pass. Do not rerun `exp_029` or start a fourth RMSNorm attempt.
-5. Keep `exp_031` closed as a trained compact Track D pass for `exp_030`. Do not rerun it or generalize the result to production models.
+1. Read `AGENTS.md`, Track B in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, Q-B6 in `DEAD_ENDS.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
+2. Start a fresh synthesizer review of the committed full-logit model, schedule evidence, and preserved `exp_032` diagnostics. Return the required three-line synthesizer report.
+3. Do not restore or retune the failed RTL. Do not rerun the failed measurement or move the 320-LUT limit. Require cell-level or hierarchy-level evidence before naming a LUT limiter.
+4. Keep `exp_030` as the Track A finalist and `exp_031` as the trained compact Track D pass. Do not rerun either or generalize `exp_031` to production models.
+5. Keep Track B and Track C unresolved. Do not rerun `exp_029` or start a fourth RMSNorm attempt.
 6. Keep `exp_027` and `exp_028` closed as pre-RTL model failures under the legacy KL gate. Preserve their history and do not retune Softmax coefficients.
 7. Keep `exp_026` as a historical negative stretch-target record. Do not rerun it. `exp_030` is the fresh verified rescue and finalist.
 8. Keep the `exp_024` untrained negative result closed. A new downstream question needs a new predeclaration and fresh artifacts.
-9. After the next six to eight committed experiments, run a fresh synthesizer subagent.
+9. After the synthesizer review, predeclare any new experiment as a separate bounded unit. Keep the max-3 operator and format rotation.
 
 ## Standing constraints
 

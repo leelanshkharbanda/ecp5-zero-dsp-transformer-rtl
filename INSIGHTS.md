@@ -2,7 +2,7 @@
 
 ## Evidence boundary
 
-This synthesis covers the nine committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, `exp_030`, and `exp_031`. After `exp_031`, the ledger contains 19 passing experiments. Every committed number below comes from the linked `metrics.json` or `audit.json`. Numbers for rejected candidates come only from `DEAD_ENDS.md` and are labeled uncommitted.
+This synthesis covers the nine committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, `exp_030`, and `exp_031`. After `exp_031`, the ledger contains 19 passing experiments. Every passing-experiment number below comes from the linked `metrics.json` or `audit.json`. Rejected-candidate numbers come from `DEAD_ENDS.md` or preserved failure diagnostics and are labeled uncommitted.
 
 LUT means final mapped `LUT4 + TRELLIS_COMB`. Active MSE and DWMSE use the inclusive `[-8, +8]` range. DWMSE uses Gaussian sigma 1.5. Q8.8 and Q6.10 results use different scales and oracle contracts, so their error values do not form a direct format ranking.
 
@@ -85,6 +85,10 @@ The legacy `exp_027` KL values are invalid under the corrected probability contr
 
 `exp_028` had low pointwise error but failed distributional accuracy. Aggregate MaxErr was `0.019769354474365897` and MSE was `2.168294437469054e-06`, both within their fixed limits, while aggregate KL was `1.5430070644943803`. Normal rows had 13 and 122 zero codes. Under the corrected KL contract's epsilon `1e-12`, those zeros discard reference probability mass that MaxErr and MSE do not fully expose. Retuning coefficients cannot restore mass erased by the fixed 4-bit log2-code and Q8.8 output shape. No threshold or coefficient moved. No RTL or metrics artifact was created. The pre-RTL diagnostics are retained in `DEAD_ENDS.md`; no metrics artifact exists.
 
+## exp_032 buffering win and arithmetic resource miss
+
+The full-logit `exp_032` design used one DP16KD for row buffering and inferred no LUTRAM or FF row-buffer fallback. Buffering was solved, but the concurrent full-logit arithmetic still measured 916 LUT4s against the fixed 320-LUT limit. Accuracy, reset, II=1, latency 2, one EBR, and 0 DSPs passed. The preserved diagnostics do not isolate the exact LUT limiter, so no cell-level cause is claimed. Q-B6 in `DEAD_ENDS.md` and the fresh `diagnostics.json` retain the failure. The next action is a fresh synthesizer review without retuning the failed RTL.
+
 ## RMSNorm model scale miss
 
 The uncommitted `exp_029` pure-integer leading-one LOD model preserved cosine but failed absolute accuracy before RTL. Aggregate MSE was `0.9196355071538281`, MaxAE was `3.649162323437132`, and minimum cosine was `0.999270830734553`. Worst-vector MSE was `0.9368679889957694` and MaxAE was `3.649162323437132`. The near-zero outputs `[0, 8, -8, 15, -15, 0, 8, -8]` differed from reference `[0, 236, -236, 472, -472, 0, 236, -236]`. This discrepancy is consistent with an inverse-root scale error, but the measured outputs do not isolate the exact cause. The third and final bounded attempt is closed with no RTL or metrics artifact. Q-C4 in `DEAD_ENDS.md` retains the exact record.
@@ -94,7 +98,7 @@ The uncommitted `exp_029` pure-integer leading-one LOD model preserved cosine bu
 | Track | Verified position | Remaining gap |
 | --- | --- | --- |
 | A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Production-model zero-retraining viability remains unproven |
-| B | No committed finalist | `exp_032` must rerun the fixed two-bit model under the JSD contract before RTL |
+| B | No committed finalist. `exp_032` passed the fixed two-bit and full-logit model gates, then its full-logit RTL measured 916 LUTs against 320 | Fresh synthesizer review before any new RTL premise. Do not retune the failed RTL |
 | C | No committed finalist | `exp_029` failed aggregate and all four vector MSE/MaxAE gates before RTL and is closed |
 | D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps | Production-model and multi-run sensitivity remain open |
 

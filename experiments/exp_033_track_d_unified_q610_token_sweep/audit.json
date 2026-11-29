@@ -6,19 +6,11 @@
   "complete": false,
   "batches_verified": 1,
   "scope": {
-    "head": "c58818331ecfdcfd523c7f9f0a611a3b696390cf",
+    "head": "b07e44b6f520491c8799eba433f1f1982f025c78",
+    "base_commit": "b07e44b6f520491c8799eba433f1f1982f025c78",
     "changed_paths": [
-      "AGENDA.md",
-      "DEAD_ENDS.md",
-      "INSIGHTS.md",
-      "decisions.tsv",
-      "orchestrate/zero-dsp-transformer/handoff.md",
       "experiments/exp_033_track_d_unified_q610_token_sweep/audit.json",
-      "experiments/exp_033_track_d_unified_q610_token_sweep/audit.py",
-      "experiments/exp_033_track_d_unified_q610_token_sweep/batch_47/diagnostics.json",
-      "experiments/exp_033_track_d_unified_q610_token_sweep/batch_47/metrics.checkpoint.pt",
-      "experiments/exp_033_track_d_unified_q610_token_sweep/notes.md",
-      "experiments/exp_033_track_d_unified_q610_token_sweep/run.sh"
+      "experiments/exp_033_track_d_unified_q610_token_sweep/audit.py"
     ],
     "protected_paths_unchanged": true
   },
@@ -35,13 +27,13 @@
     "exp_030_rtl": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7"
   },
   "history_baseline": {
-    "base_commit": "c58818331ecfdcfd523c7f9f0a611a3b696390cf",
+    "base_commit": "b07e44b6f520491c8799eba433f1f1982f025c78",
     "ledger_baseline_sha256": "cf1ec6cb9bc11fe454ab6129e45c1f536461e7786ccc6675b43694ae573d5390",
     "historical_ledger_rows": 19,
     "ledger_state": "unchanged",
-    "dead_ends_baseline_sha256": "2cef6bcc05413905c6c2a572ef45e9edc4e4e8aca0f9f7aae0e37d503a37c0d5",
+    "dead_ends_baseline_sha256": "a084def4932698595d5ba7a032c6791f46b9fb1b2e0492bf020033496dd66071",
     "dead_ends_append_only": true,
-    "dead_ends_appended_bytes": 2766
+    "dead_ends_appended_bytes": 0
   },
   "source_checkpoint_sha256": "b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0",
   "source_weights_sha256": "687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42",

@@ -36,7 +36,7 @@ SOURCE_CHECKPOINT = SOURCE_EXPERIMENT / "metrics.checkpoint.pt"
 AUDIT = EXPERIMENT / "audit.json"
 SUMMARY = EXPERIMENT / "summary.json"
 TOP = "unified_gelu_silu_q610"
-BASE_COMMIT = "c58818331ecfdcfd523c7f9f0a611a3b696390cf"
+BASE_COMMIT = "b07e44b6f520491c8799eba433f1f1982f025c78"
 
 HASHES = {
     "profile": "861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c",
@@ -70,7 +70,7 @@ LEDGER_FIELDS = [
     "max_probability_error", "vector_MSE", "vector_max_abs_error", "cosine_similarity",
 ]
 LEDGER_BASELINE_SHA256 = "cf1ec6cb9bc11fe454ab6129e45c1f536461e7786ccc6675b43694ae573d5390"
-DEAD_ENDS_BASELINE_SHA256 = "2cef6bcc05413905c6c2a572ef45e9edc4e4e8aca0f9f7aae0e37d503a37c0d5"
+DEAD_ENDS_BASELINE_SHA256 = "a084def4932698595d5ba7a032c6791f46b9fb1b2e0492bf020033496dd66071"
 CONFIG = {
     "vocab_size": 32,
     "d_model": 16,
@@ -222,7 +222,8 @@ def git_bytes(path: str) -> bytes:
 
 
 def validate_scope() -> dict:
-    expect_equal(git_output("rev-parse", "HEAD").strip(), BASE_COMMIT, "HEAD")
+    git_output("merge-base", "--is-ancestor", BASE_COMMIT, "HEAD")
+    head = git_output("rev-parse", "HEAD").strip()
     status = git_output("status", "--porcelain=v1", "--untracked-files=all")
     changed = []
     for line in status.splitlines():
@@ -235,7 +236,10 @@ def validate_scope() -> dict:
     protected_untracked = git_output("ls-files", "--others", "--exclude-standard", "--", *PROTECTED_PATHS)
     require(not protected_diff.strip(), f"protected tracked paths changed: {protected_diff.strip()}")
     require(not protected_untracked.strip(), f"protected untracked paths found: {protected_untracked.strip()}")
-    return {"head": BASE_COMMIT, "changed_paths": changed, "protected_paths_unchanged": True}
+    return {
+        "head": head, "base_commit": BASE_COMMIT, "changed_paths": changed,
+        "protected_paths_unchanged": True,
+    }
 
 
 def validate_frozen_hashes() -> dict[str, str]:

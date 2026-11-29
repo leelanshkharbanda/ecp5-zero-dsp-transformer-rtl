@@ -59,6 +59,10 @@ The Q6.10 GELU tables changed between the standalone and unified experiments. `e
 
 The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. `exp_023` and `exp_025` remain the Track A baseline.
 
+## Softmax normalization boundary
+
+The legacy `exp_027` KL values are invalid under the corrected probability contract. The old v2 model computed KL with overnormalized `q`, so the length 256 value `-0.08425042612852403` is not a valid KL result. KL requires candidate and reference distributions with unit mass. Tools fix `4a64b44` normalizes candidate mass before KL, MaxProbErr, and MSE, and records raw mass separately. The corrected profile SHA-256 is `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e`, and independent verification passed 21 focused and 360 full tests. The legacy MaxProbErr and MSE values remain historical evidence of the pre-RTL failure. No threshold moved and no RTL was authored.
+
 ## Progress toward the complete suite
 
 | Track | Verified position | Remaining gap |

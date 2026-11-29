@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Branch: `research`
-HEAD at checkpoint: `<documentation-commit>`
+HEAD at checkpoint: `39ad352`
 Track A finalist commit: `98f2d47`
 Track D trained compact commit: `3a5c7c4`
 

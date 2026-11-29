@@ -1,9 +1,10 @@
-# Track C handoff
+# Research handoff
 
 Date: 2026-11-29
 Branch: `research`
-HEAD at measurement: `b291110`
-Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row in `LEDGER.csv`
+HEAD at checkpoint: `<documentation commit SHA>`
+Track A finalist commit: `98f2d47`
+Track D trained compact commit: `3a5c7c4`
 
 ## Verified frontier
 
@@ -18,7 +19,8 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 - `exp_023_unified_gelu_silu_q610` remains the committed one-cycle baseline at 231 LUTs and 35 FFs. `exp_025_unified_gelu_silu_q610_timing_audit` remains its unchanged three-seed audit at 55.533958435058594 MHz median and 0.5228424072265625 MHz spread.
 - `exp_026` remains a historical negative stretch-target record in `DEAD_ENDS.md`. `exp_030` changes its disposition under Rule B without rewriting that history.
 - `exp_027` failed the fixed one-bit `E2Softmax` model gate before RTL. The legacy MaxProbErr and MSE values remain historical evidence of the pre-RTL failure. The legacy KL values are invalid because v2 computed KL with overnormalized `q`. The length 256 KL `-0.08425042612852403` must not be used as a valid KL result. No corrected `exp_027` KL verdict is claimed.
-- Tools fix `4a64b44` normalizes candidate probability mass before KL, MaxProbErr, and MSE, and records raw mass. The corrected profile SHA-256 is `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e`. Independent verification passed 21 focused and 360 full tests. The thresholds remain KL <= 0.05, MaxErr <= 0.125, and MSE <= 5e-5. No RTL was authored and the failed `exp_027` directory was removed.
+- Tools fix `4a64b44` normalizes candidate probability mass before KL, MaxProbErr, and MSE, and records raw mass. The corrected profile SHA-256 is `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e`. Independent verification passed 21 focused and 360 full tests. At that point the thresholds remained KL <= 0.05, MaxErr <= 0.125, and MSE <= 5e-5. No RTL was authored and the failed `exp_027` directory was removed.
+- The later quantization-floor proof rejects the epsilon-KL gate because exact rounded Q8.8 ground truth also fails it. The current rescue contract uses zero-safe JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5 on aggregate and both lengths. KL is diagnostic only. TV needs its own exact-floor proof before declaration.
 - `exp_028` failed the corrected two-bit `E2Softmax` model gate before RTL with fixed coefficients `(256, 205, 171, 146)`. Aggregate KL was `1.5430070644943803`, MaxErr `0.019769354474365897`, and MSE `2.168294437469054e-06`. Length 64 measured KL `0.2687133582626759`, MaxErr `0.019769354474365897`, and MSE `8.175584106776151e-06`. Length 256 measured KL `1.2742937062317043`, MaxErr `0.008081811628209697`, and MSE `6.664720201422851e-07`. Normal rows had 13 and 122 zero codes. Attack the Premise rejects coefficient retuning because the fixed 4-bit log2-code and Q8.8 output shape cannot restore the missing probability mass. No threshold or coefficient moved. No RTL, metrics, ledger row, experiment commit, or `exp_028` directory was created.
 - The separate Q6.10 cores are `exp_022` GELU at 123 LUTs and `exp_021` SiLU at 151 LUTs.
 - The unified core beats their 274-LUT sum and the 292-LUT hierarchy-preserved mux control.
@@ -27,8 +29,11 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 - `exp_031_track_d_unified_q610_trained` passes the trained Track D v2 gates on the exact `exp_030` tables. One deterministic compact Transformer trained for exactly 400 Adam steps. Aggregate perplexity delta is `-4.026873733575798e-06`, top-1 agreement is `1.0`, and final hidden cosine is `0.999979168176651`. GELU values are `1.25126968142375e-06`, `1.0`, and `0.9999892115592957`. SiLU values are `-9.305017148575345e-06`, `1.0`, and `0.9999691247940063`. All nine gates pass.
 - The `exp_031` profile exited 0 and the focused audit passed. It verified 65,536 records per mode, 131,072 interleaved II=1 records, reset, fixed config and seeds, deterministic repeated inference, checkpoint contents, table/source/profile hashes, and cleanup. Checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. Metrics SHA-256 is `318c43983d25d600782fcbbf095016bacc561938b89e4e88a9524baf9fd86b5a`.
 - The `exp_031` claim is limited to one deterministic compact synthetic task with 14 targets per scope. It has no spread and is not a production benchmark. Production-model sensitivity remains open.
-- Track B has no committed finalist. The one-bit `exp_027` and two-bit `exp_028` model premises failed before RTL and remain unresolved. The dual-unit Softmax near-miss was 502 LUTs and remains uncommitted. Do not retune Softmax coefficients.
-- Track C has no committed finalist. Exact-bit RMSNorm reached 8191 LUTs and 11 DSPs and is rejected. The next candidate is `exp_029`, a model-first LOD RMSNorm experiment.
+- Track B has no committed finalist. The one-bit `exp_027` and two-bit `exp_028` model premises failed before RTL under the legacy KL gate and remain historical evidence. The exact-floor proof now rules out that KL gate. `exp_032` will rerun the fixed two-bit model under the JSD contract. The dual-unit Softmax near-miss was 502 LUTs and remains uncommitted. Do not retune Softmax coefficients.
+- Track C has no committed finalist. Exact-bit RMSNorm reached 8191 LUTs and 11 DSPs and is rejected. `exp_029` closed its model-first LOD rescue before RTL on the third and final bounded attempt.
+- The fixed `exp_029` 64-element smoke passed. The pure-integer leading-one model failed aggregate and all four vector MSE/MaxAE gates. Aggregate MSE was `0.9196355071538281`, MaxAE was `3.649162323437132`, and minimum cosine was `0.999270830734553`. Worst-vector MSE was `0.9368679889957694` and MaxAE was `3.649162323437132`.
+- The `exp_029` near-zero vector produced 38 nonzero outputs. Its first eight outputs were `[0, 8, -8, 15, -15, 0, 8, -8]` versus reference `[0, 236, -236, 472, -472, 0, 236, -236]`. The discrepancy is consistent with an inverse-root scale error, but the measured outputs do not isolate the exact cause.
+- No `exp_029` threshold, LUT, formula, vector regime, or seed changed. No perturbed control ran after the base failure. No RTL, hardware metrics, ledger row, or experiment commit was created. The failed directory was removed. Q-C4 in `DEAD_ENDS.md` is the exact record. No fourth attempt is allowed.
 
 ## Available harness
 
@@ -37,7 +42,7 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 - Q6.10 unified profile: `tools/profiles/multi_mode_q610.py`.
 - Q6.10 unified multi-seed profile: `tools/profiles/multi_mode_q610_stream.py`, SHA-256 `3dee8669336ba3f8b96544f1d90f7583511a9962927cfe9f8d34efb78c772f49`, verified in `a44cb5a` and used by `exp_030`.
 - Track A finalist artifacts: `experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/metrics.json`, `audit.json`, `bit_exact.json`, `model_control.json`, and `controls/negative_controls.json`.
-- EBR-aware streaming v2 profiles: `tools/profiles/streaming_softmax_v2.py` and `tools/profiles/streaming_rmsnorm_v2.py`, verified in `664022f`. The Softmax v2 normalization correction is in `4a64b44`, with profile SHA-256 `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e` and 21 focused plus 360 full tests passing.
+- EBR-aware streaming v2 profiles: `tools/profiles/streaming_softmax_v2.py` and `tools/profiles/streaming_rmsnorm_v2.py`, verified in `664022f`. The Softmax v2 normalization correction is in `4a64b44`, with profile SHA-256 `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e` and 21 focused plus 360 full tests passing. The current model gate uses zero-safe JSD, optional TV, MaxProbErr, and probability MSE after the exact-floor proof.
 - Legacy Track D sensitivity profile: `tools/profiles/track_d_activation.py`, verified in `593a816`.
 - Trained Track D v2 sensitivity profile: `tools/profiles/track_d_activation_v2.py`, SHA-256 `861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c`, verified in `24da9a8` and used by `exp_031`.
 - Track D trained compact evidence: `experiments/exp_031_track_d_unified_q610_trained/metrics.json`, `diagnostics.json`, `metrics.checkpoint.pt`, `metrics.gelu.i2`, `metrics.silu.i2`, `audit.json`, `notes.md`, `run.sh`, and `audit.py`.
@@ -49,14 +54,15 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 
 ## Next run
 
-1. Read `AGENTS.md`, Track C in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
-2. Resume at `exp_029`, the model-first LOD RMSNorm experiment. Run `tools/profiles/streaming_rmsnorm_v2.py --model-check` before any RMSNorm RTL. Keep all four vector regimes and predeclare 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates. Prove vector accuracy gates against exact rounded Q8.8 first.
-3. Keep `exp_031` closed as a trained compact Track D pass for `exp_030`. Do not rerun it or generalize the result to production models.
-4. Keep `exp_027` and `exp_028` closed as pre-RTL model failures under the legacy KL gate. Do not retune Softmax coefficients. `exp_032` needs the feasible JSD/TV/MaxProbErr/MSE contract.
-5. Keep `exp_026` as a historical negative stretch-target record. Do not rerun it. `exp_030` is the fresh verified rescue and finalist.
-6. Keep the `exp_024` untrained negative result closed. A new downstream question needs a new predeclaration and fresh artifacts.
-7. After `exp_029`, run `exp_032` Softmax under the corrected distribution gates.
-8. After the next six to eight committed experiments, run a fresh synthesizer subagent.
+1. Read `AGENTS.md`, Track B in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
+2. Resume at `exp_032`, the model-only two-bit Softmax JSD gate. Reuse coefficients `(256, 205, 171, 146)` without retuning. Run `tools/profiles/streaming_softmax_v2.py --model-check` before any Softmax RTL.
+3. Apply JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5 on aggregate and both lengths. KL is diagnostic only. Declare TV only after its own exact-floor proof.
+4. Author RTL only after the model gate and a perturbed negative control pass. Do not rerun `exp_029` or start a fourth RMSNorm attempt.
+5. Keep `exp_031` closed as a trained compact Track D pass for `exp_030`. Do not rerun it or generalize the result to production models.
+6. Keep `exp_027` and `exp_028` closed as pre-RTL model failures under the legacy KL gate. Preserve their history and do not retune Softmax coefficients.
+7. Keep `exp_026` as a historical negative stretch-target record. Do not rerun it. `exp_030` is the fresh verified rescue and finalist.
+8. Keep the `exp_024` untrained negative result closed. A new downstream question needs a new predeclaration and fresh artifacts.
+9. After the next six to eight committed experiments, run a fresh synthesizer subagent.
 
 ## Standing constraints
 

@@ -85,20 +85,24 @@ The legacy `exp_027` KL values are invalid under the corrected probability contr
 
 `exp_028` had low pointwise error but failed distributional accuracy. Aggregate MaxErr was `0.019769354474365897` and MSE was `2.168294437469054e-06`, both within their fixed limits, while aggregate KL was `1.5430070644943803`. Normal rows had 13 and 122 zero codes. Under the corrected KL contract's epsilon `1e-12`, those zeros discard reference probability mass that MaxErr and MSE do not fully expose. Retuning coefficients cannot restore mass erased by the fixed 4-bit log2-code and Q8.8 output shape. No threshold or coefficient moved. No RTL or metrics artifact was created. The pre-RTL diagnostics are retained in `DEAD_ENDS.md`; no metrics artifact exists.
 
+## RMSNorm model scale miss
+
+The uncommitted `exp_029` pure-integer leading-one LOD model preserved cosine but failed absolute accuracy before RTL. Aggregate MSE was `0.9196355071538281`, MaxAE was `3.649162323437132`, and minimum cosine was `0.999270830734553`. Worst-vector MSE was `0.9368679889957694` and MaxAE was `3.649162323437132`. The near-zero outputs `[0, 8, -8, 15, -15, 0, 8, -8]` differed from reference `[0, 236, -236, 472, -472, 0, 236, -236]`. This discrepancy is consistent with an inverse-root scale error, but the measured outputs do not isolate the exact cause. The third and final bounded attempt is closed with no RTL or metrics artifact. Q-C4 in `DEAD_ENDS.md` retains the exact record.
+
 ## Progress toward the complete suite
 
 | Track | Verified position | Remaining gap |
 | --- | --- | --- |
 | A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Production-model zero-retraining viability remains unproven |
-| B | No committed finalist | `exp_017` is an uncommitted 502-LUT near-miss, not a finalist |
-| C | No committed finalist | `exp_016`, `exp_018`, and `exp_019` are dead ends |
+| B | No committed finalist | `exp_032` must rerun the fixed two-bit model under the JSD contract before RTL |
+| C | No committed finalist | `exp_029` failed aggregate and all four vector MSE/MaxAE gates before RTL and is closed |
 | D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps | Production-model and multi-run sensitivity remain open |
 
 The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allocating the measured 203 LUTs to Track A and the declared 320 and 340 LUTs to Tracks B and C. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP, 0-EBR, and II=1 claims apply to the verified Track A finalist, not to the full suite.
 
 `exp_017` verified 960 logits, reset, II=1, 199 FFs, 0 DSPs, and `39.37628173828125` MHz on one seed. It recorded KL `0.10016993224497585`, MaxProbErr `0.17968738742109425`, and probability MSE `7.667322791331943e-05`. Independent accounting reproduced 502 LUTs, missing the fixed `<500` gate by 2. No candidate RTL or metrics were committed. Adding 502 LUTs to the current 203-LUT Track A finalist would allocate 705 LUTs before RMSNorm, so this shape cannot meet the current 320-LUT Track B allocation.
 
-RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed.
+RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed. `exp_029` then closed the model-first LOD rescue before RTL after its aggregate and all four vector MSE/MaxAE gates failed. No fourth attempt is allowed.
 
 The legacy Track D oracle is verified at `593a816`. Its untrained `exp_024` probe failed all three cosine scopes and published no metrics. The trained v2 oracle is verified at `24da9a8`. `exp_031` now passes all nine fixed gates for `exp_030` on one deterministic compact trained model. Production-model zero-retraining viability remains unproven.
 

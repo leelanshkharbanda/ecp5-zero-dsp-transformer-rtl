@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Immutable E2Softmax v2 oracle with EBR gates and a pre-RTL model gate.
+"""E2Softmax v2 oracle with EBR gates and a pre-RTL model gate.
 
 The immutable v1 profile remains the behavioral contract. This version defers
 accuracy predicates until after measurement, records DP16KD as EBR, and always
-publishes diagnostics. metrics.json is published only after every gate passes.
+publishes diagnostics. Probability codes remain unsigned Q8.8 at the DUT
+boundary. Accuracy metrics normalize each row by its integer code sum.
+metrics.json is published only after every gate passes.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ PROFILE_NAME = "streaming_softmax_v2"
 PROFILE_PATH = Path(__file__).resolve()
 EDA_TIMEOUT_SECONDS = 60
 SCHEMA_VERSION = 2
+KL_NONNEGATIVE_TOLERANCE = 1e-12
 ToolTimeout = behavioral.ToolTimeout
 run_tool = behavioral.run_tool
 sha256 = behavioral.sha256
@@ -100,6 +103,128 @@ def _optional_nonnegative(name, value, integer=False):
     if integer and not isinstance(value, int):
         raise ValueError(f"{name} must be an integer")
     return value
+
+
+def _row_metrics(expected: np.ndarray, codes: np.ndarray, row_index: int) -> dict:
+    raw_code_sum = int(np.sum(codes, dtype=np.int64))
+    if raw_code_sum == 0:
+        raise ValueError(f"row {row_index} has zero total probability code mass")
+    raw_probability_mass = raw_code_sum / behavioral.FIXED_POINT_SCALE
+    normalization_factor = 1.0 / raw_probability_mass
+    actual = codes.astype(np.float64) / raw_code_sum
+    error = actual - expected
+    positive = expected > 0
+    kl = float(
+        np.sum(
+            expected[positive]
+            * (
+                np.log(expected[positive])
+                - np.log(np.maximum(actual[positive], behavioral.KL_EPSILON))
+            ),
+            dtype=np.float64,
+        )
+    )
+    if not math.isfinite(kl):
+        raise ValueError(f"row {row_index} KL divergence must be finite")
+    if kl < -KL_NONNEGATIVE_TOLERANCE:
+        raise ValueError(f"row {row_index} KL divergence must be nonnegative")
+    kl = max(0.0, kl)
+    probability_sum = float(np.sum(actual, dtype=np.float64))
+    return {
+        "probabilities": int(expected.size),
+        "KL_divergence": kl,
+        "max_probability_error": float(np.max(np.abs(error))),
+        "probability_MSE": float(np.mean(np.square(error), dtype=np.float64)),
+        "probability_sum": probability_sum,
+        "max_abs_probability_sum_error": abs(probability_sum - 1.0),
+        "raw_code_sum": raw_code_sum,
+        "raw_probability_mass": raw_probability_mass,
+        "max_abs_raw_probability_mass_error": abs(raw_probability_mass - 1.0),
+        "normalization_factor": normalization_factor,
+        "normalized": True,
+        "zero_probability_count": int(np.count_nonzero(actual == 0)),
+    }
+
+
+def _combine_metrics(row_metrics: list[dict]) -> dict:
+    count = sum(row["probabilities"] for row in row_metrics)
+    return {
+        "rows": len(row_metrics),
+        "probabilities": count,
+        "KL_divergence": float(sum(row["KL_divergence"] for row in row_metrics)),
+        "max_probability_error": float(
+            max(row["max_probability_error"] for row in row_metrics)
+        ),
+        "probability_MSE": float(
+            sum(
+                row["probability_MSE"] * row["probabilities"] for row in row_metrics
+            )
+            / count
+        ),
+        "probability_sum": float(sum(row["probability_sum"] for row in row_metrics)),
+        "max_abs_probability_sum_error": float(
+            max(row["max_abs_probability_sum_error"] for row in row_metrics)
+        ),
+        "raw_code_sum": int(sum(row["raw_code_sum"] for row in row_metrics)),
+        "raw_probability_mass": float(
+            sum(row["raw_probability_mass"] for row in row_metrics)
+        ),
+        "max_abs_raw_probability_mass_error": float(
+            max(row["max_abs_raw_probability_mass_error"] for row in row_metrics)
+        ),
+        "normalized": all(row["normalized"] for row in row_metrics),
+        "zero_probability_count": int(sum(row["zero_probability_count"] for row in row_metrics)),
+    }
+
+
+def compute_probability_metrics(
+    outputs_raw,
+    rows: tuple[behavioral.RowVector, ...],
+    reference: behavioral.Reference | None = None,
+) -> dict:
+    outputs = behavioral._raw_outputs(outputs_raw)
+    selected_reference = behavioral.stable_softmax if reference is None else reference
+    expected_count = sum(row.length for row in rows)
+    if outputs.size != expected_count:
+        raise ValueError(f"expected {expected_count} probability records, received {outputs.size}")
+    per_row: list[dict] = []
+    offset = 0
+    for row in rows:
+        logits = np.asarray(row.logits, dtype=np.float64) / behavioral.FIXED_POINT_SCALE
+        expected = np.asarray(selected_reference(logits), dtype=np.float64)
+        if expected.shape != logits.shape:
+            raise ValueError(f"reference output shape does not match row {row.index}")
+        if not np.all(np.isfinite(expected)) or np.any((expected < 0) | (expected > 1)):
+            raise ValueError(f"reference row {row.index} probabilities must be finite and in [0,1]")
+        if not math.isclose(float(np.sum(expected, dtype=np.float64)), 1.0, abs_tol=1e-9):
+            raise ValueError(f"reference row {row.index} probabilities must sum to one")
+        codes = outputs[offset:offset + row.length]
+        metrics = _row_metrics(expected, codes, row.index)
+        metrics.update(
+            {
+                "row_index": row.index,
+                "row_length": row.length,
+                "regime": row.regime,
+                "seed": row.seed,
+            }
+        )
+        per_row.append(metrics)
+        offset += row.length
+    per_length = {
+        str(length): _combine_metrics(
+            [metrics for metrics in per_row if metrics["row_length"] == length]
+        )
+        for length in sorted({row.length for row in rows})
+    }
+    return {
+        "kl_base": "natural_log",
+        "kl_epsilon": behavioral.KL_EPSILON,
+        "probability_encoding": "unsigned Q8.8",
+        "accuracy_normalization": "per_row_integer_code_sum",
+        "per_row": per_row,
+        "per_length": per_length,
+        "aggregate": _combine_metrics(per_row),
+    }
 
 
 def validate_gate_args(args: argparse.Namespace) -> None:
@@ -309,7 +434,7 @@ def run_model_gate(args: argparse.Namespace, rows) -> dict:
     outputs = np.asarray(
         [value for row in response["outputs"] for value in row], dtype=np.int64
     )
-    accuracy = behavioral.compute_probability_metrics(outputs, rows)
+    accuracy = compute_probability_metrics(outputs, rows)
     failures = accuracy_failures(accuracy, args)
     per_row = []
     for row, values, measured in zip(rows, response["outputs"], accuracy["per_row"]):
@@ -387,10 +512,12 @@ def _measurement_overrides(args: argparse.Namespace):
 
     originals = (
         behavioral.apply_accuracy_limits,
+        behavioral.compute_probability_metrics,
         behavioral.parse_yosys_resources,
         behavioral.write_metrics,
     )
     behavioral.apply_accuracy_limits = collect_accuracy
+    behavioral.compute_probability_metrics = compute_probability_metrics
     behavioral.parse_yosys_resources = parse_resources
     behavioral.write_metrics = capture_metrics
     try:
@@ -398,6 +525,7 @@ def _measurement_overrides(args: argparse.Namespace):
     finally:
         (
             behavioral.apply_accuracy_limits,
+            behavioral.compute_probability_metrics,
             behavioral.parse_yosys_resources,
             behavioral.write_metrics,
         ) = originals

@@ -3,11 +3,14 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 from unittest import mock
+
+import numpy as np
 
 from tools.profiles import streaming_softmax_v2 as softmax_v2
 
@@ -32,6 +35,106 @@ def model_args(directory, model=MODEL, **overrides):
     )
     values.update(overrides)
     return argparse.Namespace(**values)
+
+
+def uniform_row(index, length):
+    return softmax_v2.behavioral.RowVector(
+        index=index,
+        length=length,
+        regime="normal",
+        seed=index + 1,
+        logits=(0,) * length,
+    )
+
+
+class ProbabilityNormalizationTests(unittest.TestCase):
+    def test_overnormalized_valid_codes_use_a_normalized_distribution(self):
+        row = uniform_row(0, 2)
+        metrics = softmax_v2.compute_probability_metrics(
+            np.asarray([256, 128], dtype=np.int64), (row,)
+        )
+        measured = metrics["per_row"][0]
+        self.assertEqual(measured["raw_code_sum"], 384)
+        self.assertEqual(measured["raw_probability_mass"], 1.5)
+        self.assertEqual(measured["max_abs_raw_probability_mass_error"], 0.5)
+        self.assertIs(measured["normalized"], True)
+        self.assertEqual(measured["normalization_factor"], 2.0 / 3.0)
+        self.assertEqual(measured["probability_sum"], 1.0)
+        self.assertEqual(measured["max_abs_probability_sum_error"], 0.0)
+        self.assertAlmostEqual(measured["KL_divergence"], 0.05889151782819174, places=15)
+        self.assertAlmostEqual(measured["max_probability_error"], 1.0 / 6.0, places=15)
+        self.assertAlmostEqual(measured["probability_MSE"], 1.0 / 36.0, places=15)
+        for group in (measured, metrics["per_length"]["2"], metrics["aggregate"]):
+            self.assertTrue(math.isfinite(group["KL_divergence"]))
+            self.assertGreaterEqual(group["KL_divergence"], 0.0)
+
+    def test_overnormalized_negative_control_exposes_legacy_negative_kl(self):
+        row = uniform_row(0, 2)
+        outputs = np.asarray([256, 128], dtype=np.int64)
+        legacy = softmax_v2.behavioral.compute_probability_metrics(outputs, (row,))
+        self.assertAlmostEqual(
+            legacy["per_row"][0]["KL_divergence"], -0.34657359027997264, places=15
+        )
+        self.assertEqual(legacy["per_row"][0]["probability_sum"], 1.5)
+        corrected = softmax_v2.compute_probability_metrics(outputs, (row,))
+        self.assertAlmostEqual(
+            corrected["per_row"][0]["KL_divergence"], 0.05889151782819174, places=15
+        )
+
+    def test_zero_mass_row_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "row 0.*zero.*code mass"):
+            softmax_v2.compute_probability_metrics(
+                np.asarray([0, 0], dtype=np.int64), (uniform_row(0, 2),)
+            )
+
+    def test_invalid_codes_fail_before_normalization(self):
+        for outputs in (
+            np.asarray([-1, 384], dtype=np.int64),
+            np.asarray([257, 0], dtype=np.int64),
+            np.asarray([1.5, 2.5], dtype=np.float64),
+        ):
+            with self.subTest(outputs=outputs.tolist()), self.assertRaises(ValueError):
+                softmax_v2.compute_probability_metrics(outputs, (uniform_row(0, 2),))
+
+    def test_literal_normalized_row_and_aggregates(self):
+        rows = (uniform_row(0, 2), uniform_row(1, 2), uniform_row(2, 4))
+        outputs = np.asarray([1, 1, 1, 1, 1, 1, 1, 1], dtype=np.int64)
+        metrics = softmax_v2.compute_probability_metrics(outputs, rows)
+        for measured in metrics["per_row"]:
+            self.assertEqual(measured["raw_code_sum"], measured["row_length"])
+            self.assertEqual(measured["raw_probability_mass"], measured["row_length"] / 256.0)
+            self.assertEqual(measured["normalization_factor"], 256.0 / measured["row_length"])
+            self.assertIs(measured["normalized"], True)
+            self.assertEqual(measured["probability_sum"], 1.0)
+            self.assertEqual(measured["KL_divergence"], 0.0)
+            self.assertEqual(measured["max_probability_error"], 0.0)
+            self.assertEqual(measured["probability_MSE"], 0.0)
+        self.assertEqual(metrics["aggregate"]["raw_code_sum"], 8)
+        self.assertEqual(metrics["aggregate"]["raw_probability_mass"], 8.0 / 256.0)
+        self.assertEqual(metrics["aggregate"]["max_abs_raw_probability_mass_error"], 0.9921875)
+        self.assertEqual(metrics["aggregate"]["probability_sum"], 3.0)
+        self.assertEqual(metrics["aggregate"]["KL_divergence"], 0.0)
+        self.assertEqual(metrics["per_length"]["2"]["raw_code_sum"], 4)
+        self.assertEqual(metrics["per_length"]["4"]["raw_code_sum"], 4)
+
+    def test_aggregates_sum_kl_and_weight_mse_from_normalized_rows(self):
+        rows = (uniform_row(0, 2), uniform_row(1, 2), uniform_row(2, 4))
+        outputs = np.asarray([256, 128, 128, 128, 256, 256, 0, 0], dtype=np.int64)
+        metrics = softmax_v2.compute_probability_metrics(outputs, rows)
+        length_two = metrics["per_length"]["2"]
+        length_four = metrics["per_length"]["4"]
+        aggregate = metrics["aggregate"]
+        self.assertAlmostEqual(length_two["KL_divergence"], 0.05889151782819174, places=15)
+        self.assertAlmostEqual(length_four["KL_divergence"], 12.775789787124356, places=15)
+        self.assertAlmostEqual(aggregate["KL_divergence"], 12.834681304952548, places=15)
+        self.assertAlmostEqual(length_two["probability_MSE"], 1.0 / 72.0, places=15)
+        self.assertEqual(length_four["probability_MSE"], 0.0625)
+        self.assertAlmostEqual(aggregate["probability_MSE"], 11.0 / 288.0, places=15)
+        self.assertEqual(aggregate["max_probability_error"], 0.25)
+        self.assertEqual(aggregate["raw_code_sum"], 1152)
+        self.assertEqual(aggregate["raw_probability_mass"], 4.5)
+        self.assertEqual(aggregate["max_abs_raw_probability_mass_error"], 1.0)
+        self.assertEqual(aggregate["probability_sum"], 3.0)
 
 
 class ResourceAndGateTests(unittest.TestCase):
@@ -202,6 +305,33 @@ class ModelGateTests(unittest.TestCase):
             self.assertFalse((root / "metrics.json").exists())
             self.assertEqual(json.loads((root / "model_check.json").read_text())["status"], "fail")
 
+    def test_overnormalized_model_diagnostics_expose_normalization_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, "accuracy"):
+                softmax_v2.measure(model_args(root, model=PERTURBED_MODEL))
+            diagnostics = json.loads((root / "diagnostics.json").read_text(encoding="utf-8"))
+            self.assertEqual(diagnostics["status"], "fail")
+            measured_rows = diagnostics["accuracy"]["per_row"]
+            for measured in measured_rows:
+                self.assertTrue(math.isfinite(measured["KL_divergence"]))
+                self.assertGreaterEqual(measured["KL_divergence"], 0.0)
+            for measured in measured_rows:
+                self.assertGreater(measured["raw_probability_mass"], 1.0)
+                self.assertEqual(
+                    measured["max_abs_raw_probability_mass_error"],
+                    measured["raw_probability_mass"] - 1.0,
+                )
+                self.assertIs(measured["normalized"], True)
+                self.assertEqual(measured["normalization_factor"], 1.0 / measured["raw_probability_mass"])
+                self.assertAlmostEqual(measured["probability_sum"], 1.0, places=15)
+                self.assertLessEqual(measured["max_abs_probability_sum_error"], 1e-15)
+            self.assertEqual(diagnostics["accuracy"]["aggregate"]["raw_probability_mass"], 7.4140625)
+            self.assertEqual(
+                diagnostics["accuracy"]["aggregate"]["max_abs_raw_probability_mass_error"], 0.25
+            )
+            self.assertFalse((root / "metrics.json").exists())
+
     def test_model_worker_has_hard_timeout(self):
         with tempfile.TemporaryDirectory() as directory:
             with mock.patch.object(softmax_v2, "run_tool", side_effect=softmax_v2.ToolTimeout("model exceeded 60s")) as run:
@@ -301,6 +431,16 @@ class RealEdaTests(unittest.TestCase):
             self.assertEqual(metrics["EBR"], metrics["resources"]["EBR"])
             self.assertEqual(metrics["behavioral_contract_sha256"], hashlib.sha256(softmax_v2.behavioral.PROFILE_PATH.read_bytes()).hexdigest())
             self.assertFalse(metrics["reference"]["research_use"])
+            self.assertEqual(metrics["accuracy"]["accuracy_normalization"], "per_row_integer_code_sum")
+            for measured in metrics["accuracy"]["per_row"]:
+                self.assertEqual(measured["raw_code_sum"], 256)
+                self.assertEqual(measured["raw_probability_mass"], 1.0)
+                self.assertEqual(measured["normalization_factor"], 1.0)
+                self.assertIs(measured["normalized"], True)
+            diagnostics = json.loads((experiment / "diagnostics.json").read_text())
+            self.assertEqual(
+                diagnostics["accuracy"]["aggregate"]["raw_probability_mass"], 6.0
+            )
             self.assertTrue((experiment / "diagnostics.json").exists())
             self.assertFalse((experiment / "obj_dir").exists())
 

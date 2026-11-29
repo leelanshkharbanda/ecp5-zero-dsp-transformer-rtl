@@ -98,7 +98,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/profiles/streaming_softmax_v2.py \
   --max-probability-mse LIMIT
 ```
 
-The contract remains six rows ordered as 64-element normal, near-zero, and outlier, then the same three 256-element regimes. Seeds are `6401,6402,6403,25601,25602,25603`. Input is signed Q8.8. Probability code 256 represents 1.0. Accuracy gates apply to aggregate and each row length. KL uses natural log and epsilon `1e-12`.
+The contract remains six rows ordered as 64-element normal, near-zero, and outlier, then the same three 256-element regimes. Seeds are `6401,6402,6403,25601,25602,25603`. Input is signed Q8.8. Probability code 256 represents 1.0 at the DUT boundary. Accuracy metrics treat each row as a distribution and divide its codes by the integer row code sum. The reference remains the stable FP64 Softmax distribution. KL uses natural log and epsilon `1e-12`. Max probability error and probability MSE compare the reference against normalized probabilities. Aggregate and per-length KL values sum row KL, probability MSE is weighted by element count, and maximum errors stay row maxima.
+
+Every row metric records `raw_code_sum`, `raw_probability_mass=raw_code_sum/256`, `max_abs_raw_probability_mass_error`, `normalization_factor=1/raw_probability_mass`, `normalized=true`, and the normalized `probability_sum`. Aggregates sum raw code mass and normalized row mass, retain the maximum raw mass error, and set `normalized` from all rows. Zero total code mass is an execution error. Negative or out-of-range codes still fail validation before normalization. Normalized KL must be finite and nonnegative within `1e-12` floating tolerance.
 
 ### Track B RTL invocation
 

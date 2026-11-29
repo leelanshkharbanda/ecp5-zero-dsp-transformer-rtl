@@ -73,6 +73,20 @@ Training loss moved from `3.48294997215271` to `0.00715869665145874`. The verifi
 
 Explain the Number limits this result to one deterministic run with 14 scored targets per scope. There is no spread, no dataset variation, and no production-model evidence. The result supports exact `exp_030` table substitution on this compact trained task. It does not establish production benchmark zero-retraining viability.
 
+## Fixed-checkpoint token-batch negative
+
+`exp_033` kept the `exp_031` checkpoint, weights seed 11, and Torch seed 33 fixed, then changed only token seed 47. It ran once with zero training steps and stopped after five of nine fixed sensitivity gates failed. The exact `exp_030` tables still passed exhaustive export, 131,072-record interleaved II=1, synchronous reset, latency, and table-hash checks.
+
+| Scope | Perplexity delta | Top-1 agreement | Final hidden cosine |
+| --- | ---: | ---: | ---: |
+| Aggregate | -5.68093154272708 | 0.9642857015132904 | 0.9999340176582336 |
+| GELU | 0.6005781504843526 | 1.0 | 0.9999640583992004 |
+| SiLU | -11.962441235938513 | 0.9285714030265808 | 0.9999039769172668 |
+
+Failed gates are `aggregate.perplexity_delta`, `aggregate.top1_agreement`, `gelu.perplexity_delta`, `silu.perplexity_delta`, and `silu.top1_agreement`. All three cosine gates pass. The preserved output checkpoint has SHA-256 `538b2e0ad7295160d0be3b2124fd59f08a89e8ac4f157d85b300dee34ff2b097`. Its 29 tensors match the fixed source exactly, and weights SHA-256 remains `687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42`. Diagnostics SHA-256 is `6cffc09a7b16635ae04e9aa1af08974441c5688f058b6cb4991c818a65b01b77`. No metrics, table sidecars, pass summary, ledger row, or failed RTL was published.
+
+Explain the Number treats this as one token batch from one checkpoint on one synthetic task. Token seed 47 changes the full sequence and has reference perplexity 1082.7172157683, versus 1.0071659550768004 for the original `exp_031` batch. The negative limits the single-batch `exp_031` claim. It does not estimate three-batch median robustness or production behavior. Token seeds 83 and 109 remain unrun under the stop rule, so no stretch verdict exists. Q-D2 in `DEAD_ENDS.md` retains the exact evidence.
+
 ## Rejected timing attempt
 
 The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. Rule B reclassifies the 95.0 MHz target as a stretch target. `exp_030` reproduced the architecture with fresh evidence and is now the Track A finalist. The historical `DEAD_ENDS.md` entry remains unchanged.
@@ -100,7 +114,7 @@ The uncommitted `exp_029` pure-integer leading-one LOD model preserved cosine bu
 | A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Production-model zero-retraining viability remains unproven |
 | B | No committed finalist. `exp_032` passed the fixed two-bit and full-logit model gates, then its full-logit RTL measured 916 LUTs against 320 | Fresh synthesizer review before any new RTL premise. Do not retune the failed RTL |
 | C | No committed finalist | `exp_029` failed aggregate and all four vector MSE/MaxAE gates before RTL and is closed |
-| D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps | Production-model and multi-run sensitivity remain open |
+| D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps. `exp_033` stops on token batch 47 with five failed gates | Production-model and multi-run sensitivity remain open. No three-batch median exists |
 
 The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allocating the measured 203 LUTs to Track A and the declared 320 and 340 LUTs to Tracks B and C. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP, 0-EBR, and II=1 claims apply to the verified Track A finalist, not to the full suite.
 
@@ -108,7 +122,7 @@ The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allo
 
 RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed. `exp_029` then closed the model-first LOD rescue before RTL after its aggregate and all four vector MSE/MaxAE gates failed. No fourth attempt is allowed.
 
-The legacy Track D oracle is verified at `593a816`. Its untrained `exp_024` probe failed all three cosine scopes and published no metrics. The trained v2 oracle is verified at `24da9a8`. `exp_031` now passes all nine fixed gates for `exp_030` on one deterministic compact trained model. Production-model zero-retraining viability remains unproven.
+The legacy Track D oracle is verified at `593a816`. Its untrained `exp_024` probe failed all three cosine scopes and published no metrics. The trained v2 oracle is verified at `24da9a8`. `exp_031` passes all nine fixed gates for `exp_030` on one deterministic compact trained model. `exp_033` keeps that checkpoint fixed and fails five gates on token batch 47, so the pass does not establish token-batch robustness. Production-model zero-retraining viability remains unproven.
 
 ## Top 3 Buildable Post-Endsem Artifacts
 

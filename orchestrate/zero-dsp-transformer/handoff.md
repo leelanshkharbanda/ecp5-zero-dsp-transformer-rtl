@@ -1,8 +1,8 @@
 # Research handoff
 
-Date: 2026-11-29
+Date: 2026-11-30
 Branch: `research`
-HEAD at checkpoint: `39ad352`
+HEAD at checkpoint: `c588183`
 Track A finalist commit: `98f2d47`
 Track D trained compact commit: `3a5c7c4`
 
@@ -29,6 +29,8 @@ Track D trained compact commit: `3a5c7c4`
 - `exp_031_track_d_unified_q610_trained` passes the trained Track D v2 gates on the exact `exp_030` tables. One deterministic compact Transformer trained for exactly 400 Adam steps. Aggregate perplexity delta is `-4.026873733575798e-06`, top-1 agreement is `1.0`, and final hidden cosine is `0.999979168176651`. GELU values are `1.25126968142375e-06`, `1.0`, and `0.9999892115592957`. SiLU values are `-9.305017148575345e-06`, `1.0`, and `0.9999691247940063`. All nine gates pass.
 - The `exp_031` profile exited 0 and the focused audit passed. It verified 65,536 records per mode, 131,072 interleaved II=1 records, reset, fixed config and seeds, deterministic repeated inference, checkpoint contents, table/source/profile hashes, and cleanup. Checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. Metrics SHA-256 is `318c43983d25d600782fcbbf095016bacc561938b89e4e88a9524baf9fd86b5a`.
 - The `exp_031` claim is limited to one deterministic compact synthetic task with 14 targets per scope. It has no spread and is not a production benchmark. Production-model sensitivity remains open.
+- `exp_033_track_d_unified_q610_token_sweep` kept the `exp_031` checkpoint, weights seed 11, and Torch seed 33 fixed, then ran token seed 47 once with zero training. Aggregate perplexity delta is `-5.68093154272708`, top-1 agreement is `0.9642857015132904`, and cosine is `0.9999340176582336`. GELU values are `0.6005781504843526`, `1.0`, and `0.9999640583992004`. SiLU values are `-11.962441235938513`, `0.9285714030265808`, and `0.9999039769172668`. Five of nine gates fail. All cosine gates pass.
+- The `exp_033` stop rule prevented token seeds 83 and 109. No three-batch median, stretch verdict, metrics, table sidecars, ledger row, or failed RTL exists. Diagnostics SHA-256 is `6cffc09a7b16635ae04e9aa1af08974441c5688f058b6cb4991c818a65b01b77`. The preserved output checkpoint SHA-256 is `538b2e0ad7295160d0be3b2124fd59f08a89e8ac4f157d85b300dee34ff2b097`, with tensors identical to the fixed source. Q-D2 in `DEAD_ENDS.md` is the exact record.
 - `exp_032_e2softmax_2bit_jsd_rescue` passed the fixed two-bit JSD model gate with coefficients `(256, 205, 171, 146)`. The full-logit pivot replaced clipped nibble rebasing with exact signed Q8.8 logit storage and online integer summation. The full-logit model and fixed-corpus schedule passed, and the perturbed model failed the intended JSD gates. The model artifacts remain committed at `3f3958b` and `10a976a`.
 - The full-logit RTL ran once at `2026-11-29T17:43:04Z` and failed only `resources.LUT`. Fresh `diagnostics.json` has SHA-256 `57a977e2dbc671c28505bb3765e14fee5510861523f0c03b803f3571a833d4f8`, `status="fail"`, `stage="rtl"`, and `metrics_published=false`.
 - The failed RTL measured 916 LUT4 plus 0 TRELLIS_COMB against the fixed 320-LUT limit, an excess of 596 LUTs. It measured 192 FFs, 0 DSPs, exactly 1 DP16KD, and latency 2. Accuracy, reset, II=1, schedule, collision, FF, DSP, EBR, and latency gates passed.
@@ -54,6 +56,7 @@ Track D trained compact commit: `3a5c7c4`
 - Legacy Track D sensitivity profile: `tools/profiles/track_d_activation.py`, verified in `593a816`.
 - Trained Track D v2 sensitivity profile: `tools/profiles/track_d_activation_v2.py`, SHA-256 `861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c`, verified in `24da9a8` and used by `exp_031`.
 - Track D trained compact evidence: `experiments/exp_031_track_d_unified_q610_trained/metrics.json`, `diagnostics.json`, `metrics.checkpoint.pt`, `metrics.gelu.i2`, `metrics.silu.i2`, `audit.json`, `notes.md`, `run.sh`, and `audit.py`.
+- Track D token-batch failure evidence: `experiments/exp_033_track_d_unified_q610_token_sweep/batch_47/diagnostics.json`, `metrics.checkpoint.pt`, and the experiment `audit.json`, `notes.md`, `run.sh`, and `audit.py`. No pass summary or later-batch artifact exists.
 - Track B model evidence: `experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model.py`, `full_logit_model_check.json`, `full_logit_perturbed.py`, `full_logit_perturbed_check.json`, and `full_logit_schedule_check.json`.
 - Track B failure evidence: `experiments/exp_032_e2softmax_2bit_jsd_rescue/diagnostics.json` and `notes.md`, plus Q-B6 in `DEAD_ENDS.md`. No failed RTL, testbench, runner, audit helper, metrics, or controls remain in the repository.
 - Q8.8 streaming and multi-mode profiles: `tools/profiles/q88_single_stream.py`, `tools/profiles/multi_mode_16b.py`.
@@ -63,6 +66,8 @@ Track D trained compact commit: `3a5c7c4`
 - Verified environment: Python 3.14.6, Torch 2.15.0, NumPy 2.5.4, SciPy 1.18.1, CUDA unavailable.
 
 ## Next run
+
+`exp_033` is closed as a first-batch sensitivity failure. Do not run token seeds 83 or 109 under that experiment, retry with new tokens, or weaken its gates. The next campaign action remains the fresh synthesizer review below. Any new Track D robustness question needs a separate predeclared bounded unit.
 
 1. Read `AGENTS.md`, Track B in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, Q-B6 in `DEAD_ENDS.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
 2. Start a fresh synthesizer review of the committed full-logit model, schedule evidence, and preserved `exp_032` diagnostics. Return the required three-line synthesizer report.

@@ -117,3 +117,19 @@ The five negative controls were rejected. The coefficient control reported `RTL 
 Final mapped resources were 916 LUT4 plus 0 TRELLIS_COMB, 192 TRELLIS_FF, 0 MULT18X18D, and exactly 1 DP16KD. FF, DSP, EBR, and latency gates passed. The three 100.0 MHz routes used seeds 1, 2, and 3 with no `--min-fmax`. Seed Fmax values were 33.46832275390625, 34.06806564331055, and 33.52104949951172 MHz. The median was 33.52104949951172 MHz. The spread was 0.5997428894042969 MHz. One simulation, one synthesis, and three routes were used. Every EDA call had a 60-second timeout.
 
 The independent audit helper stopped before writing `audit.json` because its pre-mapping check counted `$memrd=1` and `$memwr_v2=1` as two memory cells. This was an audit-parser defect, not a second inferred memory. The exact profile synthesis command was rerun independently without the full profile. It reproduced the profile's final counts and netlist SHA-256 `c3f4d729849916b4afdcfad274720143c3eb9573b73531c49b7da35e991f5b76`. The final netlist had one DP16KD, zero MULT18X18D, zero `$mul`, zero `$div`, no LUTRAM, and no FF row-buffer fallback. The 512 by 16 memory inferred as one EBR. The measured LUT miss is final.
+
+## Q-D2 exp_033 fixed-checkpoint token-batch 47 sensitivity failure
+
+Stopped on the first fixed batch at `2026-11-29T18:46:33Z`. The command used the `exp_030` RTL, the fixed `exp_031` checkpoint, weights seed 11, token seed 47, Torch seed 33, and `--training-steps 0`. The profile exited 1. Exact failed gates are `aggregate.perplexity_delta`, `aggregate.top1_agreement`, `gelu.perplexity_delta`, `silu.perplexity_delta`, and `silu.top1_agreement`.
+
+| Scope | Reference perplexity | Quantized perplexity | Perplexity delta | Top-1 agreement | Final hidden cosine |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aggregate | 1082.7172157683 | 1077.0362842255731 | -5.68093154272708 | 0.9642857015132904 | 0.9999340176582336 |
+| GELU | 1084.5435538296979 | 1085.1441319801822 | 0.6005781504843526 | 1.0 | 0.9999640583992004 |
+| SiLU | 1080.8908777069023 | 1068.9284364709638 | -11.962441235938513 | 0.9285714030265808 | 0.9999039769172668 |
+
+All three cosine gates pass. Five of nine fixed sensitivity gates fail. The fresh diagnostics SHA-256 is `6cffc09a7b16635ae04e9aa1af08974441c5688f058b6cb4991c818a65b01b77`. The source checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. The preserved output checkpoint SHA-256 is `538b2e0ad7295160d0be3b2124fd59f08a89e8ac4f157d85b300dee34ff2b097`. Its 29 tensors match the source exactly and reproduce weights SHA-256 `687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42`. Training evidence records `source_kind="pretrained_torch_checkpoint"`, `optimizer_steps=0`, and no retraining during quantized evaluation. Tokens SHA-256 is `7e049995fd4ee87949a5132d7db07ad4f3117943f100be4865ad28b967d52aef`. Task SHA-256 is `bbdc00f9dd54fd0acb45bfb67fb3251400ebeaf9d576907d40e368e7a1684ac5`.
+
+The exporter verified 65,536 records per mode and 131,072 interleaved II=1 records with zero idle input cycles, zero valid gaps, latency 2, and all synchronous active-low reset checks. GELU table SHA-256 is `335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18`. SiLU table SHA-256 is `2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab`. Both match `exp_031` and `exp_030`. The export-report SHA-256 is `a598736fcb826663a18fb46d37ed60cee962012b13a3dd938eac22cf1261d690`.
+
+No threshold, seed, checkpoint, config, table, or RTL changed. No retry ran. Token seeds 83 and 109 were not run. No `metrics.json`, table sidecars, pass summary, ledger row, or failed RTL was published. Diagnostics and the output checkpoint remain in `experiments/exp_033_track_d_unified_q610_token_sweep/batch_47/`. This is one token batch from one checkpoint on one synthetic task, not three independent training runs or production evidence. No three-batch median or stretch verdict exists.

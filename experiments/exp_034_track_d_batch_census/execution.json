@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "experiment": "exp_034_track_d_batch_census",
+  "base_commit": "645e4b3f61150874c65ac04d7e115b4d480b081d",
+  "seed_order": [
+    "weights",
+    "tokens",
+    "torch"
+  ],
+  "fixed_seeds": {
+    "weights": 11,
+    "torch": 33
+  },
+  "run_script_sha256": "6874827f40ce90cff1e69aa7d80f6bf4c76eb368f9678ec6402b192677a800c8",
+  "audit_script_sha256": "b1dfdef4359b6edda57f7247dcc50351b0bbf6660ccf9f98ab2cbcae034440da",
+  "batches": [
+    {
+      "batch": "batch_83",
+      "token_seed": 83,
+      "command": "source tools/env.sh && PYTHONDONTWRITEBYTECODE=1 .tools/track-d-venv/bin/python tools/profiles/track_d_activation_v2.py --rtl experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv --top unified_gelu_silu_q610 --output-metrics experiments/exp_034_track_d_batch_census/batch_83/metrics.json --checkpoint experiments/exp_031_track_d_unified_q610_trained/metrics.checkpoint.pt --model-config '{\"vocab_size\":32,\"d_model\":16,\"n_layers\":2,\"n_heads\":2,\"d_ff\":32,\"seq_len\":8,\"batch_size\":2}' --seeds 11,83,33 --training-steps 0",
+      "attempt_count": 1,
+      "started_ns": 1795981139303245000,
+      "finished_ns": 1795981146451270000,
+      "profile_exit_code": 1,
+      "training_steps": 0,
+      "log": "experiments/exp_034_track_d_batch_census/batch_83/run.log",
+      "log_sha256": "4f5fa70fba2465454b7d32c0bb21ba75c2633798dd7c92ae812b544ef79efec2"
+    },
+    {
+      "batch": "batch_109",
+      "token_seed": 109,
+      "command": "source tools/env.sh && PYTHONDONTWRITEBYTECODE=1 .tools/track-d-venv/bin/python tools/profiles/track_d_activation_v2.py --rtl experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv --top unified_gelu_silu_q610 --output-metrics experiments/exp_034_track_d_batch_census/batch_109/metrics.json --checkpoint experiments/exp_031_track_d_unified_q610_trained/metrics.checkpoint.pt --model-config '{\"vocab_size\":32,\"d_model\":16,\"n_layers\":2,\"n_heads\":2,\"d_ff\":32,\"seq_len\":8,\"batch_size\":2}' --seeds 11,109,33 --training-steps 0",
+      "attempt_count": 1,
+      "started_ns": 1795981146469943000,
+      "finished_ns": 1795981152390802000,
+      "profile_exit_code": 1,
+      "training_steps": 0,
+      "log": "experiments/exp_034_track_d_batch_census/batch_109/run.log",
+      "log_sha256": "4f5fa70fba2465454b7d32c0bb21ba75c2633798dd7c92ae812b544ef79efec2"
+    }
+  ]
+}

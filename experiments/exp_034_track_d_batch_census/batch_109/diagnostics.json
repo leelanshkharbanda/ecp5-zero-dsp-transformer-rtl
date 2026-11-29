@@ -1,0 +1,292 @@
+{
+  "schema_version": 2,
+  "profile_name": "track_d_activation_v2",
+  "oracle_sha256": "861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c",
+  "behavioral_contract_sha256": "14ee5f1dc46bc774ed9bfd290ebea69a338fba42c5eaf7b49ee2777277bbd9f6",
+  "exporter_sha256": "4c66082124a79d1f035ae0d754c73e1fa1ce6e052d7e5c54101e429282254abe",
+  "status": "fail",
+  "timestamp_utc": "2026-11-29T19:39:12Z",
+  "top": "unified_gelu_silu_q610",
+  "source_sha256": {
+    "/Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7"
+  },
+  "model_config": {
+    "vocab_size": 32,
+    "d_model": 16,
+    "n_layers": 2,
+    "n_heads": 2,
+    "d_ff": 32,
+    "seq_len": 8,
+    "batch_size": 2,
+    "dropout": 0.0,
+    "init_std": 0.02
+  },
+  "model_config_sha256": "db8b313d862c54ac40a4d5ba1b37cf244b5549c7c1e70921d07ec70f5e08d857",
+  "seeds": {
+    "weights": 11,
+    "tokens": 109,
+    "torch": 33
+  },
+  "input": {
+    "encoding": "signed Q6.10",
+    "width": 16,
+    "scale": 1024.0,
+    "vectors_per_mode": 65536,
+    "total_vectors": 131072,
+    "exhaustive_per_mode": true,
+    "modes": {
+      "0": "gelu",
+      "1": "silu"
+    },
+    "active_range": [
+      -8.0,
+      8.0
+    ]
+  },
+  "verification": {
+    "input_count": 131072,
+    "output_count": 131072,
+    "unique_mode_inputs": 131072,
+    "accuracy_records": 131072,
+    "stream_vectors": 131072,
+    "records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "accuracy_stream_equal": true,
+    "mixed_mode": true,
+    "interleaved": true,
+    "ii": 1,
+    "back_to_back": true,
+    "input_interval_cycles": 1,
+    "idle_input_cycles": 0,
+    "output_interval_cycles": 1,
+    "valid_gaps": 0,
+    "latency_cycles_min": 2,
+    "latency_cycles_max": 2,
+    "reset_clears_valid_out": true,
+    "reset_evidence": {
+      "active_low": true,
+      "synchronous": true,
+      "valid_before_assertion": true,
+      "valid_out_low_after_assertion": true,
+      "valid_out_low_after_release": true,
+      "cleared_inflight_valid": true
+    },
+    "export_report_sha256": "a598736fcb826663a18fb46d37ed60cee962012b13a3dd938eac22cf1261d690",
+    "generated_wrapper_sha256": "b7162d055eb04b1b6b6f7a620b14a3de7132ecc4dbc19800bd4020071a094e23"
+  },
+  "reference": {
+    "kind": "builtin_fp32_activation_reference",
+    "research_use": true,
+    "mode_0": "F.gelu(x, approximate='none')",
+    "mode_1": "F.silu(x)",
+    "identity_table_sha256": null
+  },
+  "tables": {
+    "gelu": {
+      "artifact": "metrics.gelu.i2",
+      "encoding": "signed Q6.10",
+      "dtype": "<i2",
+      "index": "code+32768",
+      "input_count": 65536,
+      "sha256": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+      "output_min_raw": -176,
+      "output_max_raw": 32767
+    },
+    "silu": {
+      "artifact": "metrics.silu.i2",
+      "encoding": "signed Q6.10",
+      "dtype": "<i2",
+      "index": "code+32768",
+      "input_count": 65536,
+      "sha256": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab",
+      "output_min_raw": -284,
+      "output_max_raw": 32767
+    }
+  },
+  "sensitivity": {
+    "schema_version": 2,
+    "torch_version": "2.15.0",
+    "python_version": "3.14.6",
+    "numpy_version": "2.5.4",
+    "num_threads": 1,
+    "deterministic_algorithms": true,
+    "device": "cpu",
+    "model_training": false,
+    "dropout": 0.0,
+    "repeat_inference_identical": true,
+    "model_config": {
+      "vocab_size": 32,
+      "d_model": 16,
+      "n_layers": 2,
+      "n_heads": 2,
+      "d_ff": 32,
+      "seq_len": 8,
+      "batch_size": 2,
+      "dropout": 0.0,
+      "init_std": 0.02
+    },
+    "model_config_sha256": "db8b313d862c54ac40a4d5ba1b37cf244b5549c7c1e70921d07ec70f5e08d857",
+    "weights_sha256": "687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42",
+    "tokens_sha256": "0218b21349db335428ca70bec9337646362c2ecbeeede17d88b5777535a8489d",
+    "token_count": 14,
+    "training": {
+      "source_kind": "pretrained_torch_checkpoint",
+      "optimizer": null,
+      "optimizer_steps": 0,
+      "initial_loss": null,
+      "final_loss": null,
+      "retraining_during_quantized_evaluation": false,
+      "research_use": true,
+      "task_sha256": "dccfca1ff49a7abf6d974ebc12600938bcbb295dddb47b0f9e62ceca6cb4a656",
+      "source_sha256": "b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0"
+    },
+    "checkpoint": {
+      "artifact": "metrics.checkpoint.pt",
+      "sha256": "7e5af7dd1ef7fb2d272cf3977e03cf5051db58fe0426c97c4ce1955deb6af0e1",
+      "research_use": true,
+      "weights_sha256": "687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42",
+      "backend": "compact"
+    },
+    "aggregate": {
+      "final_hidden_state_cosine_similarity": 0.9999667108058929,
+      "reference_perplexity": 6279.901914507013,
+      "quantized_perplexity": 6269.166347736669,
+      "perplexity_delta": -10.735566770344121,
+      "top1_agreement": 1.0,
+      "activation_MSE": 2.775746636984877e-07,
+      "activation_MaxAE": 0.004425108432769775,
+      "token_count": 14
+    },
+    "per_activation": {
+      "gelu": {
+        "final_hidden_state_cosine_similarity": 0.9999794363975525,
+        "reference_perplexity": 6282.4532203431145,
+        "quantized_perplexity": 6282.85465792492,
+        "perplexity_delta": 0.40143758180511213,
+        "top1_agreement": 1.0,
+        "activation_MSE": 1.344042601658657e-07,
+        "activation_MaxAE": 0.004028962925076485,
+        "token_count": 14,
+        "final_hidden_state_sha256": "78fc071635c5751421b6ff776c4254459b188cc78c9ddc58cfe33ef41e4d58b9",
+        "reference_final_hidden_state_sha256": "02b83118107cbe24379fe5873343d86efe078eb075cc2265b221dfd4f05097ce",
+        "logits_sha256": "c3ed38087461d3733c0b50d91be7e1f97e02304e0991f60f30fb3a50336a10fd",
+        "reference_logits_sha256": "885b1f6615392f542a52ffd804b09b9bd646b9f54584847fa1fd69c495ec8808",
+        "repeat_hidden_state_sha256": "78fc071635c5751421b6ff776c4254459b188cc78c9ddc58cfe33ef41e4d58b9",
+        "repeat_logits_sha256": "c3ed38087461d3733c0b50d91be7e1f97e02304e0991f60f30fb3a50336a10fd",
+        "repeat_inference_identical": true,
+        "bitwise_identical": false,
+        "final_hidden_state_shape": [
+          2,
+          7,
+          16
+        ],
+        "logits_shape": [
+          2,
+          7,
+          32
+        ],
+        "active_MSE": 5.375842420107801e-07,
+        "active_max_abs_error": 0.004028962925076485,
+        "active_DWMSE": 1.3795657878290513e-06,
+        "dwmse_sigma": 1.5,
+        "activation_vectors": 65536
+      },
+      "silu": {
+        "final_hidden_state_cosine_similarity": 0.9999539852142334,
+        "reference_perplexity": 6277.350608670912,
+        "quantized_perplexity": 6255.478037548419,
+        "perplexity_delta": -21.872571122493355,
+        "top1_agreement": 1.0,
+        "activation_MSE": 4.207450672311097e-07,
+        "activation_MaxAE": 0.004425108432769775,
+        "token_count": 14,
+        "final_hidden_state_sha256": "0e11b0df2baaa9ecc9ec0b44b13db729c2f0e9f47ceafd568cc2c3781beb29ad",
+        "reference_final_hidden_state_sha256": "a52e9011ce28dd058586fbb0b7b340238d0ae26f2bf1a9d0218fd52e13d79564",
+        "logits_sha256": "8f9222db7f52993f4527fb5bfeb75f6169eefc4906662072cc35d14918738a50",
+        "reference_logits_sha256": "d9e9eee358197321786e959e287366c39b4666a94c3fdaa315afb9c4a1e8e215",
+        "repeat_hidden_state_sha256": "0e11b0df2baaa9ecc9ec0b44b13db729c2f0e9f47ceafd568cc2c3781beb29ad",
+        "repeat_logits_sha256": "8f9222db7f52993f4527fb5bfeb75f6169eefc4906662072cc35d14918738a50",
+        "repeat_inference_identical": true,
+        "bitwise_identical": false,
+        "final_hidden_state_shape": [
+          2,
+          7,
+          16
+        ],
+        "logits_shape": [
+          2,
+          7,
+          32
+        ],
+        "active_MSE": 1.173644477603375e-06,
+        "active_max_abs_error": 0.004425108432769775,
+        "active_DWMSE": 2.031681560765719e-06,
+        "dwmse_sigma": 1.5,
+        "activation_vectors": 65536
+      }
+    }
+  },
+  "token_count": 14,
+  "checkpoint": {
+    "artifact": "metrics.checkpoint.pt",
+    "sha256": "7e5af7dd1ef7fb2d272cf3977e03cf5051db58fe0426c97c4ce1955deb6af0e1",
+    "research_use": true,
+    "weights_sha256": "687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42",
+    "backend": "compact"
+  },
+  "torch_version": "2.15.0",
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "torch": "2.15.0"
+  },
+  "thresholds": {
+    "max_abs_perplexity_delta": 0.15,
+    "min_top1_agreement": 0.98,
+    "min_final_hidden_cosine": 0.995
+  },
+  "commands": {
+    "verilator": "/Users/leelanshkharbanda/Research/.tools/oss-cad-suite/bin/verilator --cc --exe --build --build-jobs 1 --assert --top-module track_d_activation_top --prefix Vtrack_d_activation_top --Mdir /var/folders/zs/rdmt14d14_q3z7h2vljcpkrr0000gn/T/track-d-activation-v2-havr9d_u/obj_dir -CFLAGS '-std=c++17 -O2' -o track_d_activation_sim /var/folders/zs/rdmt14d14_q3z7h2vljcpkrr0000gn/T/track-d-activation-v2-havr9d_u/track_d_activation_top.sv /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv /Users/leelanshkharbanda/Research/tools/profiles/track_d_activation_export.cpp",
+    "simulation": "/var/folders/zs/rdmt14d14_q3z7h2vljcpkrr0000gn/T/track-d-activation-v2-havr9d_u/obj_dir/track_d_activation_sim +table=/var/folders/zs/rdmt14d14_q3z7h2vljcpkrr0000gn/T/track-d-activation-v2-havr9d_u/table.tsv +report=/var/folders/zs/rdmt14d14_q3z7h2vljcpkrr0000gn/T/track-d-activation-v2-havr9d_u/export-report.json",
+    "torch_worker": "/Users/leelanshkharbanda/Research/.tools/track-d-venv/bin/python /Users/leelanshkharbanda/Research/tools/profiles/track_d_activation_v2.py --_worker-request REQUEST.json"
+  },
+  "eda_timeout_seconds": 60,
+  "subprocess_timeout_seconds": 60,
+  "network_used": false,
+  "failed_gates": [
+    "aggregate.perplexity_delta",
+    "gelu.perplexity_delta",
+    "silu.perplexity_delta"
+  ],
+  "metrics_published": false,
+  "evidence": {
+    "profile_sha256": "861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c",
+    "behavioral_contract_sha256": "14ee5f1dc46bc774ed9bfd290ebea69a338fba42c5eaf7b49ee2777277bbd9f6",
+    "exporter_sha256": "4c66082124a79d1f035ae0d754c73e1fa1ce6e052d7e5c54101e429282254abe",
+    "checkpoint_sha256": "7e5af7dd1ef7fb2d272cf3977e03cf5051db58fe0426c97c4ce1955deb6af0e1",
+    "table_sha256": {
+      "gelu": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+      "silu": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab"
+    },
+    "model_config_sha256": "db8b313d862c54ac40a4d5ba1b37cf244b5549c7c1e70921d07ec70f5e08d857",
+    "seeds": {
+      "weights": 11,
+      "tokens": 109,
+      "torch": 33
+    },
+    "training": {
+      "source_kind": "pretrained_torch_checkpoint",
+      "optimizer": null,
+      "optimizer_steps": 0,
+      "initial_loss": null,
+      "final_loss": null,
+      "retraining_during_quantized_evaluation": false,
+      "research_use": true,
+      "task_sha256": "dccfca1ff49a7abf6d974ebc12600938bcbb295dddb47b0f9e62ceca6cb4a656",
+      "source_sha256": "b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0"
+    },
+    "repeat_inference_identical": true,
+    "metrics_sha256": null
+  }
+}

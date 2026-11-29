@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "experiment": "exp_034_track_d_batch_census",
+  "evidence_verdict": "complete",
+  "profile_sha256": "861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c",
+  "rtl_sha256": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7",
+  "source_checkpoint_sha256": "b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0",
+  "source_weights_sha256": "687a8b91e8e6ad23ede297462ebe5ea8842ae17029b4d8bddb9917901e466d42",
+  "model_config_sha256": "db8b313d862c54ac40a4d5ba1b37cf244b5549c7c1e70921d07ec70f5e08d857",
+  "seed_order": [
+    "weights",
+    "tokens",
+    "torch"
+  ],
+  "fixed_seeds": {
+    "weights": 11,
+    "torch": 33
+  },
+  "training_steps_per_batch": 0,
+  "batches": [
+    {
+      "batch": "batch_83",
+      "token_seed": 83,
+      "profile_exit_code": 1,
+      "attempt_count": 1,
+      "diagnostics_sha256": "dbdf47e325b1e69fda3d7c9e66ac2cf9f14e6f4d783e029dce7912a592faa27f",
+      "diagnostics_timestamp_utc": "2026-11-29T19:39:06Z",
+      "checkpoint_sha256": "c705047f2117f67497d75d0794642f0ab364484f9895971bc9233f3361e30f78",
+      "metrics_sha256": null,
+      "log_sha256": "4f5fa70fba2465454b7d32c0bb21ba75c2633798dd7c92ae812b544ef79efec2",
+      "failed_gate_count": 3,
+      "failed_gates": [
+        "aggregate.perplexity_delta",
+        "gelu.perplexity_delta",
+        "silu.perplexity_delta"
+      ],
+      "records_per_mode": {
+        "gelu": 65536,
+        "silu": 65536
+      },
+      "interleaved_ii1_records": 131072,
+      "ii": 1,
+      "idle_input_cycles": 0,
+      "valid_gaps": 0,
+      "latency_cycles_min": 2,
+      "latency_cycles_max": 2,
+      "reset_evidence": {
+        "active_low": true,
+        "synchronous": true,
+        "valid_before_assertion": true,
+        "valid_out_low_after_assertion": true,
+        "valid_out_low_after_release": true,
+        "cleared_inflight_valid": true
+      },
+      "table_sha256": {
+        "gelu": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+        "silu": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab"
+      },
+      "optimizer_steps": 0,
+      "retraining_during_quantized_evaluation": false,
+      "repeat_inference_identical": true,
+      "network_used": false,
+      "sensitivity": {
+        "aggregate": {
+          "reference_perplexity": 1401.6521691487046,
+          "quantized_perplexity": 1405.6268453419855,
+          "perplexity_delta": 3.9746761932809704,
+          "top1_agreement": 1.0,
+          "final_hidden_state_cosine_similarity": 0.9999665915966034,
+          "activation_MSE": 2.775746636984877e-07,
+          "activation_MaxAE": 0.004425108432769775,
+          "token_count": 14
+        },
+        "gelu": {
+          "reference_perplexity": 1405.048433014392,
+          "quantized_perplexity": 1407.3906207393768,
+          "perplexity_delta": 2.3421877249847967,
+          "top1_agreement": 1.0,
+          "final_hidden_state_cosine_similarity": 0.9999836683273315,
+          "activation_MSE": 1.344042601658657e-07,
+          "activation_MaxAE": 0.004028962925076485,
+          "token_count": 14
+        },
+        "silu": {
+          "reference_perplexity": 1398.255905283017,
+          "quantized_perplexity": 1403.8630699445941,
+          "perplexity_delta": 5.607164661577144,
+          "top1_agreement": 1.0,
+          "final_hidden_state_cosine_similarity": 0.9999495148658752,
+          "activation_MSE": 4.207450672311097e-07,
+          "activation_MaxAE": 0.004425108432769775,
+          "token_count": 14
+        }
+      }
+    },
+    {
+      "batch": "batch_109",
+      "token_seed": 109,
+      "profile_exit_code": 1,
+      "attempt_count": 1,
+      "diagnostics_sha256": "073d60ece0a77dc956f88a6caa67b73814a35880ca2b3d098f21276a11dc302b",
+      "diagnostics_timestamp_utc": "2026-11-29T19:39:12Z",
+      "checkpoint_sha256": "7e5af7dd1ef7fb2d272cf3977e03cf5051db58fe0426c97c4ce1955deb6af0e1",
+      "metrics_sha256": null,
+      "log_sha256": "4f5fa70fba2465454b7d32c0bb21ba75c2633798dd7c92ae812b544ef79efec2",
+      "failed_gate_count": 3,
+      "failed_gates": [
+        "aggregate.perplexity_delta",
+        "gelu.perplexity_delta",
+        "silu.perplexity_delta"
+      ],
+      "records_per_mode": {
+        "gelu": 65536,
+        "silu": 65536
+      },
+      "interleaved_ii1_records": 131072,
+      "ii": 1,
+      "idle_input_cycles": 0,
+      "valid_gaps": 0,
+      "latency_cycles_min": 2,
+      "latency_cycles_max": 2,
+      "reset_evidence": {
+        "active_low": true,
+        "synchronous": true,
+        "valid_before_assertion": true,
+        "valid_out_low_after_assertion": true,
+        "valid_out_low_after_release": true,
+        "cleared_inflight_valid": true
+      },
+      "table_sha256": {
+        "gelu": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+        "silu": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab"
+      },
+      "optimizer_steps": 0,
+      "retraining_during_quantized_evaluation": false,
+      "repeat_inference_identical": true,
+      "network_used": false,
+      "sensitivity": {
+        "aggregate": {
+          "reference_perplexity": 6279.901914507013,
+          "quantized_perplexity": 6269.166347736669,
+          "perplexity_delta": -10.735566770344121,
+          "top1_agreement": 1.0,
+          "final_hidden_state_cosine_similarity": 0.9999667108058929,
+          "activation_MSE": 2.775746636984877e-07,
+          "activation_MaxAE": 0.004425108432769775,
+          "token_count": 14
+        },
+        "gelu": {
+          "reference_perplexity": 6282.4532203431145,
+          "quantized_perplexity": 6282.85465792492,
+          "perplexity_delta": 0.40143758180511213,
+          "top1_agreement": 1.0,
+          "final_hidden_state_cosine_similarity": 0.9999794363975525,
+          "activation_MSE": 1.344042601658657e-07,
+          "activation_MaxAE": 0.004028962925076485,
+          "token_count": 14
+        },
+        "silu": {
+          "reference_perplexity": 6277.350608670912,
+          "quantized_perplexity": 6255.478037548419,
+          "perplexity_delta": -21.872571122493355,
+          "top1_agreement": 1.0,
+          "final_hidden_state_cosine_similarity": 0.9999539852142334,
+          "activation_MSE": 4.207450672311097e-07,
+          "activation_MaxAE": 0.004425108432769775,
+          "token_count": 14
+        }
+      }
+    }
+  ],
+  "failed_gate_counts": {
+    "batch_83": 3,
+    "batch_109": 3
+  },
+  "prior_batch_47": {
+    "batch": "batch_47",
+    "token_seed": 47,
+    "profile_exit_code": 1,
+    "attempt_count": 1,
+    "diagnostics_sha256": "6cffc09a7b16635ae04e9aa1af08974441c5688f058b6cb4991c818a65b01b77",
+    "diagnostics_timestamp_utc": "2026-11-29T18:46:33Z",
+    "checkpoint_sha256": "538b2e0ad7295160d0be3b2124fd59f08a89e8ac4f157d85b300dee34ff2b097",
+    "metrics_sha256": null,
+    "log_sha256": null,
+    "failed_gate_count": 5,
+    "failed_gates": [
+      "aggregate.perplexity_delta",
+      "aggregate.top1_agreement",
+      "gelu.perplexity_delta",
+      "silu.perplexity_delta",
+      "silu.top1_agreement"
+    ],
+    "records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "interleaved_ii1_records": 131072,
+    "ii": 1,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "latency_cycles_min": 2,
+    "latency_cycles_max": 2,
+    "reset_evidence": {
+      "active_low": true,
+      "synchronous": true,
+      "valid_before_assertion": true,
+      "valid_out_low_after_assertion": true,
+      "valid_out_low_after_release": true,
+      "cleared_inflight_valid": true
+    },
+    "table_sha256": {
+      "gelu": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+      "silu": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab"
+    },
+    "optimizer_steps": 0,
+    "retraining_during_quantized_evaluation": false,
+    "repeat_inference_identical": true,
+    "network_used": false,
+    "sensitivity": {
+      "aggregate": {
+        "reference_perplexity": 1082.7172157683,
+        "quantized_perplexity": 1077.0362842255731,
+        "perplexity_delta": -5.68093154272708,
+        "top1_agreement": 0.9642857015132904,
+        "final_hidden_state_cosine_similarity": 0.9999340176582336,
+        "activation_MSE": 2.775746636984877e-07,
+        "activation_MaxAE": 0.004425108432769775,
+        "token_count": 14
+      },
+      "gelu": {
+        "reference_perplexity": 1084.5435538296979,
+        "quantized_perplexity": 1085.1441319801822,
+        "perplexity_delta": 0.6005781504843526,
+        "top1_agreement": 1.0,
+        "final_hidden_state_cosine_similarity": 0.9999640583992004,
+        "activation_MSE": 1.344042601658657e-07,
+        "activation_MaxAE": 0.004028962925076485,
+        "token_count": 14
+      },
+      "silu": {
+        "reference_perplexity": 1080.8908777069023,
+        "quantized_perplexity": 1068.9284364709638,
+        "perplexity_delta": -11.962441235938513,
+        "top1_agreement": 0.9285714030265808,
+        "final_hidden_state_cosine_similarity": 0.9999039769172668,
+        "activation_MSE": 4.207450672311097e-07,
+        "activation_MaxAE": 0.004425108432769775,
+        "token_count": 14
+      }
+    }
+  },
+  "worst_per_mode_batches_83_109": {
+    "gelu": {
+      "max_abs_perplexity_delta": 2.3421877249847967,
+      "max_abs_perplexity_delta_batch": "batch_83",
+      "min_top1_agreement": 1.0,
+      "min_top1_agreement_batch": "batch_83",
+      "min_final_hidden_state_cosine_similarity": 0.9999794363975525,
+      "min_cosine_batch": "batch_109"
+    },
+    "silu": {
+      "max_abs_perplexity_delta": 21.872571122493355,
+      "max_abs_perplexity_delta_batch": "batch_109",
+      "min_top1_agreement": 1.0,
+      "min_top1_agreement_batch": "batch_83",
+      "min_final_hidden_state_cosine_similarity": 0.9999495148658752,
+      "min_cosine_batch": "batch_83"
+    }
+  },
+  "three_batch_worst_per_mode": {
+    "gelu": {
+      "max_abs_perplexity_delta": 2.3421877249847967,
+      "max_abs_perplexity_delta_batch": "batch_83",
+      "min_top1_agreement": 1.0,
+      "min_top1_agreement_batch": "batch_47",
+      "min_final_hidden_state_cosine_similarity": 0.9999640583992004,
+      "min_cosine_batch": "batch_47"
+    },
+    "silu": {
+      "max_abs_perplexity_delta": 21.872571122493355,
+      "max_abs_perplexity_delta_batch": "batch_109",
+      "min_top1_agreement": 0.9285714030265808,
+      "min_top1_agreement_batch": "batch_47",
+      "min_final_hidden_state_cosine_similarity": 0.9999039769172668,
+      "min_cosine_batch": "batch_47"
+    }
+  },
+  "three_batch_failed_gate_count": 11
+}

@@ -2,7 +2,7 @@
 
 ## Evidence boundary
 
-This synthesis covers the nine committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, `exp_030`, and `exp_031`. After `exp_031`, the ledger contains 19 passing experiments. Every passing-experiment number below comes from the linked `metrics.json` or `audit.json`. Rejected-candidate numbers come from `DEAD_ENDS.md` or preserved failure diagnostics and are labeled uncommitted.
+This synthesis covers the nine committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, `exp_030`, and `exp_031`. After `exp_031`, the ledger contains 19 passing experiments. Every passing-experiment number below comes from the linked `metrics.json` or `audit.json`. Rejected-candidate numbers come from `DEAD_ENDS.md` or preserved failure diagnostics and are labeled uncommitted. The later `exp_033` and `exp_034` Track D failures remain preserved diagnostics and have no ledger rows.
 
 LUT means final mapped `LUT4 + TRELLIS_COMB`. Active MSE and DWMSE use the inclusive `[-8, +8]` range. DWMSE uses Gaussian sigma 1.5. Q8.8 and Q6.10 results use different scales and oracle contracts, so their error values do not form a direct format ranking.
 
@@ -87,6 +87,27 @@ Failed gates are `aggregate.perplexity_delta`, `aggregate.top1_agreement`, `gelu
 
 Explain the Number treats this as one token batch from one checkpoint on one synthetic task. Token seed 47 changes the full sequence and has reference perplexity 1082.7172157683, versus 1.0071659550768004 for the original `exp_031` batch. The negative limits the single-batch `exp_031` claim. It does not estimate three-batch median robustness or production behavior. Token seeds 83 and 109 remain unrun under the stop rule, so no stretch verdict exists. Q-D2 in `DEAD_ENDS.md` retains the exact evidence.
 
+## No-stop Track D three-batch census
+
+`exp_034` ran token seeds 83 and 109 once each on the fixed `exp_030` RTL and `exp_031` checkpoint. It used zero training steps and did not stop after batch 83 failed. Both batches failed all three perplexity gates. All top-1 and cosine gates passed.
+
+| Batch | Scope | Perplexity delta | Top-1 agreement | Final hidden cosine |
+| --- | --- | ---: | ---: | ---: |
+| 83 | Aggregate | 3.9746761932809704 | 1.0 | 0.9999665915966034 |
+| 83 | GELU | 2.3421877249847967 | 1.0 | 0.9999836683273315 |
+| 83 | SiLU | 5.607164661577144 | 1.0 | 0.9999495148658752 |
+| 109 | Aggregate | -10.735566770344121 | 1.0 | 0.9999667108058929 |
+| 109 | GELU | 0.40143758180511213 | 1.0 | 0.9999794363975525 |
+| 109 | SiLU | -21.872571122493355 | 1.0 | 0.9999539852142334 |
+
+Each batch failed exactly `aggregate.perplexity_delta`, `gelu.perplexity_delta`, and `silu.perplexity_delta`. Across batches 47, 83, and 109, 11 of 27 fixed sensitivity gates fail. All nine perplexity gates fail, two top-1 gates fail, and all nine cosine gates pass. No robustness pass exists.
+
+Across batches 83 and 109, worst GELU absolute perplexity delta is `2.3421877249847967` on batch 83. Worst GELU cosine is `0.9999794363975525` on batch 109. Worst SiLU absolute perplexity delta is `21.872571122493355` on batch 109. Worst SiLU cosine is `0.9999495148658752` on batch 83. Both modes have worst top-1 agreement `1.0` across these two batches.
+
+Both batches verified 65,536 records per mode, 131,072 interleaved II=1 records, synchronous reset, latency 2, exact table hashes, zero optimizer steps, and repeated-inference identity. Batch 83 diagnostics SHA-256 is `dbdf47e325b1e69fda3d7c9e66ac2cf9f14e6f4d783e029dce7912a592faa27f`. Its output checkpoint SHA-256 is `c705047f2117f67497d75d0794642f0ab364484f9895971bc9233f3361e30f78`. Batch 109 diagnostics SHA-256 is `073d60ece0a77dc956f88a6caa67b73814a35880ca2b3d098f21276a11dc302b`. Its output checkpoint SHA-256 is `7e5af7dd1ef7fb2d272cf3977e03cf5051db58fe0426c97c4ce1955deb6af0e1`. No metrics, table sidecars, pass summary, ledger row, or failed RTL was published.
+
+Explain the Number keeps the result at three token batches from one checkpoint on one synthetic task. Reference perplexity is `1401.6521691487046` on batch 83 and `6279.901914507013` on batch 109. The token seed changes sequence difficulty, so the absolute deltas do not estimate production robustness. The next resume point is the fresh synthesizer review of `exp_032`.
+
 ## Rejected timing attempt
 
 The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. Rule B reclassifies the 95.0 MHz target as a stretch target. `exp_030` reproduced the architecture with fresh evidence and is now the Track A finalist. The historical `DEAD_ENDS.md` entry remains unchanged.
@@ -114,7 +135,7 @@ The uncommitted `exp_029` pure-integer leading-one LOD model preserved cosine bu
 | A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Production-model zero-retraining viability remains unproven |
 | B | No committed finalist. `exp_032` passed the fixed two-bit and full-logit model gates, then its full-logit RTL measured 916 LUTs against 320 | Fresh synthesizer review before any new RTL premise. Do not retune the failed RTL |
 | C | No committed finalist | `exp_029` failed aggregate and all four vector MSE/MaxAE gates before RTL and is closed |
-| D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps. `exp_033` stops on token batch 47 with five failed gates | Production-model and multi-run sensitivity remain open. No three-batch median exists |
+| D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps. `exp_033` and `exp_034` fail perplexity gates on all three measured token batches | Production-model and multi-run sensitivity remain open. No three-batch robustness pass exists |
 
 The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allocating the measured 203 LUTs to Track A and the declared 320 and 340 LUTs to Tracks B and C. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP, 0-EBR, and II=1 claims apply to the verified Track A finalist, not to the full suite.
 
@@ -122,7 +143,7 @@ The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allo
 
 RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed. `exp_029` then closed the model-first LOD rescue before RTL after its aggregate and all four vector MSE/MaxAE gates failed. No fourth attempt is allowed.
 
-The legacy Track D oracle is verified at `593a816`. Its untrained `exp_024` probe failed all three cosine scopes and published no metrics. The trained v2 oracle is verified at `24da9a8`. `exp_031` passes all nine fixed gates for `exp_030` on one deterministic compact trained model. `exp_033` keeps that checkpoint fixed and fails five gates on token batch 47, so the pass does not establish token-batch robustness. Production-model zero-retraining viability remains unproven.
+The legacy Track D oracle is verified at `593a816`. Its untrained `exp_024` probe failed all three cosine scopes and published no metrics. The trained v2 oracle is verified at `24da9a8`. `exp_031` passes all nine fixed gates for `exp_030` on one deterministic compact trained model. `exp_033` and `exp_034` keep that checkpoint fixed and fail perplexity gates on all three measured token batches, so no token-batch robustness pass exists. Production-model zero-retraining viability remains unproven.
 
 ## Top 3 Buildable Post-Endsem Artifacts
 

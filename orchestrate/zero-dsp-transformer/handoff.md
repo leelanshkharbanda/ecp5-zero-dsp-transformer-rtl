@@ -2,7 +2,7 @@
 
 Date: 2026-11-30
 Branch: `research`
-HEAD at checkpoint: `c588183`
+HEAD at checkpoint: `645e4b3`
 Track A finalist commit: `98f2d47`
 Track D trained compact commit: `3a5c7c4`
 
@@ -31,6 +31,9 @@ Track D trained compact commit: `3a5c7c4`
 - The `exp_031` claim is limited to one deterministic compact synthetic task with 14 targets per scope. It has no spread and is not a production benchmark. Production-model sensitivity remains open.
 - `exp_033_track_d_unified_q610_token_sweep` kept the `exp_031` checkpoint, weights seed 11, and Torch seed 33 fixed, then ran token seed 47 once with zero training. Aggregate perplexity delta is `-5.68093154272708`, top-1 agreement is `0.9642857015132904`, and cosine is `0.9999340176582336`. GELU values are `0.6005781504843526`, `1.0`, and `0.9999640583992004`. SiLU values are `-11.962441235938513`, `0.9285714030265808`, and `0.9999039769172668`. Five of nine gates fail. All cosine gates pass.
 - The `exp_033` stop rule prevented token seeds 83 and 109. No three-batch median, stretch verdict, metrics, table sidecars, ledger row, or failed RTL exists. Diagnostics SHA-256 is `6cffc09a7b16635ae04e9aa1af08974441c5688f058b6cb4991c818a65b01b77`. The preserved output checkpoint SHA-256 is `538b2e0ad7295160d0be3b2124fd59f08a89e8ac4f157d85b300dee34ff2b097`, with tensors identical to the fixed source. Q-D2 in `DEAD_ENDS.md` is the exact record.
+- `exp_034_track_d_batch_census` ran token seeds 83 and 109 once each on the fixed `exp_030` RTL and `exp_031` checkpoint with zero training. Batch 83 aggregate perplexity delta is `3.9746761932809704`, top-1 agreement is `1.0`, and cosine is `0.9999665915966034`. Batch 109 values are `-10.735566770344121`, `1.0`, and `0.9999667108058929`. Each batch failed exactly the aggregate, GELU, and SiLU perplexity gates. All top-1 and cosine gates passed.
+- The `exp_034` audit passed with two verified batches and complete census evidence. Both batches retained 65,536 records per mode, 131,072 interleaved II=1 records, synchronous reset, latency 2, exact table hashes, zero optimizer steps, and repeated-inference identity. Batch 83 diagnostics SHA-256 is `dbdf47e325b1e69fda3d7c9e66ac2cf9f14e6f4d783e029dce7912a592faa27f`. Batch 109 diagnostics SHA-256 is `073d60ece0a77dc956f88a6caa67b73814a35880ca2b3d098f21276a11dc302b`. No metrics, pass summary, ledger row, or production claim exists.
+- Across batches 47, 83, and 109, 11 of 27 fixed sensitivity gates fail. All nine perplexity gates fail, two top-1 gates fail, and all nine cosine gates pass. No three-batch robustness pass exists. Do not rerun any of these batches.
 - `exp_032_e2softmax_2bit_jsd_rescue` passed the fixed two-bit JSD model gate with coefficients `(256, 205, 171, 146)`. The full-logit pivot replaced clipped nibble rebasing with exact signed Q8.8 logit storage and online integer summation. The full-logit model and fixed-corpus schedule passed, and the perturbed model failed the intended JSD gates. The model artifacts remain committed at `3f3958b` and `10a976a`.
 - The full-logit RTL ran once at `2026-11-29T17:43:04Z` and failed only `resources.LUT`. Fresh `diagnostics.json` has SHA-256 `57a977e2dbc671c28505bb3765e14fee5510861523f0c03b803f3571a833d4f8`, `status="fail"`, `stage="rtl"`, and `metrics_published=false`.
 - The failed RTL measured 916 LUT4 plus 0 TRELLIS_COMB against the fixed 320-LUT limit, an excess of 596 LUTs. It measured 192 FFs, 0 DSPs, exactly 1 DP16KD, and latency 2. Accuracy, reset, II=1, schedule, collision, FF, DSP, EBR, and latency gates passed.
@@ -57,6 +60,7 @@ Track D trained compact commit: `3a5c7c4`
 - Trained Track D v2 sensitivity profile: `tools/profiles/track_d_activation_v2.py`, SHA-256 `861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c`, verified in `24da9a8` and used by `exp_031`.
 - Track D trained compact evidence: `experiments/exp_031_track_d_unified_q610_trained/metrics.json`, `diagnostics.json`, `metrics.checkpoint.pt`, `metrics.gelu.i2`, `metrics.silu.i2`, `audit.json`, `notes.md`, `run.sh`, and `audit.py`.
 - Track D token-batch failure evidence: `experiments/exp_033_track_d_unified_q610_token_sweep/batch_47/diagnostics.json`, `metrics.checkpoint.pt`, and the experiment `audit.json`, `notes.md`, `run.sh`, and `audit.py`. No pass summary or later-batch artifact exists.
+- Track D no-stop census evidence: `experiments/exp_034_track_d_batch_census/batch_83/diagnostics.json`, `batch_83/metrics.checkpoint.pt`, `batch_83/run.log`, `batch_109/diagnostics.json`, `batch_109/metrics.checkpoint.pt`, `batch_109/run.log`, `execution.json`, `audit.json`, `census.json`, `notes.md`, `run.sh`, and `audit.py`. No metrics, pass summary, or ledger row exists.
 - Track B model evidence: `experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model.py`, `full_logit_model_check.json`, `full_logit_perturbed.py`, `full_logit_perturbed_check.json`, and `full_logit_schedule_check.json`.
 - Track B failure evidence: `experiments/exp_032_e2softmax_2bit_jsd_rescue/diagnostics.json` and `notes.md`, plus Q-B6 in `DEAD_ENDS.md`. No failed RTL, testbench, runner, audit helper, metrics, or controls remain in the repository.
 - Q8.8 streaming and multi-mode profiles: `tools/profiles/q88_single_stream.py`, `tools/profiles/multi_mode_16b.py`.
@@ -67,7 +71,7 @@ Track D trained compact commit: `3a5c7c4`
 
 ## Next run
 
-`exp_033` is closed as a first-batch sensitivity failure. Do not run token seeds 83 or 109 under that experiment, retry with new tokens, or weaken its gates. The next campaign action remains the fresh synthesizer review below. Any new Track D robustness question needs a separate predeclared bounded unit.
+`exp_033` is closed as a first-batch sensitivity failure. `exp_034` is closed as a complete two-batch census with three failed perplexity gates in each batch. Do not rerun token seeds 47, 83, or 109, retry with new tokens, or weaken the gates. No three-batch robustness pass exists. The next campaign action remains the fresh synthesizer review below. Any new Track D robustness question needs a separate predeclared bounded unit.
 
 1. Read `AGENTS.md`, Track B in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, Q-B6 in `DEAD_ENDS.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
 2. Start a fresh synthesizer review of the committed full-logit model, schedule evidence, and preserved `exp_032` diagnostics. Return the required three-line synthesizer report.

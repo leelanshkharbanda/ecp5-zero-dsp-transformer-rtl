@@ -76,7 +76,7 @@ The exporter verified 65,536 records per mode and 131,072 interleaved back-to-ba
 
 This is one deterministic trained run with no spread. The fixed seeds select one initialization, one token batch, and one Torch seed. The measured deltas describe exact `exp_030` table substitution on a two-layer, 16-wide Transformer trained for 400 steps on one synthetic next-token batch. They do not estimate variance across initializations or datasets. The compact task has 14 scored targets per scope and is not a production language-model benchmark.
 
-Prove It Works required the fresh metrics, diagnostics, checkpoint payload, sidecars, and audit. Build the Lever produced the rerunnable `run.sh` and `audit.py`. The first audit rejected an invalid cross-range MSE comparison. The second rejected a checkpoint/report field-set mismatch. The third found one missing delimiter in the new ledger row. All three were audit or recording defects corrected without another profile invocation. The final audit and ledger schema tests pass on the preserved artifacts.
+Prove It Works required the fresh metrics, diagnostics, checkpoint payload, sidecars, and audit. Build the Lever produced the rerunnable `run.sh` and `audit.py`. The first audit rejected an invalid cross-range MSE comparison. The second rejected a checkpoint/report field-set mismatch. The third found an incorrect delimiter count in the new ledger row. The stamp helper then exposed one remaining extra trailing field before it could write a SHA. All were audit or recording defects corrected without another profile invocation. The audit now rejects extra CSV fields, and the final audit and ledger schema tests pass on the preserved artifacts.
 
 ## Verbatim sensitivity and training evidence
 

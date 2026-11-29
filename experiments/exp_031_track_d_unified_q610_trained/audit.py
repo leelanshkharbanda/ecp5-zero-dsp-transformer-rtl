@@ -298,6 +298,8 @@ def validate_history_baseline() -> dict:
             current_rows = list(current_reader)
         expect_equal(current_fields, baseline_reader.fieldnames, "LEDGER.csv schema")
         baseline_rows = list(baseline_reader)
+        for row in current_rows:
+            require(None not in row and all(value is not None for value in row.values()), "LEDGER.csv row does not match the 21-column schema")
         expect_equal(current_rows[:len(baseline_rows)], baseline_rows, "historical LEDGER.csv rows")
         require(len(current_rows) == len(baseline_rows) + 1, "LEDGER.csv must contain exactly one appended exp_031 row")
         row = current_rows[-1]

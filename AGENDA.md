@@ -1,6 +1,6 @@
 # Research agenda
 
-Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. This agenda covers the committed activation evidence through `exp_025`, the `exp_026` negative timing result, and the `exp_027` pre-RTL model failure. It treats `exp_023` as the verified Track A finalist and `exp_025` as its unchanged timing audit. The failed `exp_026` timing candidate does not replace that baseline. It does not treat the uncommitted `exp_017` Softmax result, the rejected RMSNorm candidates, or the untrained `exp_024` probe as finalists. Tools fix `4a64b44` supersedes the legacy `exp_027` KL diagnostics without moving any threshold.
+Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. This agenda covers the committed activation evidence through `exp_025`, the `exp_026` negative timing result, and the `exp_027` and `exp_028` pre-RTL Softmax model failures. It treats `exp_023` as the verified Track A finalist and `exp_025` as its unchanged timing audit. The failed `exp_026` timing candidate does not replace that baseline. It does not treat the uncommitted `exp_017` Softmax result, the rejected RMSNorm candidates, or the untrained `exp_024` probe as finalists. Tools fix `4a64b44` supersedes the legacy `exp_027` KL diagnostics without moving any threshold. Both Softmax model premises failed before RTL. Track C `exp_029` is next.
 
 ## Verified evidence
 
@@ -30,7 +30,9 @@ The ROM-interpolation premise has two measured wins. `exp_021` uses 151 LUTs ver
 
 Tools fix `4a64b44` normalizes candidate probability mass before KL, MaxProbErr, and MSE, and records raw mass. The profile SHA-256 is `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e`. Independent verification passed 21 focused and 360 full tests. The thresholds remain KL <= 0.05, MaxErr <= 0.125, and MSE <= 5e-5. No RTL was authored and the failed `exp_027` directory was removed.
 
-`exp_028` is next as a two-bit model-only `E2Softmax` experiment. Run the corrected `tools/profiles/streaming_softmax_v2.py --model-check` before any RTL.
+`exp_028` failed the corrected two-bit model gate before RTL with fixed coefficients `(256, 205, 171, 146)`. Aggregate KL was `1.5430070644943803`, MaxErr `0.019769354474365897`, and MSE `2.168294437469054e-06`. Length 64 measured KL `0.2687133582626759`, MaxErr `0.019769354474365897`, and MSE `8.175584106776151e-06`. Length 256 measured KL `1.2742937062317043`, MaxErr `0.008081811628209697`, and MSE `6.664720201422851e-07`. All three KL gates failed while MaxErr and MSE stayed within their fixed limits. Normal rows had 13 and 122 zero codes. Attack the Premise rejects coefficient retuning because the fixed 4-bit log2-code and Q8.8 output shape cannot restore the missing probability mass. No threshold or coefficient moved. No RTL, metrics, ledger row, experiment commit, or `exp_028` directory was created. The full record is in `DEAD_ENDS.md`.
+
+Track C `exp_029` is the next action. Run `tools/profiles/streaming_rmsnorm_v2.py --model-check` before any RTL.
 
 ## Budget and open gates
 
@@ -38,7 +40,7 @@ The v2 suite budget is `<900` total LUT4 + TRELLIS_COMB, 0 DSPs, `<=2` DP16KD EB
 
 The measured Track A finalist remains 231 LUTs. Therefore `231 + 320 + 340 = 891`, leaving 8 LUTs under `<900`. If Track A regrows to 245 LUTs, shared control must remove at least 6 LUTs from the nominal 905-LUT sum. EBR evidence is the final Yosys `DP16KD` count, recorded alongside LUT, FF, and DSP by the v2 profiles.
 
-Track B has no committed finalist. `exp_027` failed the one-bit model gate before RTL, and its legacy KL values are invalid under the corrected normalization contract. `exp_017` is an uncommitted near-miss at 502 LUTs, 199 FFs, 0 DSPs, II=1, and `39.37628173828125` MHz on seed 1. No candidate RTL or metrics were committed. Its dual-unit shape is not a finalist under the new 320-LUT Track B allocation. The retired `<500` total-suite cap is not the reason for rejection.
+Track B has no committed finalist. Its one-bit and two-bit model premises failed before RTL and remain unresolved. `exp_027` has invalid legacy KL values under the corrected normalization contract and no corrected KL verdict. `exp_028` failed aggregate and both per-length KL gates under the corrected contract. Neither result permits Softmax coefficient retuning. `exp_017` is an uncommitted near-miss at 502 LUTs, 199 FFs, 0 DSPs, II=1, and `39.37628173828125` MHz on seed 1. No candidate RTL or metrics were committed. Its dual-unit shape is not a finalist under the new 320-LUT Track B allocation. The retired `<500` total-suite cap is not the reason for rejection.
 
 Track C has no committed finalist. `exp_016` and `exp_018` failed accuracy. `exp_019` passed vector accuracy and II=1 but used 8191 LUTs and 11 DSPs. Exact products and unrolled division and root remain rejected premises.
 
@@ -48,15 +50,13 @@ The complete suite has no measured LUT total, no suite-wide 0-DSP proof, and no 
 
 ## Ranked next questions
 
-The untrained fixed-probe question is answered negative. `exp_024` missed its predeclared cosine gate in all three scopes without publishing metrics or sidecars. It does not answer the trained or pretrained Track D v2 question. The unchanged unified Q6.10 timing question is answered by `exp_025`. The registered ROM-output timing question is answered negative by `exp_026`. The one-bit model-first Softmax question is answered negative by `exp_027` before RTL. Track B `exp_028`, a two-bit model-only `E2Softmax` experiment, is now the next action.
+The untrained fixed-probe question is answered negative. `exp_024` missed its predeclared cosine gate in all three scopes without publishing metrics or sidecars. It does not answer the trained or pretrained Track D v2 question. The unchanged unified Q6.10 timing question is answered by `exp_025`. The registered ROM-output timing question is answered negative by `exp_026`. The one-bit model-first Softmax question is answered negative by `exp_027` before RTL. The two-bit model-first Softmax question is answered negative by `exp_028` before RTL. Track B has no current model-qualified path to RTL. Track C `exp_029`, a model-first LOD RMSNorm experiment, is now the next action.
 
-1. Can `exp_028` establish a model-first two-bit `E2Softmax` before RTL? Run the corrected `tools/profiles/streaming_softmax_v2.py --model-check` first. Keep the 64-row and 256-row accuracy thresholds fixed at KL <= 0.05, MaxErr <= 0.125, and MSE <= 5e-5. Predeclare any later reset, per-element II=1, `<=320` LUT, 0-DSP, `<=1` EBR, and optional latency gates before RTL. Row latency is unmeasured. Do not reuse the invalid legacy `exp_027` KL values as a baseline.
+1. Can `exp_029` establish a model-first LOD RMSNorm before RTL? Use block-floating accumulation of 4-bit dynamic-compressed square-LUT codes, followed by one LOD and a small reciprocal-square-root LUT. Run `streaming_rmsnorm_v2.py --model-check` before RTL. Keep all four vector regimes and predeclare 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates before RTL. The candidate must contain no exact wide product, unrolled divider, or root iteration. This replaces the rejected exact-bit shape from `exp_019`.
 
-2. Can RMSNorm remove exact products and unrolled division and root rather than patch them? The premise is block-floating accumulation of 4-bit dynamic-compressed square-LUT codes, followed by one LOD and a small reciprocal-square-root LUT. The candidate must contain no exact wide product, unrolled divider, or root iteration. Run `streaming_rmsnorm_v2.py --model-check` before RTL. Fix all four vector regimes, 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates. This replaces the rejected exact-bit shape from `exp_019`.
+2. Does the integrated A, B, and C suite fit below 900 LUTs with shared control and I/O? Synthesize the real top level only after Tracks B and C have passing candidates. Report total `LUT4 + TRELLIS_COMB`, total DP16KD, total DSPs, reset behavior, II=1, and a three-seed timing sweep. The current 231-LUT Track A allocation is not a suite total.
 
-3. Does the integrated A, B, and C suite fit below 900 LUTs with shared control and I/O? Synthesize the real top level only after Tracks B and C have passing candidates. Report total `LUT4 + TRELLIS_COMB`, total DP16KD, total DSPs, reset behavior, II=1, and a three-seed timing sweep. The current 231-LUT Track A allocation is not a suite total.
-
-4. Can winning Track A/B/C tables meet the fixed Track D v2 sensitivity gates on a trained or already-local pretrained model? Use `track_d_activation_v2.py`, retain its checkpoint and diagnostics on every measured failure, and make a research claim only from a fresh passing `metrics.json`. Identity fixtures and tiny training overrides marked `research_use=false` remain plumbing controls.
+3. Can winning Track A/B/C tables meet the fixed Track D v2 sensitivity gates on a trained or already-local pretrained model? Use `track_d_activation_v2.py`, retain its checkpoint and diagnostics on every measured failure, and make a research claim only from a fresh passing `metrics.json`. Identity fixtures and tiny training overrides marked `research_use=false` remain plumbing controls.
 
 ## Closed timing question
 

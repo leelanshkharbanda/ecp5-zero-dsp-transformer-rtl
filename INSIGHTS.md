@@ -63,6 +63,10 @@ The uncommitted `exp_026` candidate added one ROM-output register and reduced me
 
 The legacy `exp_027` KL values are invalid under the corrected probability contract. The old v2 model computed KL with overnormalized `q`, so the length 256 value `-0.08425042612852403` is not a valid KL result. KL requires candidate and reference distributions with unit mass. Tools fix `4a64b44` normalizes candidate mass before KL, MaxProbErr, and MSE, and records raw mass separately. The corrected profile SHA-256 is `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e`, and independent verification passed 21 focused and 360 full tests. The legacy MaxProbErr and MSE values remain historical evidence of the pre-RTL failure. No threshold moved and no RTL was authored.
 
+## Softmax zero-probability mass
+
+`exp_028` had low pointwise error but failed distributional accuracy. Aggregate MaxErr was `0.019769354474365897` and MSE was `2.168294437469054e-06`, both within their fixed limits, while aggregate KL was `1.5430070644943803`. Normal rows had 13 and 122 zero codes. Under the corrected KL contract's epsilon `1e-12`, those zeros discard reference probability mass that MaxErr and MSE do not fully expose. Retuning coefficients cannot restore mass erased by the fixed 4-bit log2-code and Q8.8 output shape. No threshold or coefficient moved. No RTL or metrics artifact was created. The pre-RTL diagnostics are retained in `DEAD_ENDS.md`; no metrics artifact exists.
+
 ## Progress toward the complete suite
 
 | Track | Verified position | Remaining gap |

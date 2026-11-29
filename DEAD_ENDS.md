@@ -62,3 +62,17 @@ Rejected before RTL on the single fixed model-only run at `2026-11-29T11:39:37Z`
 No accuracy outputs or metrics were published. No LUT entry, threshold, or model arithmetic changed after the failure. No perturbed control or rerun was run, no RTL or ledger row was created, the failed `experiments/exp_029_rmsnorm_lod_rescue` directory was removed, and no commit was created.
 
 Superseding checkpoint. The temporary `model.log` was removed with the model directory, so the exact exception is unavailable. The profile interface is valid, and the execution failure is inconclusive. No arithmetic or premise verdict is claimed. One bounded model-only retry may proceed with unchanged LUTs and gates and mandatory preservation of `model.log` in the failed model directory for diagnosis.
+
+## Q-C3 exp_029 integer leading-one retry smoke execution failure
+
+Rejected before the profile run at `2026-11-29T12:00:44Z` on branch `research` at HEAD `0b543f2`. The oracle SHA-256 is `aedcb2a14a801b23d67f951ce137c9ec46b4131e55071fbd60209aacc6d99e07`, the model SHA-256 is `b8b0e8ae0f7a57203c77285795d688b28b9edf78692b21c6e6c272195913c3bb`, and the smoke-log SHA-256 is `74170b51198d93c42a1510c0c63bd69e540323a334837d16347fe92dbb4b8e53`. The direct smoke command exited 1 because its literal fixture contained 63 elements and the model requires exactly 64. Exact traceback preserved from `model_smoke.log`:
+
+```text
+Traceback (most recent call last):
+  File "<stdin>", line 15, in <module>
+  File "/Users/leelanshkharbanda/Research/experiments/exp_029_rmsnorm_lod_rescue/model.py", line 35, in rmsnorm_vector
+    raise ValueError("rmsnorm_vector requires exactly 64 inputs")
+ValueError: rmsnorm_vector requires exactly 64 inputs
+```
+
+No profile run, accuracy output, hardware metric, perturbed control, RTL, build artifact, ledger row, or experiment commit was created. No LUT entry, formula, threshold, vector regime, or seed changed after the failure. This is a smoke-fixture execution failure, not an arithmetic or accuracy verdict. The failed `experiments/exp_029_rmsnorm_lod_rescue` directory was removed and no commit was created.

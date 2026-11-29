@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Branch: `research`
-HEAD: `PENDING_DOCUMENTATION_COMMIT`
+HEAD: `189a6bf`
 
 ## Verified frontier
 

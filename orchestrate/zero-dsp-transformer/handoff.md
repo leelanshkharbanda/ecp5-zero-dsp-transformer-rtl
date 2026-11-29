@@ -2,7 +2,7 @@
 
 Date: 2026-11-30
 Branch: `research`
-HEAD at checkpoint: `645e4b3`
+HEAD at checkpoint: `<closeout SHA placeholder>`
 Track A finalist commit: `98f2d47`
 Track D trained compact commit: `3a5c7c4`
 
@@ -71,17 +71,22 @@ Track D trained compact commit: `3a5c7c4`
 
 ## Next run
 
-`exp_033` is closed as a first-batch sensitivity failure. `exp_034` is closed as a complete two-batch census with three failed perplexity gates in each batch. Do not rerun token seeds 47, 83, or 109, retry with new tokens, or weaken the gates. No three-batch robustness pass exists. The next campaign action remains the fresh synthesizer review below. Any new Track D robustness question needs a separate predeclared bounded unit.
+Campaign status is stopped at the verified frontier. The fresh synthesizer review found no remaining non-repetitive premise. This is a campaign stop, not a production rejection. The checkpoint commit replaces the HEAD placeholder above with the real closeout SHA.
 
-1. Read `AGENTS.md`, Track B in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, Q-B6 in `DEAD_ENDS.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
-2. Start a fresh synthesizer review of the committed full-logit model, schedule evidence, and preserved `exp_032` diagnostics. Return the required three-line synthesizer report.
-3. Do not restore or retune the failed RTL. Do not rerun the failed measurement or move the 320-LUT limit. Require cell-level or hierarchy-level evidence before naming a LUT limiter.
-4. Keep `exp_030` as the Track A finalist and `exp_031` as the trained compact Track D pass. Do not rerun either or generalize `exp_031` to production models.
-5. Keep Track B and Track C unresolved. Do not rerun `exp_029` or start a fourth RMSNorm attempt.
-6. Keep `exp_027` and `exp_028` closed as pre-RTL model failures under the legacy KL gate. Preserve their history and do not retune Softmax coefficients.
-7. Keep `exp_026` as a historical negative stretch-target record. Do not rerun it. `exp_030` is the fresh verified rescue and finalist.
-8. Keep the `exp_024` untrained negative result closed. A new downstream question needs a new predeclaration and fresh artifacts.
-9. After the synthesizer review, predeclare any new experiment as a separate bounded unit. Keep the max-3 operator and format rotation.
+The measured Track A frontier is [`exp_030` metrics](../../experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/metrics.json). It has 203 LUT4 plus 0 TRELLIS_COMB, 66 FFs, 0 DSPs, 0 DP16KD EBRs, latency 2, II=1, synchronous active-low reset, and a three-seed median of 80.50233459472656 MHz with 4.219169616699219 MHz spread. [`exp_031` metrics](../../experiments/exp_031_track_d_unified_q610_trained/metrics.json) preserves one deterministic trained compact pass. The [`three-batch census`](../../experiments/exp_034_track_d_batch_census/census.json) records 11 failed gates out of 27. All nine perplexity gates fail, two top-1 gates fail, and all nine cosine gates pass. No robustness pass exists.
+
+Track B has no finalist. [`exp_032` diagnostics](../../experiments/exp_032_e2softmax_2bit_jsd_rescue/diagnostics.json) records passing accuracy, II=1, reset, and latency evidence with 0 DSPs and one inferred DP16KD, but 916 LUTs fail the fixed 320-LUT limit. Track C has no finalist. `exp_029` closed after three model attempts. No integrated A/B/C suite exists.
+
+Reopen Track D only when a human supplies a local pretrained GPT-2 checkpoint plus a fixed evaluation corpus and authorizes a new predeclared Track D unit. Do not rerun token seeds 47, 83, or 109. Do not retune Softmax coefficients, restore failed RTL, or start a fourth RMSNorm attempt. Integration still requires passing Track B and Track C finalists.
+
+Resolving evidence:
+
+- [Track A measured frontier and independent audit](../../experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/metrics.json) and [`audit.json`](../../experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/audit.json).
+- [Trained compact Track D pass](../../experiments/exp_031_track_d_unified_q610_trained/metrics.json) and [`audit.json`](../../experiments/exp_031_track_d_unified_q610_trained/audit.json).
+- [Batch 47 sensitivity failure](../../experiments/exp_033_track_d_unified_q610_token_sweep/batch_47/diagnostics.json) and [`exp_033` audit](../../experiments/exp_033_track_d_unified_q610_token_sweep/audit.json).
+- [Complete three-batch census](../../experiments/exp_034_track_d_batch_census/census.json), [`audit.json`](../../experiments/exp_034_track_d_batch_census/audit.json), [batch 83 diagnostics](../../experiments/exp_034_track_d_batch_census/batch_83/diagnostics.json), and [batch 109 diagnostics](../../experiments/exp_034_track_d_batch_census/batch_109/diagnostics.json).
+- [Track B resource failure](../../experiments/exp_032_e2softmax_2bit_jsd_rescue/diagnostics.json), [full-logit model check](../../experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model_check.json), and [fixed-corpus schedule check](../../experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_schedule_check.json).
+- [Track B Q-B6 record](../../DEAD_ENDS.md#q-b6-exp_032-full-logit-two-bit-e2softmax-rtl-resource-failure), [Track C Q-C4 record](../../DEAD_ENDS.md#q-c4-exp_029-final-pure-integer-leading-one-model-accuracy-failure), and [Track D Q-D2 record](../../DEAD_ENDS.md#q-d2-exp_033-fixed-checkpoint-token-batch-47-sensitivity-failure).
 
 ## Standing constraints
 

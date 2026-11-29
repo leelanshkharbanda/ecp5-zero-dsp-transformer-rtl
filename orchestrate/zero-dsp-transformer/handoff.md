@@ -2,7 +2,7 @@
 
 Date: 2026-11-30
 Branch: `research`
-HEAD at checkpoint: `<closeout SHA placeholder>`
+HEAD at checkpoint: `82d6ce6`
 Track A finalist commit: `98f2d47`
 Track D trained compact commit: `3a5c7c4`
 
@@ -71,7 +71,7 @@ Track D trained compact commit: `3a5c7c4`
 
 ## Next run
 
-Campaign status is stopped at the verified frontier. The fresh synthesizer review found no remaining non-repetitive premise. This is a campaign stop, not a production rejection. The checkpoint commit replaces the HEAD placeholder above with the real closeout SHA.
+Campaign status is stopped at the verified frontier. The fresh synthesizer review found no remaining non-repetitive premise. This is a campaign stop, not a production rejection. The header records the real closeout SHA.
 
 The measured Track A frontier is [`exp_030` metrics](../../experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/metrics.json). It has 203 LUT4 plus 0 TRELLIS_COMB, 66 FFs, 0 DSPs, 0 DP16KD EBRs, latency 2, II=1, synchronous active-low reset, and a three-seed median of 80.50233459472656 MHz with 4.219169616699219 MHz spread. [`exp_031` metrics](../../experiments/exp_031_track_d_unified_q610_trained/metrics.json) preserves one deterministic trained compact pass. The [`three-batch census`](../../experiments/exp_034_track_d_batch_census/census.json) records 11 failed gates out of 27. All nine perplexity gates fail, two top-1 gates fail, and all nine cosine gates pass. No robustness pass exists.
 

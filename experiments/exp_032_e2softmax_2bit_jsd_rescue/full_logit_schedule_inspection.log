@@ -1,0 +1,183 @@
+zoxide: detected a possible configuration issue.
+Please ensure that zoxide is initialized right at the end of your shell configuration file (usually ~/.zshrc).
+
+If the issue persists, consider filing an issue at:
+https://github.com/ajeetdsouza/zoxide/issues
+
+Disable this message by setting _ZO_DOCTOR=0.
+
+{
+  "bank_entries": 256,
+  "banks": 2,
+  "checks": {
+    "all_outputs_read_exact_stored_logits": true,
+    "all_reused_addresses_read_before_overwrite": true,
+    "contiguous_inputs_across_row_boundaries": true,
+    "exact_memory_shape_512x16": true,
+    "exact_two_256_entry_banks": true,
+    "first_output_is_last_accept_plus_two": true,
+    "memory_fully_drained": true,
+    "memory_within_512_entries": true,
+    "no_output_overlap": true,
+    "no_same_address_collision": true,
+    "no_unread_overwrite": true,
+    "per_row_output_ii_one": true
+  },
+  "first_accept": 0,
+  "last_accept": 959,
+  "logits": 960,
+  "memory_shape": [
+    512,
+    16
+  ],
+  "peak_live_entries": 258,
+  "reused_addresses": 702,
+  "row_pointer_examples": [
+    {
+      "first": [
+        0,
+        1,
+        2
+      ],
+      "last": [
+        61,
+        62,
+        63
+      ],
+      "row_index": 0
+    },
+    {
+      "first": [
+        64,
+        65,
+        0
+      ],
+      "last": [
+        59,
+        60,
+        61
+      ],
+      "row_index": 1
+    },
+    {
+      "first": [
+        62,
+        63,
+        64
+      ],
+      "last": [
+        57,
+        58,
+        59
+      ],
+      "row_index": 2
+    },
+    {
+      "first": [
+        60,
+        61,
+        62
+      ],
+      "last": [
+        253,
+        254,
+        255
+      ],
+      "row_index": 3
+    },
+    {
+      "first": [
+        256,
+        257,
+        60
+      ],
+      "last": [
+        251,
+        252,
+        253
+      ],
+      "row_index": 4
+    },
+    {
+      "first": [
+        254,
+        255,
+        256
+      ],
+      "last": [
+        249,
+        250,
+        251
+      ],
+      "row_index": 5
+    }
+  ],
+  "row_schedule": [
+    {
+      "first_accept_cycle": 0,
+      "first_output_cycle": 65,
+      "last_accept_cycle": 63,
+      "last_output_cycle": 128,
+      "latency_cycles": 2,
+      "output_interval_cycles": 1,
+      "row_index": 0,
+      "row_length": 64
+    },
+    {
+      "first_accept_cycle": 64,
+      "first_output_cycle": 129,
+      "last_accept_cycle": 127,
+      "last_output_cycle": 192,
+      "latency_cycles": 2,
+      "output_interval_cycles": 1,
+      "row_index": 1,
+      "row_length": 64
+    },
+    {
+      "first_accept_cycle": 128,
+      "first_output_cycle": 193,
+      "last_accept_cycle": 191,
+      "last_output_cycle": 256,
+      "latency_cycles": 2,
+      "output_interval_cycles": 1,
+      "row_index": 2,
+      "row_length": 64
+    },
+    {
+      "first_accept_cycle": 192,
+      "first_output_cycle": 449,
+      "last_accept_cycle": 447,
+      "last_output_cycle": 704,
+      "latency_cycles": 2,
+      "output_interval_cycles": 1,
+      "row_index": 3,
+      "row_length": 256
+    },
+    {
+      "first_accept_cycle": 448,
+      "first_output_cycle": 705,
+      "last_accept_cycle": 703,
+      "last_output_cycle": 960,
+      "latency_cycles": 2,
+      "output_interval_cycles": 1,
+      "row_index": 4,
+      "row_length": 256
+    },
+    {
+      "first_accept_cycle": 704,
+      "first_output_cycle": 961,
+      "last_accept_cycle": 959,
+      "last_output_cycle": 1216,
+      "latency_cycles": 2,
+      "output_interval_cycles": 1,
+      "row_index": 5,
+      "row_length": 256
+    }
+  ],
+  "rows": 6,
+  "same_address_collisions": 0,
+  "same_bank_different_address_dual_port_cycles": 700,
+  "scope": "fixed six-row v2 corpus only; arbitrary-length safety is not claimed",
+  "status": "pass",
+  "unread_overwrite_collisions": 0
+}

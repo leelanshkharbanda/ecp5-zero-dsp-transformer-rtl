@@ -1,0 +1,9 @@
+zoxide: detected a possible configuration issue.
+Please ensure that zoxide is initialized right at the end of your shell configuration file (usually ~/.zshrc).
+
+If the issue persists, consider filing an issue at:
+https://github.com/ajeetdsouza/zoxide/issues
+
+Disable this message by setting _ZO_DOCTOR=0.
+
+pass streaming_softmax_v2 stage=model JSD=0.06493209894815062 TV=0.2549426262108862 KL_diagnostic=3.0556222434870293 MaxProbErr=0.019769354474365897 ProbMSE=2.75276067468609e-06

@@ -1,0 +1,9 @@
+zoxide: detected a possible configuration issue.
+Please ensure that zoxide is initialized right at the end of your shell configuration file (usually ~/.zshrc).
+
+If the issue persists, consider filing an issue at:
+https://github.com/ajeetdsouza/zoxide/issues
+
+Disable this message by setting _ZO_DOCTOR=0.
+
+streaming_softmax_v2.py: failed gates: accuracy.aggregate.JSD, accuracy.aggregate.max_probability_error, accuracy.aggregate.probability_MSE, accuracy.length_64.JSD, accuracy.length_64.max_probability_error, accuracy.length_64.probability_MSE, accuracy.length_256.JSD, accuracy.length_256.max_probability_error, accuracy.length_256.probability_MSE

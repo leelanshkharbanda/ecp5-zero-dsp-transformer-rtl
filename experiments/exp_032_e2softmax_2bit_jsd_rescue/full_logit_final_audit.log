@@ -1,0 +1,115 @@
+{
+  "base": {
+    "aggregate": {
+      "JSD": 0.06493209894815062,
+      "KL_divergence": 3.0556222434870293,
+      "TV_distance": 0.2549426262108862,
+      "kl_role": "diagnostic_only",
+      "max_abs_probability_sum_error": 0.0,
+      "max_abs_raw_probability_mass_error": 0.05078125,
+      "max_probability_error": 0.019769354474365897,
+      "normalized": true,
+      "probabilities": 960,
+      "probability_MSE": 2.75276067468609e-06,
+      "probability_sum": 6.0,
+      "raw_code_sum": 1558,
+      "raw_probability_mass": 6.0859375,
+      "rows": 6,
+      "zero_probability_count": 498
+    },
+    "logits": 960,
+    "per_length": {
+      "256": {
+        "JSD": 0.054523511477917806,
+        "KL_divergence": 2.7869088852243533,
+        "TV_distance": 0.15856646757050555,
+        "kl_role": "diagnostic_only",
+        "max_abs_probability_sum_error": 0.0,
+        "max_abs_raw_probability_mass_error": 0.03515625,
+        "max_probability_error": 0.01431274343179946,
+        "normalized": true,
+        "probabilities": 768,
+        "probability_MSE": 1.3970548166635744e-06,
+        "probability_sum": 3.0,
+        "raw_code_sum": 777,
+        "raw_probability_mass": 3.03515625,
+        "rows": 3,
+        "zero_probability_count": 422
+      },
+      "64": {
+        "JSD": 0.010408587470232811,
+        "KL_divergence": 0.2687133582626759,
+        "TV_distance": 0.09637615864038064,
+        "kl_role": "diagnostic_only",
+        "max_abs_probability_sum_error": 0.0,
+        "max_abs_raw_probability_mass_error": 0.05078125,
+        "max_probability_error": 0.019769354474365897,
+        "normalized": true,
+        "probabilities": 192,
+        "probability_MSE": 8.175584106776151e-06,
+        "probability_sum": 3.0,
+        "raw_code_sum": 781,
+        "raw_probability_mass": 3.05078125,
+        "rows": 3,
+        "zero_probability_count": 76
+      }
+    },
+    "rows": 6,
+    "status": "pass"
+  },
+  "branch": "research",
+  "cleanup": {
+    "new_metrics": 0,
+    "new_rtl": 0,
+    "obj_dir": 0,
+    "pyc": 0,
+    "pycache": 0,
+    "vcd": 0
+  },
+  "git_diff_check": "pass",
+  "head": "3f3958b",
+  "owned_paths": [
+    " M decisions.tsv",
+    " M experiments/exp_032_e2softmax_2bit_jsd_rescue/notes.md",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_inspection.log",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model.log",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model.py",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_model_check.json",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_perturbed.log",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_perturbed.py",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_perturbed_check.json",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_preflight.log",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_schedule.log",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_schedule_check.json",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_schedule_inspection.log",
+    "?? experiments/exp_032_e2softmax_2bit_jsd_rescue/full_logit_smoke.log"
+  ],
+  "perturbed": {
+    "failed_gates": [
+      "accuracy.aggregate.JSD",
+      "accuracy.aggregate.max_probability_error",
+      "accuracy.aggregate.probability_MSE",
+      "accuracy.length_64.JSD",
+      "accuracy.length_64.max_probability_error",
+      "accuracy.length_64.probability_MSE",
+      "accuracy.length_256.JSD",
+      "accuracy.length_256.max_probability_error",
+      "accuracy.length_256.probability_MSE"
+    ],
+    "status": "fail"
+  },
+  "preservation": {
+    "decision_rows_added": 1,
+    "forbidden_diffs": 0,
+    "ledger_rows": 19,
+    "old_exp_032_hashes_except_appended_notes": "pass",
+    "v1_hashes": "pass"
+  },
+  "schedule": {
+    "peak_live_entries": 258,
+    "safe_reuse_events": 702,
+    "same_address_collisions": 0,
+    "status": "pass"
+  },
+  "status": "pass"
+}

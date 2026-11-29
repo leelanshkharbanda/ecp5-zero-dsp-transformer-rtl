@@ -108,3 +108,27 @@ The v2 model JSON schema records `status` and `failed_gates` but does not embed 
 ## Preservation checks
 
 The run starts at branch `research` HEAD `9544d0d57aae204817d39890e526772aa5c443e2`. The Softmax v2 oracle SHA-256 is `5c98f6688fce44d2dac42895face6b121b523b20b49b8ba2eef5a6e0a5fae70f`. The frozen v1 hashes, 19 ledger data rows, and all historical `DEAD_ENDS.md` content are checked again before commit.
+
+## Attack the Premise full-logit pivot
+
+The clipped 4-bit `ref=x0` nibble-rebase premise is superseded. It loses raw logits and cannot reproduce the non-additive floor rounding of successive online-max rebases. Exact equality with the old `exp_032` model is therefore neither required nor a gate.
+
+`full_logit_model.py` stores each signed Q8.8 logit without clipping in a conceptual 512x16 memory split into two 256-entry banks. Its input pass keeps signed `row_max` and unsigned 24-bit `S15`. A new maximum floor-shifts the old sum by `Log2Exp(new_max-row_max)` before the new term is added. Its output pass rereads each raw logit, derives `k_y`, `k_s`, and the two-bit `q_index`, then applies fixed coefficients `(256,205,171,146)` with round-to-nearest-even division and saturates only the final probability code at 256. The model runtime uses integer arithmetic only.
+
+The schedule checker assigns the lowest free address after completed reads, records every write and read pointer and bank, and rejects unread overwrites. On the fixed six-row corpus it accepts cycles 0 through 959 without gaps. Each row starts output two cycles after its last accept and emits one code per cycle. The 512x16 memory peaks at 258 live entries, records 702 safe address-reuse events after prior reads, and has zero output overlaps, same-address collisions, or unread overwrites. This is fixed-corpus schedule evidence only. It does not prove arbitrary-length safety, DP16KD inference, reset behavior, timing, or hardware area.
+
+The direct 64-element smoke passed with raw code sum 259 and first four outputs `[2,8,1,128]`. The fixed base profile command then passed all nine aggregate and per-length gates on six rows and 960 logits.
+
+| Scope | JSD | TV | MaxProbErr | Probability MSE | Raw mass | Zero codes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Aggregate | 0.06493209894815062 | 0.2549426262108862 | 0.019769354474365897 | 2.75276067468609e-06 | 6.0859375 | 498 |
+| Length 64 | 0.010408587470232811 | 0.09637615864038064 | 0.019769354474365897 | 8.175584106776151e-06 | 3.05078125 | 76 |
+| Length 256 | 0.054523511477917806 | 0.15856646757050555 | 0.01431274343179946 | 1.3970548166635744e-06 | 3.03515625 | 422 |
+
+The fixed gates remain JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5. TV and KL remain diagnostics. The normal length-256 row now has raw mass 1.03515625 and 167 zero codes. No coefficient, threshold, corpus row, or number format changed.
+
+`full_logit_perturbed.py` adds 64 to output position zero in each row and saturates at 256. The negative control failed JSD in all three scopes. Aggregate JSD was 0.44613982655634693, length-64 JSD was 0.18501111489866737, and length-256 JSD was 0.2611287116576796. It also failed MaxProbErr and probability MSE in all three scopes.
+
+The base model SHA-256 is `477c5e79616a085bb55154df96732e85e7fd68a8bc465d36bcf28dad6c4201c5`. The perturbed model SHA-256 is `70be57e480cc0c8b5384c37879d68f39be2014f4ca805d545a930b12038cfd64`. The base check SHA-256 is `58bd00b9899ad668bc8814850aa3a2c7ab00977fc0a42236abc6a8f599a3fe45`. The perturbed check SHA-256 is `5d147d1f441ba6656d95b6e069c2a0a31d42f34d26e2476e44644d82d95c8612`. The schedule check SHA-256 is `0ffadee54be744c9c41363bca15a5ec8a2abe8148cfc7a7fe2d4c121940017f3`.
+
+`full_logit_preflight.log`, `full_logit_schedule.log`, `full_logit_schedule_inspection.log`, `full_logit_smoke.log`, `full_logit_model.log`, `full_logit_perturbed.log`, and `full_logit_inspection.log` preserve the checks. The old model artifacts and `diagnostics.json` remain byte-identical. The profile writes `diagnostics.json` during model runs, so each invocation temporarily moved the old file aside and restored its exact bytes afterward. No RTL, hardware metrics, ledger row, or old-model equality gate was created. Full-logit RTL may start from this verified arithmetic and fixed-corpus schedule.

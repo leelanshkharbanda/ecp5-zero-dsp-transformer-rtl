@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "profile_name": "multi_mode_q610_stream",
+  "oracle_sha256": "3dee8669336ba3f8b96544f1d90f7583511a9962927cfe9f8d34efb78c772f49",
+  "behavioral_contract": {
+    "profile_name": "multi_mode_q610",
+    "sha256": "b7e0c0c9ca395c3a2f2d8317ba48e211aff42913c863bd1359afbf4ebc8150ef"
+  },
+  "experiment": "exp_030_unified_gelu_silu_q610_pipelined_rescue",
+  "top": "unified_gelu_silu_q610",
+  "status": "pass",
+  "timestamp_utc": "2026-11-29T09:24:16Z",
+  "target": {
+    "device": "ECP5-25K",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "min_fmax_mhz": null
+  },
+  "input": {
+    "encoding": "signed Q6.10",
+    "width": 16,
+    "scale": 1024.0,
+    "vectors": 65536,
+    "total_vectors": 131072,
+    "exhaustive_per_mode": true,
+    "modes": {
+      "0": "gelu",
+      "1": "silu"
+    },
+    "active_range": [
+      -8.0,
+      8.0
+    ],
+    "active_vectors_per_mode": {
+      "gelu": 16385,
+      "silu": 16385
+    }
+  },
+  "verification": {
+    "simulation_returncode": 0,
+    "accuracy_records": 131072,
+    "accuracy_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "unique_mode_inputs": 131072,
+    "unique_outputs": 33047,
+    "output_min_raw": -284,
+    "output_max_raw": 32767,
+    "stream_vectors": 131072,
+    "stream_records_per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "mixed_mode": true,
+    "interleaved": true,
+    "accuracy_stream_equal": true,
+    "ii": 1,
+    "back_to_back": true,
+    "input_interval_cycles": 1,
+    "idle_input_cycles": 0,
+    "valid_gaps": 0,
+    "reset_clears_valid_out": true,
+    "reset_evidence": {
+      "active_low": true,
+      "synchronous": true,
+      "valid_before_assertion": true,
+      "valid_out_low_after_assertion": true,
+      "valid_out_low_after_release": true,
+      "cleared_inflight_valid": true
+    },
+    "mode_dispatch_differs": true,
+    "mode_switch_count": 131071,
+    "regime_coverage": {
+      "near_zero": {
+        "gelu": 5,
+        "silu": 5
+      },
+      "tail": {
+        "gelu": 2,
+        "silu": 2
+      },
+      "outlier": {
+        "gelu": 4,
+        "silu": 4
+      }
+    },
+    "stream_first_accept_cycle": 0,
+    "stream_last_accept_cycle": 131071,
+    "stream_report_sha256": "a4ca93dd18bbb4bd1cf9b3e9d31063f8eafa087695e06b52817baac70bd45d49"
+  },
+  "reference": {
+    "kind": "builtin_fp64_activation_reference",
+    "research_use": true,
+    "mode_0": "GELU(x)=x*Phi(x)",
+    "mode_1": "SiLU(x)=x*sigmoid(x)"
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-404-gf01db861b (mod)",
+    "yosys": "Yosys 0.71+128 (git sha1 8759daead, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-127-gc54af70b)"
+  },
+  "source_sha256": {
+    "rtl/unified_gelu_silu_q610.sv": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7",
+    "tb/tb_unified_gelu_silu_q610.cpp": "57602989e564fc77d693ac008cb77a23161f3cac197305db70cee5fc706ecd92"
+  },
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert --top-module unified_gelu_silu_q610 --prefix Vdut --Mdir /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/verilator -CFLAGS '-std=c++17 -O2' -o dut_sim /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/tb/tb_unified_gelu_silu_q610.cpp",
+    "simulation": "/Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/verilator/dut_sim +stream_report=/Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/stream-report.json",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/seed-1.config --report /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/nextpnr-seed-1-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/seed-2.config --report /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/nextpnr-seed-2-report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/seed-3.config --report /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir/nextpnr-seed-3-report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  },
+  "reuse": {
+    "verilator_builds": 1,
+    "simulation_runs": 1,
+    "synthesis_runs": 1,
+    "route_runs": 3,
+    "simulation_trace_sha256": "601e293dcb476b4ab428a95df3b3a2d9f5f61ae5eb8fb9aa6def23340912990d",
+    "synth_netlist_sha256": "31f93ee4bc5dd989ff1dc6cbc1fdf99ceb8a8e960c0d2f9beaa6035bd5883088"
+  },
+  "routing_evidence": {
+    "1": {
+      "report_sha256": "f2a732b6e7f4ec60a005dcdf44871d95b001c13fa9150202d8e3f056befb86ab",
+      "log_sha256": "edd183f6fa1277c7ef2e2380db155e17a4b167c1d927742a1f2d59597ba01117",
+      "textcfg_sha256": "d5cba791e1bd66f6a922f9bde9a98d160f4e33a85442fbc7861c02dd9c5410fa"
+    },
+    "2": {
+      "report_sha256": "8e1bd68dfd5bd29a22a299d1a6fa0cc2e5c46f47ff4cce38da5ba4a2ad30b044",
+      "log_sha256": "a969ea994c3ba77531773088f2b3aca9eef55139841e6b5a08110e17cf5afcd6",
+      "textcfg_sha256": "c3781ba863c0d9f27cced99f7ccfca006f913c6b0b24755e2109c95d4505fe36"
+    },
+    "3": {
+      "report_sha256": "aa44b679be5f482bfc6ea1902e595194ade2ba52dab62170b4741b7f3905fc4e",
+      "log_sha256": "c9fe6eea6b1c1d24973b5ba0fbd75a4841515b9340064e239fd32e424918e74a",
+      "textcfg_sha256": "1c5359e38f10a40764588c40399ee85a118afac28a3bfd8fe7089106851e85bc"
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "results": [
+      {
+        "seed": 1,
+        "Fmax": 79.9488296508789
+      },
+      {
+        "seed": 2,
+        "Fmax": 80.50233459472656
+      },
+      {
+        "seed": 3,
+        "Fmax": 84.16799926757812
+      }
+    ],
+    "median": 80.50233459472656,
+    "min": 79.9488296508789,
+    "max": 84.16799926757812,
+    "spread": 4.219169616699219
+  },
+  "eda_timeout_seconds": 60,
+  "LUT": 203,
+  "FF": 66,
+  "DSP": 0,
+  "Fmax": 80.50233459472656,
+  "latency": 2,
+  "latency_cycles_min": 2,
+  "latency_cycles_max": 2,
+  "accuracy": {
+    "aggregate": {
+      "vectors": 131072,
+      "active_vectors": 32770,
+      "active_MSE": 8.555946819951857e-07,
+      "full_MSE": 2.7757011366901384e-07,
+      "active_max_abs_error": 0.0044251087806624345,
+      "full_max_abs_error": 0.0044251087806624345,
+      "active_DWMSE": 1.7056024889937295e-06,
+      "dwmse_sigma": 1.5
+    },
+    "per_mode": {
+      "gelu": {
+        "vectors": 65536,
+        "active_vectors": 16385,
+        "active_MSE": 5.375463450458566e-07,
+        "full_MSE": 1.3439478856775452e-07,
+        "active_max_abs_error": 0.004028964062792,
+        "full_max_abs_error": 0.004028964062792,
+        "active_DWMSE": 1.3795237248127967e-06,
+        "dwmse_sigma": 1.5
+      },
+      "silu": {
+        "vectors": 65536,
+        "active_vectors": 16385,
+        "active_MSE": 1.173643018944515e-06,
+        "full_MSE": 4.207454387702731e-07,
+        "active_max_abs_error": 0.0044251087806624345,
+        "full_max_abs_error": 0.0044251087806624345,
+        "active_DWMSE": 2.031681253174662e-06,
+        "dwmse_sigma": 1.5
+      }
+    }
+  }
+}

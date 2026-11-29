@@ -2,7 +2,7 @@
 
 ## Evidence boundary
 
-This synthesis covers the seven committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, and `exp_025`. The ledger contains 17 passing experiments. Every committed number below comes from the linked `metrics.json` or `audit.json`. Numbers for rejected candidates come only from `DEAD_ENDS.md` and are labeled uncommitted.
+This synthesis covers the eight committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, and `exp_030`. After `exp_030`, the ledger contains 18 passing experiments. Every committed number below comes from the linked `metrics.json` or `audit.json`. Numbers for rejected candidates come only from `DEAD_ENDS.md` and are labeled uncommitted.
 
 LUT means final mapped `LUT4 + TRELLIS_COMB`. Active MSE and DWMSE use the inclusive `[-8, +8]` range. DWMSE uses Gaussian sigma 1.5. Q8.8 and Q6.10 results use different scales and oracle contracts, so their error values do not form a direct format ranking.
 
@@ -17,8 +17,9 @@ LUT means final mapped `LUT4 + TRELLIS_COMB`. Active MSE and DWMSE use the inclu
 | [`exp_022`](experiments/exp_022_gelu_q610_rom_interp/metrics.json) | GELU Q6.10 | 123 | 34 | 0 | 1 | 1 | 60.7459602355957, seed 1 only |
 | [`exp_023`](experiments/exp_023_unified_gelu_silu_q610/metrics.json) | Unified GELU and SiLU Q6.10 | 231 | 35 | 0 | 1 | 1 | 55.7196159362793, seed 1 only |
 | [`exp_025`](experiments/exp_025_unified_gelu_silu_q610_timing_audit/metrics.json) | Unchanged unified GELU and SiLU Q6.10 timing audit | 231 | 35 | 0 | 1 | 1 | 55.533958435058594 median, 0.5228424072265625 spread, seeds 1, 2, and 3 |
+| [`exp_030`](experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/metrics.json) | Registered-ROM unified GELU and SiLU Q6.10 rescue | 203 | 66 | 0 | 1 | 2 | 80.50233459472656 median, 4.219169616699219 spread, seeds 1, 2, and 3 |
 
-All seven runs used a 100.0 MHz nextpnr constraint. A constraint is not an achieved frequency. `exp_010`, `exp_011`, and `exp_025` have three-seed timing evidence. The other four values have no spread and do not support a finalist speed claim.
+All eight runs used a 100.0 MHz nextpnr constraint. A constraint is not an achieved frequency. `exp_010`, `exp_011`, `exp_025`, and `exp_030` have three-seed timing evidence. The other four values have no spread and do not support a finalist speed claim.
 
 | Experiment | Scope | Active MSE | Full MSE | Active MaxAE | Active DWMSE |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +30,7 @@ All seven runs used a 100.0 MHz nextpnr constraint. A constraint is not an achie
 | `exp_022` | GELU Q6.10 | 5.643250445141283e-07 | 1.41089872045349e-07 | 0.004028964062792 | 1.4614000705802626e-06 |
 | `exp_023` | Aggregate | 8.555946819951857e-07 | 2.7757011366901384e-07 | 0.0044251087806624345 | 1.7056024889937295e-06 |
 | `exp_025` | Aggregate, unchanged RTL | 8.555946819951857e-07 | 2.7757011366901384e-07 | 0.0044251087806624345 | 1.7056024889937295e-06 |
+| `exp_030` | Aggregate, bit-exact registered-ROM rescue | 8.555946819951857e-07 | 2.7757011366901384e-07 | 0.0044251087806624345 | 1.7056024889937295e-06 |
 
 The unified Q8.8 core reports GELU active MSE `4.126178364111407e-05`, full MSE `2.579491082422552e-06`, MaxAE `0.021581331778909973`, and DWMSE `0.00010715101511810245`. It reports SiLU active MSE `8.554954763784106e-05`, full MSE `5.37989905309049e-06`, MaxAE `0.02754041421009347`, and DWMSE `9.592530142895222e-05`.
 
@@ -39,7 +41,7 @@ The unified Q6.10 core reports the following per-mode results.
 | GELU | 5.375463450458566e-07 | 1.3439478856775452e-07 | 0.004028964062792 | 1.3795237248127967e-06 |
 | SiLU | 1.173643018944515e-06 | 4.207454387702731e-07 | 0.0044251087806624345 | 2.031681253174662e-06 |
 
-## What the seven experiments establish
+## What the eight experiments establish
 
 The Q8.8 audits prove synchronous reset and back-to-back II=1 behavior for the existing GELU and SiLU datapaths. `exp_010` verifies all 65,536 inputs in accuracy and streaming phases. `exp_011` does the same. Their MaxAE values remain above 0.005, so reset and streaming compliance do not close the ML-safe accuracy gap. The one-LUT changes relative to `exp_008` and `exp_009` are not attributed to reset because the runs do not isolate mapped block contributions.
 
@@ -47,17 +49,19 @@ The Q8.8 audits prove synchronous reset and back-to-back II=1 behavior for the e
 
 The uniform-grid ROM premise replaces the rejected nonuniform correction decode. Under the same Q6.10 oracle, `exp_021` uses 151 LUTs versus the rejected `exp_020` result of 318 LUTs. That is a measured 167-LUT reduction. `exp_022` ports the premise to GELU and uses 123 LUTs with exact ReLU tails from magnitude 4. Both standalone cores pass exhaustive accuracy, synchronous reset, and contiguous II=1 checks with 0 DSPs.
 
-`exp_023` is the verified Track A finalist. It shares sign folding, grid decode, ROM reads, interpolation, rounding, sign reconstruction, tail selection, and output registers. Runtime mode selects ROM contents and the tail threshold. The core uses 231 LUTs, which is 43 LUTs below the 274-LUT standalone sum and 61 LUTs below the hierarchy-preserved 292-LUT mux control. It verifies 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. Worst MaxAE is `0.0044251087806624345`.
+`exp_023` is the verified one-cycle Track A baseline. It shares sign folding, grid decode, ROM reads, interpolation, rounding, sign reconstruction, tail selection, and output registers. Runtime mode selects ROM contents and the tail threshold. The core uses 231 LUTs, which is 43 LUTs below the 274-LUT standalone sum and 61 LUTs below the hierarchy-preserved 292-LUT mux control. It verifies 65,536 inputs per mode and a 131,072-record interleaved II=1 stream. Worst MaxAE is `0.0044251087806624345`.
 
-The area limiter is structural. Four mode-specific ROMs remain live in `exp_023`. The audit finds 192 `$meminit_v2` cells and 4 `$memrd` cells, with no pre-mapping `$mul` or `$div`. The run does not isolate the mapped LUT contribution of each block. The earlier seed-1 audit records a `17.94699987024069` ns register-to-register path through ROM selection, interpolation, sign, and tail logic. That path explains the earlier `55.7196159362793` MHz route, but it is not fresh critical-path evidence for `exp_025`.
+`exp_030` is the verified Track A finalist under Rule B. It preserves the deleted `exp_026` RTL byte-for-byte and is bit-exact to `exp_023` for 131072/131072 records. The core uses 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, and exactly 2 cycles of latency. Seed Fmax values are `79.9488296508789`, `80.50233459472656`, and `84.16799926757812` MHz. The median is `80.50233459472656` MHz and the spread is `4.219169616699219` MHz. Worst MaxAE remains `0.0044251087806624345`. The 95.0 MHz stretch target is unmet and does not block promotion.
 
-`exp_025` closes the three-seed timing question without changing the finalist. The RTL and testbench are byte-identical to `exp_023`. One simulation and one Yosys netlist serve three nextpnr routes. Seed 1 achieves `55.7196159362793` MHz, seed 2 achieves `55.533958435058594` MHz, and seed 3 achieves `55.196773529052734` MHz. The median is `55.533958435058594` MHz and the spread is `0.5228424072265625` MHz. Each seed has `run_count=1`. The spread is route-seed variation, not repeat-run variance. All values remain below the 100.0 MHz constraint and are reportable because no `--min-fmax` predicate was declared. The fresh profile records no critical path, so this audit does not infer that the registered ROM/interpolation datapath limits timing.
+Against `exp_023` and `exp_025`, `exp_030` uses 28 fewer LUTs, 31 more FFs, and one additional latency cycle. Its median Fmax is `24.968376159667966` MHz higher. Accuracy is unchanged. The candidate dominates on area and median speed while trading higher FF count and latency. The independent seed-1 audit records a `12.508000127971172` ns path from `magnitude_stage2_TRELLIS_FF_Q_8` to `y_TRELLIS_FF_Q_14`. That is fresh seed-1 evidence, not a cross-seed limiter claim.
+
+`exp_025` closes the three-seed timing question without changing the `exp_023` baseline. The RTL and testbench are byte-identical to `exp_023`. One simulation and one Yosys netlist serve three nextpnr routes. Seed 1 achieves `55.7196159362793` MHz, seed 2 achieves `55.533958435058594` MHz, and seed 3 achieves `55.196773529052734` MHz. The median is `55.533958435058594` MHz and the spread is `0.5228424072265625` MHz. Each seed has `run_count=1`. The spread is route-seed variation, not repeat-run variance. All values remain below the 100.0 MHz constraint and are reportable because no `--min-fmax` predicate was declared. The fresh profile records no critical path, so this audit does not infer that the registered ROM/interpolation datapath limits timing.
 
 The Q6.10 GELU tables changed between the standalone and unified experiments. `exp_022` used an experiment-local `erfc` reference, while the multi-mode oracle uses built-in `erf`. All GELU output codes matched, but the reference change caused a tiny MSE increase. Two one-code node changes removed that regression. GELU MSE and DWMSE improve in `exp_023`, MaxAE stays unchanged, and SiLU matches `exp_021` exactly.
 
 ## Rejected timing attempt
 
-The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. `exp_023` and `exp_025` remain the Track A baseline.
+The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. Rule B reclassifies the 95.0 MHz target as a stretch target. `exp_030` reproduced the architecture with fresh evidence and is now the Track A finalist. The historical `DEAD_ENDS.md` entry remains unchanged.
 
 ## Softmax normalization boundary
 
@@ -71,14 +75,14 @@ The legacy `exp_027` KL values are invalid under the corrected probability contr
 
 | Track | Verified position | Remaining gap |
 | --- | --- | --- |
-| A | `exp_023` is committed at 231 LUTs, 35 FFs, 0 DSPs, II=1, and 1-cycle latency. `exp_025` verifies a three-seed median of 55.533958435058594 MHz with 0.5228424072265625 MHz spread | Zero-retraining viability remains unproven |
+| A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Zero-retraining viability remains unproven |
 | B | No committed finalist | `exp_017` is an uncommitted 502-LUT near-miss, not a finalist |
 | C | No committed finalist | `exp_016`, `exp_018`, and `exp_019` are dead ends |
 | D | Oracle verified at `593a816`; no committed downstream metrics | The fixed compact probe rejected `exp_023`; zero-retraining viability remains unproven |
 
-The strict `<500` LUT target leaves 268 integer LUTs for Tracks B and C after allocating 231 LUTs to Track A. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP and II=1 claims apply to the verified Track A finalist, not to the full suite.
+The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allocating the measured 203 LUTs to Track A and the declared 320 and 340 LUTs to Tracks B and C. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP, 0-EBR, and II=1 claims apply to the verified Track A finalist, not to the full suite.
 
-`exp_017` verified 960 logits, reset, II=1, 199 FFs, 0 DSPs, and `39.37628173828125` MHz on one seed. It recorded KL `0.10016993224497585`, MaxProbErr `0.17968738742109425`, and probability MSE `7.667322791331943e-05`. Independent accounting reproduced 502 LUTs, missing the fixed `<500` gate by 2. No candidate RTL or metrics were committed. Adding 502 LUTs to Track A would allocate 733 LUTs before RMSNorm, so this shape cannot meet the current budget.
+`exp_017` verified 960 logits, reset, II=1, 199 FFs, 0 DSPs, and `39.37628173828125` MHz on one seed. It recorded KL `0.10016993224497585`, MaxProbErr `0.17968738742109425`, and probability MSE `7.667322791331943e-05`. Independent accounting reproduced 502 LUTs, missing the fixed `<500` gate by 2. No candidate RTL or metrics were committed. Adding 502 LUTs to the current 203-LUT Track A finalist would allocate 705 LUTs before RMSNorm, so this shape cannot meet the current 320-LUT Track B allocation.
 
 RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed.
 
@@ -86,7 +90,7 @@ The Track D oracle is verified at `593a816`, but `exp_023` did not pass the stri
 
 ## Top 3 Buildable Post-Endsem Artifacts
 
-1. The unified Q6.10 GELU and SiLU core at [`experiments/exp_023_unified_gelu_silu_q610/rtl/unified_gelu_silu_q610.sv`](experiments/exp_023_unified_gelu_silu_q610/rtl/unified_gelu_silu_q610.sv). It verifies both modes over all 65,536 signed inputs, a 131,072-record mixed-mode II=1 stream, synchronous reset, 231 LUTs, 35 FFs, 0 DSPs, and 1-cycle latency. Worst measured MaxAE is `0.0044251087806624345`. The unchanged-core audit in `exp_025` measures a `55.533958435058594` MHz median and `0.5228424072265625` MHz spread across seeds 1, 2, and 3.
+1. The unified Q6.10 GELU and SiLU core at [`experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv`](experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv). It verifies both modes over all 65,536 signed inputs, a 131,072-record mixed-mode II=1 stream, synchronous reset, 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, and 2-cycle latency. Worst measured MaxAE is `0.0044251087806624345`. The three-seed audit measures an `80.50233459472656` MHz median and `4.219169616699219` MHz spread. The 95.0 MHz stretch target is unmet under Rule B.
 
 2. The standalone Q6.10 GELU core at [`experiments/exp_022_gelu_q610_rom_interp/rtl/gelu_q610_rom_interp.sv`](experiments/exp_022_gelu_q610_rom_interp/rtl/gelu_q610_rom_interp.sv). It verifies all 65,536 signed inputs, contiguous II=1, synchronous reset, 123 LUTs, 34 FFs, 0 DSPs, and 1-cycle latency. MaxAE is `0.004028964062792`. The single seed-1 route measures `60.7459602355957` MHz.
 

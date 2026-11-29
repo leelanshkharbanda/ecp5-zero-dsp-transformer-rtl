@@ -1,0 +1,21 @@
+{
+  "artifact_mtime_ns": 1795944253546159729,
+  "baseline_output_sha256": "79a5e0782e7628e4f286b301acee6ec428417798ed0faf22e10923850b155f8c",
+  "candidate_output_sha256": "79a5e0782e7628e4f286b301acee6ec428417798ed0faf22e10923850b155f8c",
+  "experiment": "exp_030_unified_gelu_silu_q610_pipelined_rescue",
+  "first_mismatch": null,
+  "gelu_output_sha256": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+  "latency": 2,
+  "mismatches": 0,
+  "per_mode": {
+    "gelu": 65536,
+    "silu": 65536
+  },
+  "record_artifact_sha256": "ac280556fb6b45ae8ad0c1dfa1648fdb9be14ae986c44a8c10fb154efa7a5404",
+  "record_encoding": "little-endian int16 columns mode,input,output,latency",
+  "records": 131072,
+  "run_started_ns": 1795944242845031000,
+  "schema_version": 1,
+  "silu_output_sha256": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab",
+  "status": "pass"
+}

@@ -1,0 +1,190 @@
+{
+  "DSP": 0,
+  "EBR": 0,
+  "FF": 66,
+  "Fmax": 79.9488296508789,
+  "LUT": 203,
+  "LUT4": 203,
+  "TRELLIS_COMB": 0,
+  "architecture": {
+    "baseline_always_ff_blocks": 1,
+    "candidate_always_ff_blocks": 1,
+    "interior_register_stages": 1,
+    "interior_registered_signals": [
+      "value_stage2",
+      "delta_stage2",
+      "fraction_stage2",
+      "magnitude_stage2",
+      "negative_stage2",
+      "tail_stage2",
+      "valid_stage2"
+    ],
+    "recovered_exp026_rtl_byte_identical": true,
+    "recovered_exp026_rtl_sha256": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7",
+    "registered_selected_rom_outputs": [
+      "value_comb",
+      "delta_comb"
+    ],
+    "rom_literal_count": 192,
+    "rom_literal_sha256": "40aedd89413e5fda95c3b42610c9fbd7524a508fcc0d7f6ac917e88f40992026",
+    "rtl_division_operator": false,
+    "rtl_multiplication_operator": false,
+    "stage2_output_assignments": [
+      "y <= result_comb",
+      "valid_out <= valid_stage2"
+    ]
+  },
+  "bit_exact": {
+    "artifact_mtime_ns": 1795944253546159729,
+    "baseline_output_sha256": "79a5e0782e7628e4f286b301acee6ec428417798ed0faf22e10923850b155f8c",
+    "candidate_output_sha256": "79a5e0782e7628e4f286b301acee6ec428417798ed0faf22e10923850b155f8c",
+    "experiment": "exp_030_unified_gelu_silu_q610_pipelined_rescue",
+    "first_mismatch": null,
+    "gelu_output_sha256": "335520fda2ab2e1ef36ee42e19cb119d91a17e846fdd7b52a01fb1697bc66b18",
+    "latency": 2,
+    "mismatches": 0,
+    "per_mode": {
+      "gelu": 65536,
+      "silu": 65536
+    },
+    "record_artifact_sha256": "ac280556fb6b45ae8ad0c1dfa1648fdb9be14ae986c44a8c10fb154efa7a5404",
+    "record_encoding": "little-endian int16 columns mode,input,output,latency",
+    "records": 131072,
+    "run_started_ns": 1795944242845031000,
+    "schema_version": 1,
+    "silu_output_sha256": "2307235e87d12b0bf291299273ba1f8eb344e36374799dfefbac098b660e98ab",
+    "status": "pass"
+  },
+  "commands": {
+    "nextpnr-ecp5": "nextpnr-ecp5 --25k --package CABGA381 --json /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir_audit/synth.json --textcfg /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir_audit/audit.config --report /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir_audit/nextpnr-report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+    "yosys": "yosys -s /Users/leelanshkharbanda/Research/experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/obj_dir_audit/synth.ys"
+  },
+  "critical_paths": [
+    {
+      "delay_ns": 12.508000127971172,
+      "end_cell": "y_TRELLIS_FF_Q_14",
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "start_cell": "magnitude_stage2_TRELLIS_FF_Q_8",
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "delay_ns": 3.433000087738037,
+      "end_cell": "input_stage1_TRELLIS_FF_Q_2",
+      "from": "<async>",
+      "start_cell": "x[2]$tr_io",
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "delay_ns": 4.040000081062317,
+      "end_cell": "valid_out$tr_io",
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "start_cell": "valid_out_TRELLIS_FF_Q",
+      "to": "<async>"
+    }
+  ],
+  "eda_timeout_seconds": 60,
+  "experiment": "exp_030_unified_gelu_silu_q610_pipelined_rescue",
+  "floor_artifact_sha256": "9ed10f055ecbb6bf6ebc5195b59aeb38d8f7ef9259ad1b6c4b992af4db5c407e",
+  "floor_status": "pass",
+  "hard_gates": {
+    "aggregate": {
+      "active_DWMSE": 2.031681253174662e-06,
+      "active_MSE": 1.173643018944515e-06,
+      "active_max_abs_error": 0.0044251087806624345,
+      "full_MSE": 4.207454387702731e-07,
+      "full_max_abs_error": 0.0044251087806624345
+    },
+    "per_mode": {
+      "gelu": {
+        "active_DWMSE": 1.4614000705802626e-06,
+        "active_MSE": 5.643250445141283e-07,
+        "active_max_abs_error": 0.004028964062792,
+        "full_MSE": 1.41089872045349e-07,
+        "full_max_abs_error": 0.004028964062792
+      },
+      "silu": {
+        "active_DWMSE": 2.031681253174662e-06,
+        "active_MSE": 1.173643018944515e-06,
+        "active_max_abs_error": 0.0044251087806624345,
+        "full_MSE": 4.207454387702731e-07,
+        "full_max_abs_error": 0.0044251087806624345
+      }
+    },
+    "resources": {
+      "DSP": 0,
+      "EBR": 0,
+      "FF_max": 70,
+      "LUT_exclusive_max": 231,
+      "latency": 2,
+      "median_fmax_min": 75.0,
+      "rescue_max_abs_error": 0.0045,
+      "stretch_fmax": 95.0
+    }
+  },
+  "negative_controls": {
+    "controls": {
+      "bit_exact_mismatch": {
+        "observed_output_sha256": "fc21c4b7a344263fc75fba63eef8c974f4ee9444cb282985b78288e796644a9f",
+        "reason": "bit_exact_mismatch control changed the exhaustive output hash",
+        "rejected": true
+      },
+      "gap": {
+        "reason": "stream valid-cycle evidence has gaps or extras; missing=[2] extra=[]",
+        "rejected": true
+      },
+      "ignored_mode": {
+        "reason": "simulation outputs ignore runtime mode selection",
+        "rejected": true
+      },
+      "reset": {
+        "reason": "stream reset evidence does not prove synchronous",
+        "rejected": true
+      }
+    },
+    "eda_timeout_seconds": 60,
+    "experiment": "exp_030_unified_gelu_silu_q610_pipelined_rescue",
+    "schema_version": 1,
+    "simulation_runs": 4,
+    "source_sha256": {
+      "rtl/unified_gelu_silu_q610.sv": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7",
+      "tb/tb_unified_gelu_silu_q610.cpp": "57602989e564fc77d693ac008cb77a23161f3cac197305db70cee5fc706ecd92"
+    },
+    "status": "pass",
+    "verilator_builds": 1
+  },
+  "netlist_cell_counts": {
+    "CCU2C": 32,
+    "L6MUX21": 10,
+    "LUT4": 203,
+    "PFUMX": 57,
+    "TRELLIS_FF": 66
+  },
+  "netlist_sha256": "5f1cdf2607f7da8d297b6a0a3a480189e85f97563863106b2b82e5309612d533",
+  "premap_assertions": [
+    "select -assert-none t:$mul",
+    "select -assert-none t:$div"
+  ],
+  "premap_cell_counts": {
+    "$add": 6,
+    "$dff": 10,
+    "$ge": 1,
+    "$meminit_v2": 192,
+    "$memrd": 4,
+    "$mux": 11,
+    "$neg": 1,
+    "$not": 1,
+    "$sdff": 2,
+    "$sub": 1
+  },
+  "premap_divider_cells": 0,
+  "premap_memory_cells": 196,
+  "premap_multiplier_cells": 0,
+  "routing_report_sha256": "f2a732b6e7f4ec60a005dcdf44871d95b001c13fa9150202d8e3f056befb86ab",
+  "schema_version": 2,
+  "source_sha256": {
+    "rtl/unified_gelu_silu_q610.sv": "2f6831c903f3e9de9a9a0e617b3787cccf5ab44693a06d237153baa17af227f7",
+    "tb/tb_unified_gelu_silu_q610.cpp": "57602989e564fc77d693ac008cb77a23161f3cac197305db70cee5fc706ecd92"
+  },
+  "status": "pass",
+  "stretch_fmax_met": false
+}

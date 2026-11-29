@@ -55,6 +55,10 @@ The area limiter is structural. Four mode-specific ROMs remain live in `exp_023`
 
 The Q6.10 GELU tables changed between the standalone and unified experiments. `exp_022` used an experiment-local `erfc` reference, while the multi-mode oracle uses built-in `erf`. All GELU output codes matched, but the reference change caused a tiny MSE increase. Two one-code node changes removed that regression. GELU MSE and DWMSE improve in `exp_023`, MaxAE stays unchanged, and SiLU matches `exp_021` exactly.
 
+## Rejected timing attempt
+
+The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. `exp_023` and `exp_025` remain the Track A baseline.
+
 ## Progress toward the complete suite
 
 | Track | Verified position | Remaining gap |

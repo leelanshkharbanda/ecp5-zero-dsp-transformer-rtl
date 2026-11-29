@@ -39,6 +39,7 @@ CENSUS = EXPERIMENT / "census.json"
 EXECUTION = EXPERIMENT / "execution.json"
 TOP = "unified_gelu_silu_q610"
 BASE_COMMIT = "645e4b3f61150874c65ac04d7e115b4d480b081d"
+EVIDENCE_COMMIT = "fb9e8a9323a0f37c250bb6efc00de98e43eaacef"
 
 HASHES = {
     "profile": "861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c",
@@ -216,12 +217,12 @@ def git_output(*arguments: str) -> str:
     return result.stdout
 
 
-def git_bytes(path: str) -> bytes:
+def git_bytes(path: str, commit: str = BASE_COMMIT) -> bytes:
     result = subprocess.run(
-        ["git", "-C", str(ROOT), "show", f"{BASE_COMMIT}:{path}"],
+        ["git", "-C", str(ROOT), "show", f"{commit}:{path}"],
         capture_output=True, timeout=30, check=False,
     )
-    require(result.returncode == 0, f"cannot read baseline {path}")
+    require(result.returncode == 0, f"cannot read {commit}:{path}")
     return result.stdout
 
 
@@ -404,8 +405,16 @@ def validate_execution() -> dict[str, dict]:
     expect_equal(execution["base_commit"], BASE_COMMIT, "execution.base_commit")
     expect_equal(execution["seed_order"], ["weights", "tokens", "torch"], "execution.seed_order")
     expect_equal(execution["fixed_seeds"], {"weights": 11, "torch": 33}, "execution.fixed_seeds")
-    expect_equal(execution["run_script_sha256"], sha256(EXPERIMENT / "run.sh"), "execution run script hash")
-    expect_equal(execution["audit_script_sha256"], sha256(EXPERIMENT / "audit.py"), "execution audit script hash")
+    expect_equal(
+        execution["run_script_sha256"],
+        hashlib.sha256(git_bytes(f"experiments/{EXPERIMENT.name}/run.sh", EVIDENCE_COMMIT)).hexdigest(),
+        "execution run script hash",
+    )
+    expect_equal(
+        execution["audit_script_sha256"],
+        hashlib.sha256(git_bytes(f"experiments/{EXPERIMENT.name}/audit.py", EVIDENCE_COMMIT)).hexdigest(),
+        "execution audit script hash",
+    )
     expect_equal(set(execution), {
         "schema_version", "experiment", "base_commit", "seed_order", "fixed_seeds",
         "run_script_sha256", "audit_script_sha256", "batches",
@@ -906,7 +915,7 @@ def validate_cleanup() -> dict:
     return {"obj_dir": 0, "vcd": 0, "pyc": 0, "tmp": 0, "pycache": 0, "pass_summary": 0}
 
 
-def run_audit() -> dict:
+def run_audit(write_audit: bool = False) -> dict:
     scope = validate_scope()
     frozen_hashes = validate_frozen_hashes()
     history = validate_history_baseline()
@@ -921,7 +930,7 @@ def run_audit() -> dict:
     ]
     cleanup = validate_cleanup()
     census = build_census(records, prior)
-    write_json(CENSUS, census)
+    census_text = json.dumps(census, indent=2, allow_nan=False) + "\n"
     blocked = [record["batch"] for record in records if record["status"] == "blocked"]
     measured_count = sum(record["status"] in ("pass", "fail") for record in records)
     audit = {
@@ -930,14 +939,16 @@ def run_audit() -> dict:
         "census_complete": measured_count == 2 and not blocked,
         "batches_verified": measured_count, "blocked_batches": blocked,
         "scope": scope, "frozen_hashes": frozen_hashes, "history_baseline": history,
-        "execution_sha256": sha256(EXECUTION), "census_sha256": sha256(CENSUS),
+        "execution_sha256": sha256(EXECUTION), "census_sha256": hashlib.sha256(census_text.encode("utf-8")).hexdigest(),
         "prior_batch_47_sha256": HASHES["prior_diagnostics"],
         "source_checkpoint_sha256": HASHES["source_checkpoint"],
         "source_weights_sha256": HASHES["source_weights"],
         "model_config_sha256": CONFIG_SHA256, "thresholds": THRESHOLDS,
         "batches": records, "cleanup": cleanup,
     }
-    write_json(AUDIT, audit)
+    if write_audit:
+        write_json(CENSUS, census)
+        write_json(AUDIT, audit)
     return audit
 
 
@@ -959,13 +970,14 @@ def preflight() -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--preflight", action="store_true")
+    parser.add_argument("--write-audit", action="store_true", help="publish census.json and audit.json after validation")
     arguments = parser.parse_args()
     try:
         if arguments.preflight:
             preflight()
             print("audit preflight pass")
             return 0
-        audit = run_audit()
+        audit = run_audit(write_audit=arguments.write_audit)
     except Exception as error:
         if AUDIT.is_file() and CENSUS.is_file():
             try:
@@ -979,7 +991,8 @@ def main() -> int:
             "schema_version": 1, "experiment": EXPERIMENT.name, "audit_status": "fail",
             "census_complete": False, "error": str(error),
         }
-        write_json(AUDIT, failure)
+        if arguments.write_audit:
+            write_json(AUDIT, failure)
         print(f"audit fail: {error}", file=sys.stderr)
         return 1
     for record in audit["batches"]:

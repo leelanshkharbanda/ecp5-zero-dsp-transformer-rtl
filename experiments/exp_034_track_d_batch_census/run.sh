@@ -114,7 +114,7 @@ PY
 
 cleanup
 set +e
-"$PYTHON" "$EXPERIMENT_DIR/audit.py"
+"$PYTHON" "$EXPERIMENT_DIR/audit.py" --write-audit
 AUDIT_EXIT_CODE=$?
 set -e
 exit "$AUDIT_EXIT_CODE"

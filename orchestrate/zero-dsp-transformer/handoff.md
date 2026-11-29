@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Branch: `research`
-HEAD at measurement: `d40bf87`
+HEAD at measurement: `b291110`
 Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row in `LEDGER.csv`
 
 ## Verified frontier
@@ -23,7 +23,10 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 - The separate Q6.10 cores are `exp_022` GELU at 123 LUTs and `exp_021` SiLU at 151 LUTs.
 - The unified core beats their 274-LUT sum and the 292-LUT hierarchy-preserved mux control.
 - The legacy Track D oracle is verified in tools commit `593a816`. It proves table export, deterministic compact-probe inference, threshold evaluation, and negative controls, not a downstream pass. The trained Track D v2 oracle is verified in `24da9a8`.
-- `exp_024` ran once on the fixed compact probe. Aggregate, GELU, and SiLU each missed the predeclared `cosine >= 0.9999` gate. The profile exited 1 and published no metrics or table sidecars. No threshold was weakened, no measurement was rerun, and no failed RTL or metrics were committed. Zero-retraining viability remains unproven.
+- `exp_024` ran once on the fixed compact probe. Aggregate, GELU, and SiLU each missed the predeclared `cosine >= 0.9999` gate. The profile exited 1 and published no metrics or table sidecars. No threshold was weakened, no measurement was rerun, and no failed RTL or metrics were committed. That untrained negative result remains closed.
+- `exp_031_track_d_unified_q610_trained` passes the trained Track D v2 gates on the exact `exp_030` tables. One deterministic compact Transformer trained for exactly 400 Adam steps. Aggregate perplexity delta is `-4.026873733575798e-06`, top-1 agreement is `1.0`, and final hidden cosine is `0.999979168176651`. GELU values are `1.25126968142375e-06`, `1.0`, and `0.9999892115592957`. SiLU values are `-9.305017148575345e-06`, `1.0`, and `0.9999691247940063`. All nine gates pass.
+- The `exp_031` profile exited 0 and the focused audit passed. It verified 65,536 records per mode, 131,072 interleaved II=1 records, reset, fixed config and seeds, deterministic repeated inference, checkpoint contents, table/source/profile hashes, and cleanup. Checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. Metrics SHA-256 is `318c43983d25d600782fcbbf095016bacc561938b89e4e88a9524baf9fd86b5a`.
+- The `exp_031` claim is limited to one deterministic compact synthetic task with 14 targets per scope. It has no spread and is not a production benchmark. Production-model sensitivity remains open.
 - Track B has no committed finalist. The one-bit `exp_027` and two-bit `exp_028` model premises failed before RTL and remain unresolved. The dual-unit Softmax near-miss was 502 LUTs and remains uncommitted. Do not retune Softmax coefficients.
 - Track C has no committed finalist. Exact-bit RMSNorm reached 8191 LUTs and 11 DSPs and is rejected. The next candidate is `exp_029`, a model-first LOD RMSNorm experiment.
 
@@ -36,7 +39,8 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 - Track A finalist artifacts: `experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/metrics.json`, `audit.json`, `bit_exact.json`, `model_control.json`, and `controls/negative_controls.json`.
 - EBR-aware streaming v2 profiles: `tools/profiles/streaming_softmax_v2.py` and `tools/profiles/streaming_rmsnorm_v2.py`, verified in `664022f`. The Softmax v2 normalization correction is in `4a64b44`, with profile SHA-256 `3d943b71e7ff8659b5611c0950bd10d02345bf5645c49cbba5b52d61ef5e860e` and 21 focused plus 360 full tests passing.
 - Legacy Track D sensitivity profile: `tools/profiles/track_d_activation.py`, verified in `593a816`.
-- Trained Track D v2 sensitivity profile: `tools/profiles/track_d_activation_v2.py`, verified in `24da9a8`.
+- Trained Track D v2 sensitivity profile: `tools/profiles/track_d_activation_v2.py`, SHA-256 `861c9180f33ae86c9e2ff124729e0cb37062b4360be4c39b3b9f06d6f6edfd2c`, verified in `24da9a8` and used by `exp_031`.
+- Track D trained compact evidence: `experiments/exp_031_track_d_unified_q610_trained/metrics.json`, `diagnostics.json`, `metrics.checkpoint.pt`, `metrics.gelu.i2`, `metrics.silu.i2`, `audit.json`, `notes.md`, `run.sh`, and `audit.py`.
 - Q8.8 streaming and multi-mode profiles: `tools/profiles/q88_single_stream.py`, `tools/profiles/multi_mode_16b.py`.
 - Streaming profiles: `tools/profiles/streaming_softmax.py`, `tools/profiles/streaming_rmsnorm.py`.
 - Ledger SHA stamper: `tools/stamp_ledger.py`.
@@ -45,13 +49,13 @@ Finalist commit: see the `exp_030_unified_gelu_silu_q610_pipelined_rescue` row i
 
 ## Next run
 
-1. Read `AGENTS.md`, Track D in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
-2. Resume at `exp_031`, the trained or pretrained Track D v2 sensitivity experiment. Use `tools/profiles/track_d_activation_v2.py` with `experiments/exp_030_unified_gelu_silu_q610_pipelined_rescue/rtl/unified_gelu_silu_q610.sv` as the accepted Track A winner.
-3. Keep the fixed research gates: `abs(perplexity_delta) <= 0.15`, `top1_agreement >= 0.98`, and `final_hidden_state_cosine_similarity >= 0.995` for aggregate, GELU, and SiLU. Use 400 deterministic Adam steps by default or an already-local checkpoint with `--training-steps 0`.
+1. Read `AGENTS.md`, Track C in `RESEARCH_BRIEF.md`, ranked question 1 in `AGENDA.md`, and `orchestrate/zero-dsp-transformer/preferences.md`.
+2. Resume at `exp_029`, the model-first LOD RMSNorm experiment. Run `tools/profiles/streaming_rmsnorm_v2.py --model-check` before any RMSNorm RTL. Keep all four vector regimes and predeclare 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates. Prove vector accuracy gates against exact rounded Q8.8 first.
+3. Keep `exp_031` closed as a trained compact Track D pass for `exp_030`. Do not rerun it or generalize the result to production models.
 4. Keep `exp_027` and `exp_028` closed as pre-RTL model failures under the legacy KL gate. Do not retune Softmax coefficients. `exp_032` needs the feasible JSD/TV/MaxProbErr/MSE contract.
 5. Keep `exp_026` as a historical negative stretch-target record. Do not rerun it. `exp_030` is the fresh verified rescue and finalist.
-6. Keep the `exp_024` negative result closed. A new downstream question needs a new predeclaration and fresh artifacts. Do not rerun the failed probe or weaken its gate.
-7. After `exp_031`, return to `exp_029` model-first LOD RMSNorm, then `exp_032` Softmax. Run `streaming_rmsnorm_v2.py --model-check` before any RMSNorm RTL.
+6. Keep the `exp_024` untrained negative result closed. A new downstream question needs a new predeclaration and fresh artifacts.
+7. After `exp_029`, run `exp_032` Softmax under the corrected distribution gates.
 8. After the next six to eight committed experiments, run a fresh synthesizer subagent.
 
 ## Standing constraints

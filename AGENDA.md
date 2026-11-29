@@ -1,6 +1,6 @@
 # Research agenda
 
-Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. This agenda covers the committed activation evidence through `exp_030`, the historical `exp_026` negative stretch-target result, and the `exp_027` and `exp_028` pre-RTL Softmax results under the legacy epsilon-KL gate. `exp_030` is the verified Track A finalist. `exp_023` remains the committed one-cycle baseline and `exp_025` its unchanged timing audit. Tools fix `4a64b44` corrected probability-mass normalization but retained the impossible KL gate. The anti-trap harness unit replaces that gate with zero-safe JSD, optional TV, MaxProbErr, and probability MSE after proving the exact Q8.8 floor. Rule B preserves the `exp_030` Pareto winner while reporting its unmet 95.0 MHz stretch target. The next order is `exp_031 -> exp_029 -> exp_032` across Tracks D, C, and B. No historical measurement or `DEAD_ENDS.md` record is rewritten.
+Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. This agenda covers the committed activation evidence through `exp_030`, the trained compact Track D result in `exp_031`, the historical `exp_026` negative stretch-target result, and the `exp_027` and `exp_028` pre-RTL Softmax results under the legacy epsilon-KL gate. `exp_030` is the verified Track A finalist. `exp_031` passes all fixed trained compact sensitivity gates and retains the exact tables, checkpoint, and diagnostics. `exp_023` remains the committed one-cycle baseline and `exp_025` its unchanged timing audit. Tools fix `4a64b44` corrected probability-mass normalization but retained the impossible KL gate. The anti-trap harness unit replaces that gate with zero-safe JSD, optional TV, MaxProbErr, and probability MSE after proving the exact Q8.8 floor. Rule B preserves the `exp_030` Pareto winner while reporting its unmet 95.0 MHz stretch target. The next order is `exp_029 -> exp_032` across Tracks C and B. No historical measurement or `DEAD_ENDS.md` record is rewritten.
 
 ## Verified evidence
 
@@ -55,7 +55,21 @@ The v2 research gate now uses natural-log zero-safe JSD, optional TV, MaxProbErr
 
 Aggregate rescue headroom is `0.02721608871478505` JSD, `0.04203519388831567` MaxProbErr, and `4.9432482819421905e-05` probability MSE. Raw code mass, raw mass error, normalization factor, normalized probability sum, zero counts, JSD, TV, and diagnostic KL are recorded per row, per length, in aggregate metrics, and in diagnostics.
 
-Track C `exp_029` remains a model-first rescue, but it follows the Track D rescue in the required rotation. Run `tools/profiles/streaming_rmsnorm_v2.py --model-check` before any RTL.
+Track C `exp_029` remains a model-first rescue and is now the next experiment. Run `tools/profiles/streaming_rmsnorm_v2.py --model-check` before any RTL.
+
+## Track D trained compact verdict
+
+`exp_031` ran the fixed Track D v2 command once on the exact `exp_030` Q6.10 tables. The profile trained the declared compact Transformer for exactly 400 Adam steps, exported 65,536 records per mode, verified 131,072 interleaved II=1 records and synchronous reset, and repeated quantized inference bitwise. The command exited 0 and the focused audit passed.
+
+| Scope | Perplexity delta | Top-1 agreement | Final hidden cosine | Activation MaxAE |
+| --- | ---: | ---: | ---: | ---: |
+| Aggregate | -4.026873733575798e-06 | 1.0 | 0.999979168176651 | 0.004425108432769775 |
+| GELU | 1.25126968142375e-06 | 1.0 | 0.9999892115592957 | 0.004028962925076485 |
+| SiLU | -9.305017148575345e-06 | 1.0 | 0.9999691247940063 | 0.004425108432769775 |
+
+All nine fixed gates pass. Training loss moved from `3.48294997215271` to `0.00715869665145874`. The checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. The metrics SHA-256 is `318c43983d25d600782fcbbf095016bacc561938b89e4e88a9524baf9fd86b5a`. Full evidence is in `experiments/exp_031_track_d_unified_q610_trained/`.
+
+This is one deterministic trained run on a compact synthetic next-token task with 14 targets per scope. It has no spread and is not a production benchmark. It closes the trained compact question for `exp_030`, not production-model zero-retraining viability. The ledger cosine cell stays blank because the existing schema test reserves that column for RMSNorm. Full sensitivity remains in metrics and notes.
 
 ## Budget and open gates
 
@@ -67,23 +81,21 @@ Track B has no committed finalist. Its one-bit and two-bit model premises failed
 
 Track C has no committed finalist. `exp_016` and `exp_018` failed accuracy. `exp_019` passed vector accuracy and II=1 but used 8191 LUTs and 11 DSPs. Exact products and unrolled division and root remain rejected premises.
 
-Track D has no committed downstream metrics. The single untrained random-weight probe in `exp_024` failed its predeclared cosine gate in aggregate, GELU, and SiLU scopes. Its negative result remains closed and is not a trained-model sensitivity verdict. The v2 path uses a deterministic compact Transformer trained for 400 Adam steps by default, or an already-local pretrained Torch/HuggingFace GPT-2 checkpoint with `--training-steps 0`. Research gates are fixed at `abs(perplexity_delta) <= 0.15`, `top1_agreement >= 0.98`, and `final_hidden_state_cosine_similarity >= 0.995` for aggregate, GELU, and SiLU scopes. Failures retain diagnostics and the checkpoint but publish no metrics, table sidecars, failed RTL, or ledger row.
+Track D has one committed trained compact pass in `exp_031`. The single untrained random-weight probe in `exp_024` failed its predeclared cosine gate in aggregate, GELU, and SiLU scopes. Its negative result remains closed and is not a trained-model sensitivity verdict. The v2 path uses a deterministic compact Transformer trained for 400 Adam steps by default, or an already-local pretrained Torch/HuggingFace GPT-2 checkpoint with `--training-steps 0`. Research gates are fixed at `abs(perplexity_delta) <= 0.15`, `top1_agreement >= 0.98`, and `final_hidden_state_cosine_similarity >= 0.995` for aggregate, GELU, and SiLU scopes. Failures retain diagnostics and the checkpoint but publish no metrics, table sidecars, failed RTL, or ledger row.
 
 The complete suite has no measured LUT total, no suite-wide 0-DSP proof, and no suite-wide timing sweep. The 0-DSP, 0-EBR, and II=1 evidence for `exp_030` applies to Track A only.
 
 ## Ranked next questions
 
-The untrained fixed-probe question is answered negative. `exp_024` missed its predeclared cosine gate in all three scopes without publishing metrics or sidecars. It does not answer the trained or pretrained Track D v2 question. The unchanged unified Q6.10 timing question is answered by `exp_025`. The registered ROM-output Pareto question is answered positive by `exp_030`, which passes every hard gate and becomes the Track A finalist under Rule B. The one-bit model-first Softmax question is answered negative by `exp_027` before RTL under an invalid legacy KL diagnostic. The two-bit model-first Softmax question is answered negative by `exp_028` before RTL only under the now-discredited epsilon-KL gate. Track B needs the `exp_032` JSD/TV rescue. The remaining rotation is `exp_031 -> exp_029 -> exp_032`.
+The untrained fixed-probe question is answered negative. `exp_024` missed its predeclared cosine gate in all three scopes without publishing metrics or sidecars. It does not answer the trained or pretrained Track D v2 question. The trained compact question for `exp_030` is answered positive by `exp_031` on one deterministic synthetic run. Production-model sensitivity remains open. The unchanged unified Q6.10 timing question is answered by `exp_025`. The registered ROM-output Pareto question is answered positive by `exp_030`, which passes every hard gate and becomes the Track A finalist under Rule B. The one-bit model-first Softmax question is answered negative by `exp_027` before RTL under an invalid legacy KL diagnostic. The two-bit model-first Softmax question is answered negative by `exp_028` before RTL only under the now-discredited epsilon-KL gate. Track B needs the `exp_032` JSD/TV rescue. The remaining rotation is `exp_029 -> exp_032`.
 
-1. Can `exp_031` answer the trained or pretrained Track D v2 sensitivity question? Use `track_d_activation_v2.py` with `exp_030` as the accepted Track A winner and retain the fixed sensitivity gates. This pivot satisfies the max-3 rotation before returning to Tracks C and B.
+1. Can `exp_029` establish a model-first LOD RMSNorm before RTL? Use block-floating accumulation of 4-bit dynamic-compressed square-LUT codes, followed by one LOD and a small reciprocal-square-root LUT. Run `streaming_rmsnorm_v2.py --model-check` before RTL. Keep all four vector regimes and predeclare 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates before RTL. Prove the declared vector accuracy gates against exact rounded Q8.8 first. The candidate must contain no exact wide product, unrolled divider, or root iteration. This replaces the rejected exact-bit shape from `exp_019`.
 
-2. Can `exp_029` establish a model-first LOD RMSNorm before RTL? Use block-floating accumulation of 4-bit dynamic-compressed square-LUT codes, followed by one LOD and a small reciprocal-square-root LUT. Run `streaming_rmsnorm_v2.py --model-check` before RTL. Keep all four vector regimes and predeclare 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates before RTL. Prove the declared vector accuracy gates against exact rounded Q8.8 first. The candidate must contain no exact wide product, unrolled divider, or root iteration. This replaces the rejected exact-bit shape from `exp_019`.
+2. Can `exp_032` rescue the fixed two-bit Softmax model under a feasible distribution gate? Reuse coefficients `(256, 205, 171, 146)` without retuning and apply JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5 on aggregate and both lengths. KL is diagnostic only. Declare a TV limit only after its own exact-floor proof. Author RTL only after this model gate and a perturbed negative control pass.
 
-3. Can `exp_032` rescue the fixed two-bit Softmax model under a feasible distribution gate? Reuse coefficients `(256, 205, 171, 146)` without retuning and apply JSD <= 0.08, MaxProbErr <= 0.05, and probability MSE <= 5e-5 on aggregate and both lengths. KL is diagnostic only. Declare a TV limit only after its own exact-floor proof. Author RTL only after this model gate and a perturbed negative control pass.
+3. Does the integrated A, B, and C suite fit below 900 LUTs with shared control and I/O? Synthesize the real top level only after Tracks B and C have passing candidates. Report total `LUT4 + TRELLIS_COMB`, total DP16KD, total DSPs, reset behavior, II=1, and a three-seed timing sweep. The current 203-LUT Track A allocation is not a suite total.
 
-4. Does the integrated A, B, and C suite fit below 900 LUTs with shared control and I/O? Synthesize the real top level only after Tracks B and C have passing candidates. Report total `LUT4 + TRELLIS_COMB`, total DP16KD, total DSPs, reset behavior, II=1, and a three-seed timing sweep. The current 203-LUT Track A allocation is not a suite total.
-
-5. Can winning Track A/B/C tables meet the fixed Track D v2 sensitivity gates on a trained or already-local pretrained model? Use `track_d_activation_v2.py`, retain its checkpoint and diagnostics on every measured failure, and make a research claim only from a fresh passing `metrics.json`. Identity fixtures and tiny training overrides marked `research_use=false` remain plumbing controls.
+4. Can winning Track A/B/C tables meet the fixed Track D v2 sensitivity gates on a trained or already-local pretrained model? `exp_031` passes for Track A on the deterministic compact model. Keep that boundary. Use `track_d_activation_v2.py` for later tracks, retain its checkpoint and diagnostics on every measured failure, and make a research claim only from a fresh passing `metrics.json`. Identity fixtures and tiny training overrides marked `research_use=false` remain plumbing controls.
 
 ## Closed timing question
 

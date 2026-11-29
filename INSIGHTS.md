@@ -2,7 +2,7 @@
 
 ## Evidence boundary
 
-This synthesis covers the eight committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, and `exp_030`. After `exp_030`, the ledger contains 18 passing experiments. Every committed number below comes from the linked `metrics.json` or `audit.json`. Numbers for rejected candidates come only from `DEAD_ENDS.md` and are labeled uncommitted.
+This synthesis covers the nine committed experiments since the prior review. They are `exp_010`, `exp_011`, `exp_013`, `exp_021`, `exp_022`, `exp_023`, `exp_025`, `exp_030`, and `exp_031`. After `exp_031`, the ledger contains 19 passing experiments. Every committed number below comes from the linked `metrics.json` or `audit.json`. Numbers for rejected candidates come only from `DEAD_ENDS.md` and are labeled uncommitted.
 
 LUT means final mapped `LUT4 + TRELLIS_COMB`. Active MSE and DWMSE use the inclusive `[-8, +8]` range. DWMSE uses Gaussian sigma 1.5. Q8.8 and Q6.10 results use different scales and oracle contracts, so their error values do not form a direct format ranking.
 
@@ -41,7 +41,7 @@ The unified Q6.10 core reports the following per-mode results.
 | GELU | 5.375463450458566e-07 | 1.3439478856775452e-07 | 0.004028964062792 | 1.3795237248127967e-06 |
 | SiLU | 1.173643018944515e-06 | 4.207454387702731e-07 | 0.0044251087806624345 | 2.031681253174662e-06 |
 
-## What the eight experiments establish
+## What the nine experiments establish
 
 The Q8.8 audits prove synchronous reset and back-to-back II=1 behavior for the existing GELU and SiLU datapaths. `exp_010` verifies all 65,536 inputs in accuracy and streaming phases. `exp_011` does the same. Their MaxAE values remain above 0.005, so reset and streaming compliance do not close the ML-safe accuracy gap. The one-LUT changes relative to `exp_008` and `exp_009` are not attributed to reset because the runs do not isolate mapped block contributions.
 
@@ -59,6 +59,20 @@ Against `exp_023` and `exp_025`, `exp_030` uses 28 fewer LUTs, 31 more FFs, and 
 
 The Q6.10 GELU tables changed between the standalone and unified experiments. `exp_022` used an experiment-local `erfc` reference, while the multi-mode oracle uses built-in `erf`. All GELU output codes matched, but the reference change caused a tiny MSE increase. Two one-code node changes removed that regression. GELU MSE and DWMSE improve in `exp_023`, MaxAE stays unchanged, and SiLU matches `exp_021` exactly.
 
+## Trained Track D compact result
+
+`exp_031` answers the trained compact sensitivity question for `exp_030`. The fixed profile trained one two-layer, 16-wide Transformer for exactly 400 Adam steps on a seeded synthetic next-token batch. It exported the exact committed Q6.10 tables, verified 65,536 records per mode and 131,072 interleaved II=1 records, and repeated quantized inference bitwise. All nine fixed gates pass.
+
+| Scope | Perplexity delta | Top-1 agreement | Final hidden cosine | Activation MaxAE |
+| --- | ---: | ---: | ---: | ---: |
+| Aggregate | -4.026873733575798e-06 | 1.0 | 0.999979168176651 | 0.004425108432769775 |
+| GELU | 1.25126968142375e-06 | 1.0 | 0.9999892115592957 | 0.004028962925076485 |
+| SiLU | -9.305017148575345e-06 | 1.0 | 0.9999691247940063 | 0.004425108432769775 |
+
+Training loss moved from `3.48294997215271` to `0.00715869665145874`. The verified checkpoint SHA-256 is `b940489c8c85cea3c5d7fb07520d4b5186a4c53e0396573d79e2d1bc121481c0`. The metrics SHA-256 is `318c43983d25d600782fcbbf095016bacc561938b89e4e88a9524baf9fd86b5a`. The profile exited 0 and the focused audit passed.
+
+Explain the Number limits this result to one deterministic run with 14 scored targets per scope. There is no spread, no dataset variation, and no production-model evidence. The result supports exact `exp_030` table substitution on this compact trained task. It does not establish production benchmark zero-retraining viability.
+
 ## Rejected timing attempt
 
 The uncommitted `exp_026` candidate added one ROM-output register and reduced measured area to 203 LUTs from the 231-LUT `exp_023` baseline, but its single attempt missed the fixed 95.0 MHz median gate at 80.50233459472656 MHz. This measured case does not establish a general area or timing rule. The immutable profile recorded no critical path, so no limiter is claimed. Rule B reclassifies the 95.0 MHz target as a stretch target. `exp_030` reproduced the architecture with fresh evidence and is now the Track A finalist. The historical `DEAD_ENDS.md` entry remains unchanged.
@@ -75,10 +89,10 @@ The legacy `exp_027` KL values are invalid under the corrected probability contr
 
 | Track | Verified position | Remaining gap |
 | --- | --- | --- |
-| A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Zero-retraining viability remains unproven |
+| A | `exp_030` is committed at 203 LUTs, 66 FFs, 0 DSPs, 0 EBRs, II=1, and 2-cycle latency. Its three-seed median is 80.50233459472656 MHz with 4.219169616699219 MHz spread | Production-model zero-retraining viability remains unproven |
 | B | No committed finalist | `exp_017` is an uncommitted 502-LUT near-miss, not a finalist |
 | C | No committed finalist | `exp_016`, `exp_018`, and `exp_019` are dead ends |
-| D | Oracle verified at `593a816`; no committed downstream metrics | The fixed compact probe rejected `exp_023`; zero-retraining viability remains unproven |
+| D | `exp_031` passes all nine trained compact gates for `exp_030` at 400 Adam steps | Production-model and multi-run sensitivity remain open |
 
 The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allocating the measured 203 LUTs to Track A and the declared 320 and 340 LUTs to Tracks B and C. This is budget arithmetic, not a measured integrated total. No complete suite LUT count exists yet. The 0-DSP, 0-EBR, and II=1 claims apply to the verified Track A finalist, not to the full suite.
 
@@ -86,7 +100,7 @@ The `<900` LUT suite budget leaves 37 integer LUTs for Tracks B and C after allo
 
 RMSNorm remains unresolved. `exp_016` and `exp_018` failed normal-vector accuracy and committed no passing metrics. `exp_019` passed its vector oracle but used 8191 LUTs and 11 DSPs, with 201 FFs, `3.5665245056152344` MHz, and 71-cycle maximum latency. Its vector MSE was `8.810841547207584e-07`, MaxAE was `0.00191900458906491`, and cosine similarity was `0.9999993502724691`. The exact products and unrolled division and root failed the fixed resource gates. No failed RTL or metrics were committed.
 
-The Track D oracle is verified at `593a816`, but `exp_023` did not pass the strict compact-probe cosine gate. `exp_024` ran once, exited 1 in aggregate, GELU, and SiLU scopes, and published no metrics or sidecars. Zero-retraining viability remains unproven.
+The legacy Track D oracle is verified at `593a816`. Its untrained `exp_024` probe failed all three cosine scopes and published no metrics. The trained v2 oracle is verified at `24da9a8`. `exp_031` now passes all nine fixed gates for `exp_030` on one deterministic compact trained model. Production-model zero-retraining viability remains unproven.
 
 ## Top 3 Buildable Post-Endsem Artifacts
 

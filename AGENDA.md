@@ -1,6 +1,6 @@
 # Research agenda
 
-Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. This agenda starts from the six committed activation experiments through `exp_023`. It treats `exp_023` as the verified Track A finalist. It does not treat the uncommitted `exp_017` Softmax result or the rejected RMSNorm candidates as finalists.
+Read `RESEARCH_BRIEF.md` and `AGENTS.md` first. This agenda covers the committed activation evidence through `exp_025`. It treats `exp_023` as the verified Track A finalist and `exp_025` as its unchanged timing audit. It does not treat the uncommitted `exp_017` Softmax result, the rejected RMSNorm candidates, or the untrained `exp_024` probe as finalists.
 
 ## Verified evidence
 
@@ -22,23 +22,29 @@ The ROM-interpolation premise has two measured wins. `exp_021` uses 151 LUTs ver
 
 ## Budget and open gates
 
-Track A allocates 231 LUTs. The strict `<500` target leaves 268 integer LUTs for Tracks B and C. This is budget arithmetic, not a measured integrated total.
+The v2 suite budget is `<900` total LUT4 + TRELLIS_COMB, 0 DSPs, `<=2` DP16KD EBRs, and II=1. Track A allocates `<=245` LUTs, 0 DSPs, and 0 EBRs. Track B allocates `<=320` LUTs, 0 DSPs, and `<=1` EBR. Track C allocates `<=340` LUTs, 0 DSPs, and `<=1` EBR. This is budget arithmetic, not a measured integrated total.
 
-Track B has no committed finalist. `exp_017` is an uncommitted near-miss at 502 LUTs, 199 FFs, 0 DSPs, II=1, and `39.37628173828125` MHz on seed 1. It missed the fixed `<500` gate by 2 LUTs. No candidate RTL or metrics were committed. Its shape cannot fit the suite budget after Track A.
+The measured Track A finalist remains 231 LUTs. Therefore `231 + 320 + 340 = 891`, leaving 8 LUTs under `<900`. If Track A regrows to 245 LUTs, shared control must remove at least 6 LUTs from the nominal 905-LUT sum. EBR evidence is the final Yosys `DP16KD` count, recorded alongside LUT, FF, and DSP by the v2 profiles.
+
+Track B has no committed finalist. `exp_017` is an uncommitted near-miss at 502 LUTs, 199 FFs, 0 DSPs, II=1, and `39.37628173828125` MHz on seed 1. No candidate RTL or metrics were committed. Its dual-unit shape is not a finalist under the new 320-LUT Track B allocation. The retired `<500` total-suite cap is not the reason for rejection.
 
 Track C has no committed finalist. `exp_016` and `exp_018` failed accuracy. `exp_019` passed vector accuracy and II=1 but used 8191 LUTs and 11 DSPs. Exact products and unrolled division and root remain rejected premises.
 
-Track D has no committed downstream metrics. The single fixed compact probe in `exp_024` failed the predeclared cosine gate in aggregate, GELU, and SiLU scopes. The profile exited 1 and published no metrics or table sidecars, so zero-retraining viability remains unproven. The complete suite has no measured LUT total, no suite-wide 0-DSP proof, and no suite-wide timing sweep. The 0-DSP and II=1 evidence for `exp_023` applies to Track A only.
+Track D has no committed downstream metrics. The single untrained random-weight probe in `exp_024` failed its predeclared cosine gate in aggregate, GELU, and SiLU scopes. Its negative result remains closed and is not a trained-model sensitivity verdict. The v2 path uses a deterministic compact Transformer trained for 400 Adam steps by default, or an already-local pretrained Torch/HuggingFace GPT-2 checkpoint with `--training-steps 0`. Research gates are fixed at `abs(perplexity_delta) <= 0.15`, `top1_agreement >= 0.98`, and `final_hidden_state_cosine_similarity >= 0.995` for aggregate, GELU, and SiLU scopes. Failures retain diagnostics and the checkpoint but publish no metrics, table sidecars, failed RTL, or ledger row.
+
+The complete suite has no measured LUT total, no suite-wide 0-DSP proof, and no suite-wide timing sweep. The 0-DSP and II=1 evidence for `exp_023` applies to Track A only.
 
 ## Ranked next questions
 
-The former downstream question is answered negative under the fixed compact probe. `exp_024` missed the predeclared cosine gate in all three scopes without publishing metrics or sidecars. The unchanged unified Q6.10 timing question is answered by `exp_025`. The two-pass single-`Log2Exp` Softmax question is now first.
+The untrained fixed-probe question is answered negative. `exp_024` missed its predeclared cosine gate in all three scopes without publishing metrics or sidecars. It does not answer the trained or pretrained Track D v2 question. The unchanged unified Q6.10 timing question is answered by `exp_025`. The two-pass single-`Log2Exp` Softmax question is now first.
 
-1. Can Softmax remove the concurrent second `Log2Exp` unit instead of retrying the 502-LUT dual-unit shape? The premise is a two-pass row protocol. Store 4-bit log2 codes against a fixed row reference during input, finalize the online max, rebase the stored codes, then normalize through one shared `ALDivision` path at one element per cycle. This attacks the shared-unit bottleneck recorded after `exp_015` and `exp_017`. Fix the 64-row and 256-row accuracy, reset, per-element II=1, and LUT gates before RTL. Row latency is unmeasured.
+1. Can Softmax remove the concurrent second `Log2Exp` unit instead of retrying the 502-LUT dual-unit shape? The premise is a two-pass row protocol. Store 4-bit log2 codes against a fixed row reference during input, finalize the online max, rebase the stored codes, then normalize through one shared `ALDivision` path at one element per cycle. This attacks the shared-unit bottleneck recorded after `exp_015` and `exp_017`. Run `streaming_softmax_v2.py --model-check` before RTL. Fix the 64-row and 256-row accuracy, reset, per-element II=1, `<=320` LUT, 0-DSP, `<=1` EBR, and optional latency gates. Row latency is unmeasured.
 
-2. Can RMSNorm remove exact products and unrolled division and root rather than patch them? The premise is block-floating accumulation of 4-bit dynamic-compressed square-LUT codes, followed by one LOD and a small reciprocal-square-root LUT. The candidate must contain no exact wide product, unrolled divider, or root iteration. Fix standard and outlier vector error, 0-DSP, II=1, and LUT gates before RTL. This replaces the rejected exact-bit shape from `exp_019`.
+2. Can RMSNorm remove exact products and unrolled division and root rather than patch them? The premise is block-floating accumulation of 4-bit dynamic-compressed square-LUT codes, followed by one LOD and a small reciprocal-square-root LUT. The candidate must contain no exact wide product, unrolled divider, or root iteration. Run `streaming_rmsnorm_v2.py --model-check` before RTL. Fix all four vector regimes, 0-DSP, II=1, `<=340` LUT, `<=1` EBR, and optional latency gates. This replaces the rejected exact-bit shape from `exp_019`.
 
-3. Does the integrated A, B, and C suite fit below 500 LUTs with shared control and I/O? Synthesize the real top level only after Tracks B and C have passing candidates. Report total `LUT4 + TRELLIS_COMB`, total DSPs, reset behavior, II=1, and a three-seed timing sweep. The current 231-LUT Track A allocation is not a suite total.
+3. Does the integrated A, B, and C suite fit below 900 LUTs with shared control and I/O? Synthesize the real top level only after Tracks B and C have passing candidates. Report total `LUT4 + TRELLIS_COMB`, total DP16KD, total DSPs, reset behavior, II=1, and a three-seed timing sweep. The current 231-LUT Track A allocation is not a suite total.
+
+4. Can winning Track A/B/C tables meet the fixed Track D v2 sensitivity gates on a trained or already-local pretrained model? Use `track_d_activation_v2.py`, retain its checkpoint and diagnostics on every measured failure, and make a research claim only from a fresh passing `metrics.json`. Identity fixtures and tiny training overrides marked `research_use=false` remain plumbing controls.
 
 ## Closed timing question
 

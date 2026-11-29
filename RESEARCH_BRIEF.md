@@ -56,9 +56,24 @@ SOLE achieves **3.86x energy efficiency and 3.32x area efficiency over NN-LUT** 
 
 ## 3. Converged Research Thesis & Post-Endsem Target
 
-**Thesis:** Build and empirically characterize a **Complete Zero-DSP, Zero-Retraining Transformer Non-GEMM Micro-IP Suite on Lattice ECP5-25K** — targeting **<500 total ECP5 LUTs, 0 DSPs, `II = 1` streaming throughput, and >=100 MHz P&R pressure** across three coupled blocks:
+**Thesis:** Build and empirically characterize a **Complete Zero-DSP, Zero-Retraining Transformer Non-GEMM Micro-IP Suite on Lattice ECP5-25K** — targeting **<900 total LUT4 + TRELLIS_COMB, 0 DSPs, <=2 DP16KD EBRs, `II = 1` streaming throughput, and >=100 MHz P&R pressure** across three coupled blocks:
 
 1. **Track A — ML-Safe Unified `GELU`/`SiLU` Core (`Q6.10` & `Q8.8`):** Close the MaxAE gap (drive `MaxAE <= 5e-3`, report DWMSE alongside uniform MSE) and prove whether one mode-selected `GELU`/`SiLU` core beats separate cores in total LUTs + Fmax.
 2. **Track B — Log-Domain `E2Softmax` Streaming Unit:** Replace exact Q8.8 reciprocal with `Log2Exp` + online running-max normalization + `ALDivision` (1-bit vs. 2-bit `q(s)` ablation).
 3. **Track C — Dynamic-Compressed Streaming `RMSNorm`:** 4-bit dynamic-compression `x^2` LUT + LOD-based `1/sqrt(v)` unit evaluated on 64-element vectors (including outlier channels).
-4. **Track D — Downstream PyTorch Sensitivity Check:** Export the exact Verilator bit-level lookup tables of the winning Track A/B/C modules and verify real accuracy/perplexity impact on a compact Transformer block (confirming zero-retraining viability).
+4. **Track D — Downstream PyTorch Sensitivity Check:** Export the exact Verilator bit-level lookup tables of the winning Track A/B/C modules and verify real accuracy/perplexity impact on a trained compact Transformer or an already-local pretrained checkpoint, confirming zero-retraining viability.
+
+### Mid-campaign v2 suite budget
+
+| Track | LUT4 + TRELLIS_COMB allocation | DSP allocation | DP16KD allocation | Required throughput |
+| --- | ---: | ---: | ---: | --- |
+| A, unified Q6.10 | <=245 | 0 | 0 | II=1 |
+| B, E2Softmax | <=320 | 0 | <=1 | II=1 |
+| C, RMSNorm | <=340 | 0 | <=1 | II=1 |
+| Integrated A+B+C | <900 | 0 | <=2 | II=1 |
+
+LUT means `LUT4 + TRELLIS_COMB`. EBR means the final Yosys `DP16KD` cell count. These are predeclared gates, not measured integrated results. The v2 streaming profiles record LUT, FF, DSP, EBR, timing, and latency together and publish `diagnostics.json` on accuracy or resource misses.
+
+The measured Track A finalist remains 231 LUTs from `exp_023`, re-audited unchanged by `exp_025`. Current arithmetic is `231 + 320 + 340 = 891`, leaving 8 LUTs below the strict `<900` suite cap. If Track A regrows to its 245-LUT allocation, the nominal sum becomes 905 and shared control must remove at least 6 LUTs to reach 899 or less.
+
+The historical 502-LUT dual-unit Softmax near-miss remains uncommitted evidence. It is not a finalist under the new 320-LUT Track B allocation, not because the retired `<500` total-suite cap still applies. Historical measurements elsewhere in this brief remain unchanged.

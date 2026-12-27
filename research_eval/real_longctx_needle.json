@@ -1,0 +1,2770 @@
+{
+  "metadata": {
+    "dataset": "Salesforce/wikitext",
+    "dataset_config": "wikitext-2-raw-v1",
+    "split": "test",
+    "torch_version": "2.6.0+cpu",
+    "num_threads": 4,
+    "bit_exact_verified": true,
+    "total_elapsed_sec": 0.37
+  },
+  "long_context_scaling": {
+    "smollm2_135m": {
+      "hf_id": "HuggingFaceTB/SmolLM2-135M",
+      "num_layers": 30,
+      "num_heads": 9,
+      "num_kv_heads": 3,
+      "head_dim": 64,
+      "hidden_size": 576,
+      "intermediate_size": 1536,
+      "vocab_size": 49152,
+      "num_passages_per_N": 2,
+      "passage_token_offsets": [
+        0,
+        2048
+      ],
+      "by_context_len": {
+        "512": {
+          "N": 512,
+          "fp32_ppl": 17.887,
+          "controlled_schedule_sweep": {
+            "forward_delta1": {
+              "tile_v_skip_pct": 17.1987,
+              "decode_tile_v_skip_pct": 21.4759,
+              "decode_gqa_v_dma_skip_pct": 8.9547,
+              "elem_pv_skip_pct": 66.2128,
+              "decode_elem_pv_skip_pct": 70.595,
+              "avg_rescales": 0.4093,
+              "decode_avg_rescales": 0.5246,
+              "tau": 10
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 12.68,
+              "decode_tile_v_skip_pct": 16.1097,
+              "decode_gqa_v_dma_skip_pct": 5.7821,
+              "elem_pv_skip_pct": 58.7031,
+              "decode_elem_pv_skip_pct": 63.41,
+              "avg_rescales": 0.4093,
+              "decode_avg_rescales": 0.5246,
+              "tau": 11
+            },
+            "reverse_delta1": {
+              "tile_v_skip_pct": 9.2073,
+              "decode_tile_v_skip_pct": 12.5252,
+              "decode_gqa_v_dma_skip_pct": 2.7275,
+              "elem_pv_skip_pct": 54.4374,
+              "decode_elem_pv_skip_pct": 59.081,
+              "avg_rescales": 1.0597,
+              "decode_avg_rescales": 1.2506,
+              "tau": 10
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 6.54,
+              "decode_tile_v_skip_pct": 9.0986,
+              "decode_gqa_v_dma_skip_pct": 1.6221,
+              "elem_pv_skip_pct": 46.8092,
+              "decode_elem_pv_skip_pct": 51.3779,
+              "avg_rescales": 1.0597,
+              "decode_avg_rescales": 1.2506,
+              "tau": 11
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 19.4432,
+              "decode_tile_v_skip_pct": 24.3102,
+              "decode_gqa_v_dma_skip_pct": 9.7941,
+              "elem_pv_skip_pct": 69.7549,
+              "decode_elem_pv_skip_pct": 74.5019,
+              "avg_rescales": 0.3041,
+              "decode_avg_rescales": 0.3611,
+              "tau": 10
+            },
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 14.4805,
+              "decode_tile_v_skip_pct": 18.414,
+              "decode_gqa_v_dma_skip_pct": 6.3111,
+              "elem_pv_skip_pct": 62.248,
+              "decode_elem_pv_skip_pct": 67.3905,
+              "avg_rescales": 0.3041,
+              "decode_avg_rescales": 0.3611,
+              "tau": 11
+            }
+          },
+          "closed_loop": {
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 14.1823,
+              "decode_tile_v_skip_pct": 18.0429,
+              "decode_gqa_v_dma_skip_pct": 6.0545,
+              "elem_pv_skip_pct": 61.8968,
+              "decode_elem_pv_skip_pct": 66.9759,
+              "avg_rescales": 0.3047,
+              "decode_avg_rescales": 0.3627,
+              "tau": 11,
+              "ppl": 17.8495,
+              "delta_ppl": -0.0375,
+              "rel_ppl_pct": -0.2096,
+              "elapsed_sec": 3.21
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 18.8865,
+              "decode_tile_v_skip_pct": 23.5971,
+              "decode_gqa_v_dma_skip_pct": 9.2532,
+              "elem_pv_skip_pct": 69.269,
+              "decode_elem_pv_skip_pct": 73.9384,
+              "avg_rescales": 0.3026,
+              "decode_avg_rescales": 0.3609,
+              "tau": 10,
+              "ppl": 17.8316,
+              "delta_ppl": -0.0555,
+              "rel_ppl_pct": -0.3101,
+              "elapsed_sec": 3.1
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 12.3542,
+              "decode_tile_v_skip_pct": 15.6958,
+              "decode_gqa_v_dma_skip_pct": 5.5205,
+              "elem_pv_skip_pct": 58.2953,
+              "decode_elem_pv_skip_pct": 62.9235,
+              "avg_rescales": 0.4099,
+              "decode_avg_rescales": 0.5268,
+              "tau": 11,
+              "ppl": 17.8585,
+              "delta_ppl": -0.0285,
+              "rel_ppl_pct": -0.1595,
+              "elapsed_sec": 3.35
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 6.5415,
+              "decode_tile_v_skip_pct": 9.1067,
+              "decode_gqa_v_dma_skip_pct": 1.6179,
+              "elem_pv_skip_pct": 46.8278,
+              "decode_elem_pv_skip_pct": 51.4262,
+              "avg_rescales": 1.0562,
+              "decode_avg_rescales": 1.2435,
+              "tau": 11,
+              "ppl": 17.8668,
+              "delta_ppl": -0.0203,
+              "rel_ppl_pct": -0.1133,
+              "elapsed_sec": 3.15
+            }
+          }
+        },
+        "1024": {
+          "N": 1024,
+          "fp32_ppl": 13.4856,
+          "controlled_schedule_sweep": {
+            "forward_delta1": {
+              "tile_v_skip_pct": 22.7805,
+              "decode_tile_v_skip_pct": 29.0837,
+              "decode_gqa_v_dma_skip_pct": 13.1452,
+              "elem_pv_skip_pct": 68.1567,
+              "decode_elem_pv_skip_pct": 73.4962,
+              "avg_rescales": 0.5232,
+              "decode_avg_rescales": 0.6579,
+              "tau": 11
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 17.3464,
+              "decode_tile_v_skip_pct": 22.6303,
+              "decode_gqa_v_dma_skip_pct": 8.8139,
+              "elem_pv_skip_pct": 61.2516,
+              "decode_elem_pv_skip_pct": 67.1247,
+              "avg_rescales": 0.5232,
+              "decode_avg_rescales": 0.6579,
+              "tau": 12
+            },
+            "reverse_delta1": {
+              "tile_v_skip_pct": 13.9635,
+              "decode_tile_v_skip_pct": 19.5548,
+              "decode_gqa_v_dma_skip_pct": 5.5173,
+              "elem_pv_skip_pct": 57.2866,
+              "decode_elem_pv_skip_pct": 64.946,
+              "avg_rescales": 1.1369,
+              "decode_avg_rescales": 1.1472,
+              "tau": 11
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 10.4062,
+              "decode_tile_v_skip_pct": 14.8623,
+              "decode_gqa_v_dma_skip_pct": 3.5237,
+              "elem_pv_skip_pct": 50.0236,
+              "decode_elem_pv_skip_pct": 57.7242,
+              "avg_rescales": 1.1369,
+              "decode_avg_rescales": 1.1472,
+              "tau": 12
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 25.5812,
+              "decode_tile_v_skip_pct": 32.6625,
+              "decode_gqa_v_dma_skip_pct": 14.5442,
+              "elem_pv_skip_pct": 72.2812,
+              "decode_elem_pv_skip_pct": 78.0435,
+              "avg_rescales": 0.352,
+              "decode_avg_rescales": 0.407,
+              "tau": 11
+            },
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 19.6784,
+              "decode_tile_v_skip_pct": 25.6514,
+              "decode_gqa_v_dma_skip_pct": 9.7789,
+              "elem_pv_skip_pct": 65.358,
+              "decode_elem_pv_skip_pct": 71.736,
+              "avg_rescales": 0.352,
+              "decode_avg_rescales": 0.407,
+              "tau": 12
+            }
+          },
+          "closed_loop": {
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 19.234,
+              "decode_tile_v_skip_pct": 25.0404,
+              "decode_gqa_v_dma_skip_pct": 9.3453,
+              "elem_pv_skip_pct": 64.951,
+              "decode_elem_pv_skip_pct": 71.2639,
+              "avg_rescales": 0.3518,
+              "decode_avg_rescales": 0.4074,
+              "tau": 12,
+              "ppl": 13.4688,
+              "delta_ppl": -0.0168,
+              "rel_ppl_pct": -0.1245,
+              "elapsed_sec": 11.27
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 24.8906,
+              "decode_tile_v_skip_pct": 31.7202,
+              "decode_gqa_v_dma_skip_pct": 13.7139,
+              "elem_pv_skip_pct": 71.8108,
+              "decode_elem_pv_skip_pct": 77.5034,
+              "avg_rescales": 0.353,
+              "decode_avg_rescales": 0.4087,
+              "tau": 11,
+              "ppl": 13.4613,
+              "delta_ppl": -0.0243,
+              "rel_ppl_pct": -0.1802,
+              "elapsed_sec": 11.07
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 16.8764,
+              "decode_tile_v_skip_pct": 21.981,
+              "decode_gqa_v_dma_skip_pct": 8.3848,
+              "elem_pv_skip_pct": 60.7784,
+              "decode_elem_pv_skip_pct": 66.5599,
+              "avg_rescales": 0.5232,
+              "decode_avg_rescales": 0.6594,
+              "tau": 12,
+              "ppl": 13.4696,
+              "delta_ppl": -0.016,
+              "rel_ppl_pct": -0.1186,
+              "elapsed_sec": 11.33
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 10.4057,
+              "decode_tile_v_skip_pct": 14.8411,
+              "decode_gqa_v_dma_skip_pct": 3.5256,
+              "elem_pv_skip_pct": 50.0237,
+              "decode_elem_pv_skip_pct": 57.6633,
+              "avg_rescales": 1.1342,
+              "decode_avg_rescales": 1.1384,
+              "tau": 12,
+              "ppl": 13.4791,
+              "delta_ppl": -0.0065,
+              "rel_ppl_pct": -0.0484,
+              "elapsed_sec": 11.02
+            }
+          }
+        },
+        "2048": {
+          "N": 2048,
+          "fp32_ppl": 13.4791,
+          "controlled_schedule_sweep": {
+            "forward_delta1": {
+              "tile_v_skip_pct": 28.7804,
+              "decode_tile_v_skip_pct": 37.6407,
+              "decode_gqa_v_dma_skip_pct": 20.5394,
+              "elem_pv_skip_pct": 69.986,
+              "decode_elem_pv_skip_pct": 76.11,
+              "avg_rescales": 0.6693,
+              "decode_avg_rescales": 0.8986,
+              "tau": 12
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 22.9094,
+              "decode_tile_v_skip_pct": 30.7906,
+              "decode_gqa_v_dma_skip_pct": 14.7728,
+              "elem_pv_skip_pct": 63.7846,
+              "decode_elem_pv_skip_pct": 70.7746,
+              "avg_rescales": 0.6693,
+              "decode_avg_rescales": 0.8986,
+              "tau": 13
+            },
+            "reverse_delta1": {
+              "tile_v_skip_pct": 20.1274,
+              "decode_tile_v_skip_pct": 27.7134,
+              "decode_gqa_v_dma_skip_pct": 10.0696,
+              "elem_pv_skip_pct": 62.2654,
+              "decode_elem_pv_skip_pct": 70.9251,
+              "avg_rescales": 1.127,
+              "decode_avg_rescales": 0.9776,
+              "tau": 12
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 15.5511,
+              "decode_tile_v_skip_pct": 21.8599,
+              "decode_gqa_v_dma_skip_pct": 6.6427,
+              "elem_pv_skip_pct": 55.5145,
+              "decode_elem_pv_skip_pct": 64.4093,
+              "avg_rescales": 1.127,
+              "decode_avg_rescales": 0.9776,
+              "tau": 13
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 32.2178,
+              "decode_tile_v_skip_pct": 42.3687,
+              "decode_gqa_v_dma_skip_pct": 23.0776,
+              "elem_pv_skip_pct": 74.769,
+              "decode_elem_pv_skip_pct": 81.6394,
+              "avg_rescales": 0.4011,
+              "decode_avg_rescales": 0.4739,
+              "tau": 12
+            },
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 25.8493,
+              "decode_tile_v_skip_pct": 34.8821,
+              "decode_gqa_v_dma_skip_pct": 16.631,
+              "elem_pv_skip_pct": 68.5511,
+              "decode_elem_pv_skip_pct": 76.4531,
+              "avg_rescales": 0.4011,
+              "decode_avg_rescales": 0.4739,
+              "tau": 13
+            }
+          },
+          "closed_loop": {
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 25.1319,
+              "decode_tile_v_skip_pct": 33.8196,
+              "decode_gqa_v_dma_skip_pct": 15.6467,
+              "elem_pv_skip_pct": 68.0056,
+              "decode_elem_pv_skip_pct": 75.856,
+              "avg_rescales": 0.4017,
+              "decode_avg_rescales": 0.4779,
+              "tau": 13,
+              "ppl": 13.469,
+              "delta_ppl": -0.0102,
+              "rel_ppl_pct": -0.0754,
+              "elapsed_sec": 40.97
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 31.4529,
+              "decode_tile_v_skip_pct": 41.2859,
+              "decode_gqa_v_dma_skip_pct": 21.9335,
+              "elem_pv_skip_pct": 74.3203,
+              "decode_elem_pv_skip_pct": 81.1902,
+              "avg_rescales": 0.4018,
+              "decode_avg_rescales": 0.4782,
+              "tau": 12,
+              "ppl": 13.4705,
+              "delta_ppl": -0.0086,
+              "rel_ppl_pct": -0.0637,
+              "elapsed_sec": 42.28
+            }
+          }
+        }
+      }
+    },
+    "qwen2_5_0_5b": {
+      "hf_id": "Qwen/Qwen2.5-0.5B",
+      "num_layers": 24,
+      "num_heads": 14,
+      "num_kv_heads": 2,
+      "head_dim": 64,
+      "hidden_size": 896,
+      "intermediate_size": 4864,
+      "vocab_size": 151936,
+      "num_passages_per_N": 2,
+      "passage_token_offsets": [
+        0,
+        2048
+      ],
+      "by_context_len": {
+        "512": {
+          "N": 512,
+          "fp32_ppl": 13.8745,
+          "controlled_schedule_sweep": {
+            "forward_delta1": {
+              "tile_v_skip_pct": 21.0867,
+              "decode_tile_v_skip_pct": 26.4932,
+              "decode_gqa_v_dma_skip_pct": 3.8266,
+              "elem_pv_skip_pct": 63.9766,
+              "decode_elem_pv_skip_pct": 69.3675,
+              "avg_rescales": 0.5043,
+              "decode_avg_rescales": 0.6633,
+              "tau": 10
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 16.0738,
+              "decode_tile_v_skip_pct": 20.5024,
+              "decode_gqa_v_dma_skip_pct": 2.0732,
+              "elem_pv_skip_pct": 56.9623,
+              "decode_elem_pv_skip_pct": 62.6725,
+              "avg_rescales": 0.5043,
+              "decode_avg_rescales": 0.6633,
+              "tau": 11
+            },
+            "reverse_delta1": {
+              "tile_v_skip_pct": 17.3036,
+              "decode_tile_v_skip_pct": 22.3458,
+              "decode_gqa_v_dma_skip_pct": 1.1612,
+              "elem_pv_skip_pct": 55.1174,
+              "decode_elem_pv_skip_pct": 60.643,
+              "avg_rescales": 0.918,
+              "decode_avg_rescales": 1.0725,
+              "tau": 10
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 13.8019,
+              "decode_tile_v_skip_pct": 18.131,
+              "decode_gqa_v_dma_skip_pct": 0.6292,
+              "elem_pv_skip_pct": 48.8074,
+              "decode_elem_pv_skip_pct": 54.318,
+              "avg_rescales": 0.918,
+              "decode_avg_rescales": 1.0725,
+              "tau": 11
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 26.1177,
+              "decode_tile_v_skip_pct": 32.5152,
+              "decode_gqa_v_dma_skip_pct": 4.5567,
+              "elem_pv_skip_pct": 68.386,
+              "decode_elem_pv_skip_pct": 74.0909,
+              "avg_rescales": 0.3401,
+              "decode_avg_rescales": 0.4066,
+              "tau": 10
+            },
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 20.7529,
+              "decode_tile_v_skip_pct": 26.2351,
+              "decode_gqa_v_dma_skip_pct": 2.5161,
+              "elem_pv_skip_pct": 61.4806,
+              "decode_elem_pv_skip_pct": 67.5905,
+              "avg_rescales": 0.3401,
+              "decode_avg_rescales": 0.4066,
+              "tau": 11
+            }
+          },
+          "closed_loop": {
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 20.4843,
+              "decode_tile_v_skip_pct": 25.8684,
+              "decode_gqa_v_dma_skip_pct": 2.3965,
+              "elem_pv_skip_pct": 61.1038,
+              "decode_elem_pv_skip_pct": 67.1257,
+              "avg_rescales": 0.3402,
+              "decode_avg_rescales": 0.4065,
+              "tau": 11,
+              "ppl": 13.8675,
+              "delta_ppl": -0.007,
+              "rel_ppl_pct": -0.0503,
+              "elapsed_sec": 6.64
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 25.5989,
+              "decode_tile_v_skip_pct": 31.8218,
+              "decode_gqa_v_dma_skip_pct": 4.2391,
+              "elem_pv_skip_pct": 67.8127,
+              "decode_elem_pv_skip_pct": 73.4144,
+              "avg_rescales": 0.3398,
+              "decode_avg_rescales": 0.4063,
+              "tau": 10,
+              "ppl": 13.8529,
+              "delta_ppl": -0.0216,
+              "rel_ppl_pct": -0.1556,
+              "elapsed_sec": 6.18
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 15.7888,
+              "decode_tile_v_skip_pct": 20.1079,
+              "decode_gqa_v_dma_skip_pct": 1.9705,
+              "elem_pv_skip_pct": 56.5665,
+              "decode_elem_pv_skip_pct": 62.1873,
+              "avg_rescales": 0.5046,
+              "decode_avg_rescales": 0.6643,
+              "tau": 11,
+              "ppl": 13.8735,
+              "delta_ppl": -0.0011,
+              "rel_ppl_pct": -0.0076,
+              "elapsed_sec": 6.42
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 13.7934,
+              "decode_tile_v_skip_pct": 18.1231,
+              "decode_gqa_v_dma_skip_pct": 0.6325,
+              "elem_pv_skip_pct": 48.77,
+              "decode_elem_pv_skip_pct": 54.2662,
+              "avg_rescales": 0.9178,
+              "decode_avg_rescales": 1.0725,
+              "tau": 11,
+              "ppl": 13.8694,
+              "delta_ppl": -0.0051,
+              "rel_ppl_pct": -0.0367,
+              "elapsed_sec": 6.61
+            }
+          }
+        },
+        "1024": {
+          "N": 1024,
+          "fp32_ppl": 11.4749,
+          "controlled_schedule_sweep": {
+            "forward_delta1": {
+              "tile_v_skip_pct": 25.4467,
+              "decode_tile_v_skip_pct": 30.5189,
+              "decode_gqa_v_dma_skip_pct": 4.1424,
+              "elem_pv_skip_pct": 65.8631,
+              "decode_elem_pv_skip_pct": 70.3462,
+              "avg_rescales": 0.6796,
+              "decode_avg_rescales": 0.8953,
+              "tau": 11
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 19.9169,
+              "decode_tile_v_skip_pct": 24.3985,
+              "decode_gqa_v_dma_skip_pct": 2.2989,
+              "elem_pv_skip_pct": 59.3768,
+              "decode_elem_pv_skip_pct": 64.1283,
+              "avg_rescales": 0.6796,
+              "decode_avg_rescales": 0.8953,
+              "tau": 12
+            },
+            "reverse_delta1": {
+              "tile_v_skip_pct": 21.7976,
+              "decode_tile_v_skip_pct": 27.0855,
+              "decode_gqa_v_dma_skip_pct": 1.5305,
+              "elem_pv_skip_pct": 58.1719,
+              "decode_elem_pv_skip_pct": 63.8318,
+              "avg_rescales": 1.0058,
+              "decode_avg_rescales": 1.0975,
+              "tau": 11
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 17.7161,
+              "decode_tile_v_skip_pct": 22.4256,
+              "decode_gqa_v_dma_skip_pct": 0.8674,
+              "elem_pv_skip_pct": 52.114,
+              "decode_elem_pv_skip_pct": 57.7578,
+              "avg_rescales": 1.0058,
+              "decode_avg_rescales": 1.0975,
+              "tau": 12
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 31.5346,
+              "decode_tile_v_skip_pct": 37.5744,
+              "decode_gqa_v_dma_skip_pct": 4.9039,
+              "elem_pv_skip_pct": 71.2843,
+              "decode_elem_pv_skip_pct": 76.3086,
+              "avg_rescales": 0.4036,
+              "decode_avg_rescales": 0.4899,
+              "tau": 11
+            },
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 25.5614,
+              "decode_tile_v_skip_pct": 31.0856,
+              "decode_gqa_v_dma_skip_pct": 2.772,
+              "elem_pv_skip_pct": 64.8941,
+              "decode_elem_pv_skip_pct": 70.2738,
+              "avg_rescales": 0.4036,
+              "decode_avg_rescales": 0.4899,
+              "tau": 12
+            }
+          },
+          "closed_loop": {
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 25.1348,
+              "decode_tile_v_skip_pct": 30.5725,
+              "decode_gqa_v_dma_skip_pct": 2.6228,
+              "elem_pv_skip_pct": 64.3829,
+              "decode_elem_pv_skip_pct": 69.6569,
+              "avg_rescales": 0.4036,
+              "decode_avg_rescales": 0.4905,
+              "tau": 12,
+              "ppl": 11.4742,
+              "delta_ppl": -0.0007,
+              "rel_ppl_pct": -0.0065,
+              "elapsed_sec": 19.06
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 30.8316,
+              "decode_tile_v_skip_pct": 36.7294,
+              "decode_gqa_v_dma_skip_pct": 4.5175,
+              "elem_pv_skip_pct": 70.6528,
+              "decode_elem_pv_skip_pct": 75.5484,
+              "avg_rescales": 0.4037,
+              "decode_avg_rescales": 0.4909,
+              "tau": 11,
+              "ppl": 11.4731,
+              "delta_ppl": -0.0018,
+              "rel_ppl_pct": -0.0158,
+              "elapsed_sec": 19.3
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 19.4728,
+              "decode_tile_v_skip_pct": 23.8581,
+              "decode_gqa_v_dma_skip_pct": 2.1572,
+              "elem_pv_skip_pct": 58.852,
+              "decode_elem_pv_skip_pct": 63.4913,
+              "avg_rescales": 0.6793,
+              "decode_avg_rescales": 0.8957,
+              "tau": 12,
+              "ppl": 11.4758,
+              "delta_ppl": 0.0009,
+              "rel_ppl_pct": 0.0075,
+              "elapsed_sec": 18.79
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 17.7055,
+              "decode_tile_v_skip_pct": 22.4169,
+              "decode_gqa_v_dma_skip_pct": 0.8658,
+              "elem_pv_skip_pct": 52.0734,
+              "decode_elem_pv_skip_pct": 57.7076,
+              "avg_rescales": 1.0058,
+              "decode_avg_rescales": 1.0971,
+              "tau": 12,
+              "ppl": 11.4738,
+              "delta_ppl": -0.0012,
+              "rel_ppl_pct": -0.0101,
+              "elapsed_sec": 18.06
+            }
+          }
+        },
+        "2048": {
+          "N": 2048,
+          "fp32_ppl": 11.822,
+          "controlled_schedule_sweep": {
+            "forward_delta1": {
+              "tile_v_skip_pct": 32.3684,
+              "decode_tile_v_skip_pct": 41.2652,
+              "decode_gqa_v_dma_skip_pct": 11.8708,
+              "elem_pv_skip_pct": 69.1116,
+              "decode_elem_pv_skip_pct": 75.4717,
+              "avg_rescales": 0.8357,
+              "decode_avg_rescales": 1.0457,
+              "tau": 12
+            },
+            "forward_delta2": {
+              "tile_v_skip_pct": 26.3076,
+              "decode_tile_v_skip_pct": 34.1134,
+              "decode_gqa_v_dma_skip_pct": 7.1146,
+              "elem_pv_skip_pct": 63.4462,
+              "decode_elem_pv_skip_pct": 70.62,
+              "avg_rescales": 0.8357,
+              "decode_avg_rescales": 1.0457,
+              "tau": 13
+            },
+            "reverse_delta1": {
+              "tile_v_skip_pct": 27.6426,
+              "decode_tile_v_skip_pct": 35.0467,
+              "decode_gqa_v_dma_skip_pct": 3.9206,
+              "elem_pv_skip_pct": 63.2452,
+              "decode_elem_pv_skip_pct": 71.0076,
+              "avg_rescales": 1.0232,
+              "decode_avg_rescales": 0.9876,
+              "tau": 12
+            },
+            "reverse_delta2": {
+              "tile_v_skip_pct": 22.8851,
+              "decode_tile_v_skip_pct": 29.5211,
+              "decode_gqa_v_dma_skip_pct": 2.3849,
+              "elem_pv_skip_pct": 57.5206,
+              "decode_elem_pv_skip_pct": 65.4437,
+              "avg_rescales": 1.0232,
+              "decode_avg_rescales": 0.9876,
+              "tau": 13
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 39.0951,
+              "decode_tile_v_skip_pct": 48.6452,
+              "decode_gqa_v_dma_skip_pct": 13.5958,
+              "elem_pv_skip_pct": 75.1904,
+              "decode_elem_pv_skip_pct": 81.9008,
+              "avg_rescales": 0.4433,
+              "decode_avg_rescales": 0.5012,
+              "tau": 12
+            },
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 32.6396,
+              "decode_tile_v_skip_pct": 41.2406,
+              "decode_gqa_v_dma_skip_pct": 8.3414,
+              "elem_pv_skip_pct": 69.5815,
+              "decode_elem_pv_skip_pct": 77.1354,
+              "avg_rescales": 0.4433,
+              "decode_avg_rescales": 0.5012,
+              "tau": 13
+            }
+          },
+          "closed_loop": {
+            "dual_anchor_delta2": {
+              "tile_v_skip_pct": 31.6131,
+              "decode_tile_v_skip_pct": 39.6271,
+              "decode_gqa_v_dma_skip_pct": 7.0961,
+              "elem_pv_skip_pct": 68.727,
+              "decode_elem_pv_skip_pct": 76.023,
+              "avg_rescales": 0.4429,
+              "decode_avg_rescales": 0.5004,
+              "tau": 13,
+              "ppl": 11.823,
+              "delta_ppl": 0.001,
+              "rel_ppl_pct": 0.0085,
+              "elapsed_sec": 69.1
+            },
+            "dual_anchor_delta1": {
+              "tile_v_skip_pct": 38.0262,
+              "decode_tile_v_skip_pct": 46.9727,
+              "decode_gqa_v_dma_skip_pct": 11.8345,
+              "elem_pv_skip_pct": 74.4614,
+              "decode_elem_pv_skip_pct": 80.9961,
+              "avg_rescales": 0.4429,
+              "decode_avg_rescales": 0.5003,
+              "tau": 12,
+              "ppl": 11.8244,
+              "delta_ppl": 0.0024,
+              "rel_ppl_pct": 0.0205,
+              "elapsed_sec": 68.52
+            }
+          }
+        }
+      }
+    }
+  },
+  "needle_passkey_retrieval": {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "filler_dataset": "Salesforce/wikitext (wikitext-2-raw-v1, test split)",
+    "depths_pct": [
+      10,
+      25,
+      50,
+      75,
+      90
+    ],
+    "by_context_len": {
+      "512": {
+        "N": 512,
+        "num_prompts": 20,
+        "passkeys": [
+          "73914",
+          "28461",
+          "95037",
+          "41682"
+        ],
+        "configs": {
+          "1_FP32_Baseline": {
+            "description": "Exact FP32 baseline",
+            "tau": null,
+            "exact_match_count": 20,
+            "num_prompts": 20,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00116,
+            "attn_stats": null,
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00129
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00075
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00089
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00122
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00165
+              }
+            },
+            "elapsed_sec": 39.49,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00128
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00084
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0008
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00131
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00098
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00058
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00049
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00058
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00084
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00192
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00252
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00099
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00141
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00155
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00238
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0008
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00068
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00077
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00117
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00133
+              }
+            ]
+          },
+          "2_All4_0DSP_DualAnchor_delta2": {
+            "description": "All-4 0-DSP ShiftFlash-Former (Dual-Anchor, tau = ceil(log2(N)) + 2) [Ours]",
+            "tau": 11,
+            "exact_match_count": 20,
+            "num_prompts": 20,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00131,
+            "attn_stats": {
+              "tile_v_skip_pct": 21.8327,
+              "decode_tile_v_skip_pct": 28.2894,
+              "decode_gqa_v_dma_skip_pct": 3.5633,
+              "elem_pv_skip_pct": 62.535,
+              "decode_elem_pv_skip_pct": 69.3836,
+              "avg_rescales": 0.3426,
+              "decode_avg_rescales": 0.4042,
+              "tau": 11
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.0015
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00087
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.001
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00141
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00179
+              }
+            },
+            "elapsed_sec": 102.6,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00148
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00101
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00091
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00181
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00102
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00068
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0006
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00067
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00101
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00219
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00297
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00113
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00156
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00152
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00249
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00088
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00074
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00087
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00128
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00146
+              }
+            ]
+          },
+          "3_All4_0DSP_DualAnchor_delta1": {
+            "description": "All-4 0-DSP ShiftFlash-Former (Dual-Anchor, tau = ceil(log2(N)) + 1) [Ours Aggressive]",
+            "tau": 10,
+            "exact_match_count": 20,
+            "num_prompts": 20,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00134,
+            "attn_stats": {
+              "tile_v_skip_pct": 27.2565,
+              "decode_tile_v_skip_pct": 34.7519,
+              "decode_gqa_v_dma_skip_pct": 6.1823,
+              "elem_pv_skip_pct": 69.0555,
+              "decode_elem_pv_skip_pct": 75.3464,
+              "avg_rescales": 0.3418,
+              "decode_avg_rescales": 0.4032,
+              "tau": 10
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00152
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00092
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00096
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00143
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00186
+              }
+            },
+            "elapsed_sec": 104.21,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00149
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00107
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00094
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00182
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00106
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00069
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00063
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00062
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00107
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00203
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00304
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00121
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00139
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00142
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00269
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00087
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00077
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00086
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00141
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00167
+              }
+            ]
+          },
+          "4_NegCtrl_FixedLowTau6": {
+            "description": "Negative Control: Naive Fixed Low Threshold (tau = 6) with All-4 0-DSP engines",
+            "tau": 6,
+            "exact_match_count": 20,
+            "num_prompts": 20,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00155,
+            "attn_stats": {
+              "tile_v_skip_pct": 50.7825,
+              "decode_tile_v_skip_pct": 60.1553,
+              "decode_gqa_v_dma_skip_pct": 27.1721,
+              "elem_pv_skip_pct": 88.6185,
+              "decode_elem_pv_skip_pct": 91.6119,
+              "avg_rescales": 0.3342,
+              "decode_avg_rescales": 0.3966,
+              "tau": 6
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00147
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00113
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.0011
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00216
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00188
+              }
+            },
+            "elapsed_sec": 100.38,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00158
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00179
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00087
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00367
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00092
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00108
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00081
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00072
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00169
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00181
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00233
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00124
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00173
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00137
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00297
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00091
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00069
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0011
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00193
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00181
+              }
+            ]
+          },
+          "5_Full_C2b_W4A8_G32_DyadicGamma_PerChINT8K": {
+            "description": "Full End-to-End ShiftFlash-Former C2b (W4A8 G32 + Dyadic Gamma + All-4 0-DSP + Per-Ch INT8 K / G32 INT8 V)",
+            "tau": 11,
+            "exact_match_count": 20,
+            "num_prompts": 20,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00698,
+            "attn_stats": {
+              "tile_v_skip_pct": 21.4166,
+              "decode_tile_v_skip_pct": 27.8189,
+              "decode_gqa_v_dma_skip_pct": 3.3915,
+              "elem_pv_skip_pct": 62.2211,
+              "decode_elem_pv_skip_pct": 69.086,
+              "avg_rescales": 0.3501,
+              "decode_avg_rescales": 0.4152,
+              "tau": 11
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00534
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00472
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00606
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00778
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.01101
+              }
+            },
+            "elapsed_sec": 117.34,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00171
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00271
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00332
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00638
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00515
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00501
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00389
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0096
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.01556
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.02244
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.01308
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00591
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00466
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0029
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "95037",
+                "pred_tf": "95037",
+                "pred_ar": "95037",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00896
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00155
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00637
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00667
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00628
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "41682",
+                "pred_tf": "41682",
+                "pred_ar": "41682",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0075
+              }
+            ]
+          }
+        }
+      },
+      "1024": {
+        "N": 1024,
+        "num_prompts": 10,
+        "passkeys": [
+          "73914",
+          "28461"
+        ],
+        "configs": {
+          "1_FP32_Baseline": {
+            "description": "Exact FP32 baseline",
+            "tau": null,
+            "exact_match_count": 10,
+            "num_prompts": 10,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.001,
+            "attn_stats": null,
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00067
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00038
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00101
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00104
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00192
+              }
+            },
+            "elapsed_sec": 46.29,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00081
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00042
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00105
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00101
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00253
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00053
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00034
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00096
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00108
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00131
+              }
+            ]
+          },
+          "2_All4_0DSP_DualAnchor_delta2": {
+            "description": "All-4 0-DSP ShiftFlash-Former (Dual-Anchor, tau = ceil(log2(N)) + 2) [Ours]",
+            "tau": 12,
+            "exact_match_count": 10,
+            "num_prompts": 10,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00119,
+            "attn_stats": {
+              "tile_v_skip_pct": 26.6516,
+              "decode_tile_v_skip_pct": 34.3405,
+              "decode_gqa_v_dma_skip_pct": 4.9613,
+              "elem_pv_skip_pct": 65.4967,
+              "decode_elem_pv_skip_pct": 72.6329,
+              "avg_rescales": 0.3919,
+              "decode_avg_rescales": 0.451,
+              "tau": 12
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.0008
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00042
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00112
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00126
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00233
+              }
+            },
+            "elapsed_sec": 134.98,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.001
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00049
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00119
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00123
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00323
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0006
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00036
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00105
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0013
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00142
+              }
+            ]
+          },
+          "3_All4_0DSP_DualAnchor_delta1": {
+            "description": "All-4 0-DSP ShiftFlash-Former (Dual-Anchor, tau = ceil(log2(N)) + 1) [Ours Aggressive]",
+            "tau": 11,
+            "exact_match_count": 10,
+            "num_prompts": 10,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.0012,
+            "attn_stats": {
+              "tile_v_skip_pct": 32.6136,
+              "decode_tile_v_skip_pct": 41.1169,
+              "decode_gqa_v_dma_skip_pct": 8.223,
+              "elem_pv_skip_pct": 71.6268,
+              "decode_elem_pv_skip_pct": 78.0659,
+              "avg_rescales": 0.3916,
+              "decode_avg_rescales": 0.4509,
+              "tau": 11
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00088
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00045
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00117
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00129
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00221
+              }
+            },
+            "elapsed_sec": 126.88,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00116
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0005
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00124
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00124
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00298
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0006
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.0004
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00109
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00134
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00145
+              }
+            ]
+          },
+          "4_NegCtrl_FixedLowTau6": {
+            "description": "Negative Control: Naive Fixed Low Threshold (tau = 6) with All-4 0-DSP engines",
+            "tau": 6,
+            "exact_match_count": 10,
+            "num_prompts": 10,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.00171,
+            "attn_stats": {
+              "tile_v_skip_pct": 62.9496,
+              "decode_tile_v_skip_pct": 71.3317,
+              "decode_gqa_v_dma_skip_pct": 38.2062,
+              "elem_pv_skip_pct": 92.2267,
+              "decode_elem_pv_skip_pct": 94.5328,
+              "avg_rescales": 0.3825,
+              "decode_avg_rescales": 0.4467,
+              "tau": 6
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00133
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00056
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00093
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00119
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00453
+              }
+            },
+            "elapsed_sec": 120.93,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00193
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00057
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00092
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00119
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00735
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00073
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00055
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00094
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00119
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00171
+              }
+            ]
+          },
+          "5_Full_C2b_W4A8_G32_DyadicGamma_PerChINT8K": {
+            "description": "Full End-to-End ShiftFlash-Former C2b (W4A8 G32 + Dyadic Gamma + All-4 0-DSP + Per-Ch INT8 K / G32 INT8 V)",
+            "tau": 12,
+            "exact_match_count": 10,
+            "num_prompts": 10,
+            "exact_match_pct": 100.0,
+            "digit_acc_pct": 100.0,
+            "tf_digit_acc_pct": 100.0,
+            "mean_passkey_nll": 0.0055,
+            "attn_stats": {
+              "tile_v_skip_pct": 26.167,
+              "decode_tile_v_skip_pct": 33.9547,
+              "decode_gqa_v_dma_skip_pct": 4.6921,
+              "elem_pv_skip_pct": 65.1935,
+              "decode_elem_pv_skip_pct": 72.5659,
+              "avg_rescales": 0.4036,
+              "decode_avg_rescales": 0.4635,
+              "tau": 12
+            },
+            "by_depth_pct": {
+              "10": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00213
+              },
+              "25": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00268
+              },
+              "50": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00781
+              },
+              "75": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00757
+              },
+              "90": {
+                "exact_match_pct": 100.0,
+                "digit_acc_pct": 100.0,
+                "mean_passkey_nll": 0.00732
+              }
+            },
+            "elapsed_sec": 130.62,
+            "per_prompt_traces": [
+              {
+                "depth_pct": 10,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00119
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00095
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00718
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00416
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "73914",
+                "pred_tf": "73914",
+                "pred_ar": "73914",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00798
+              },
+              {
+                "depth_pct": 10,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00306
+              },
+              {
+                "depth_pct": 25,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00441
+              },
+              {
+                "depth_pct": 50,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00844
+              },
+              {
+                "depth_pct": 75,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.01098
+              },
+              {
+                "depth_pct": 90,
+                "passkey": "28461",
+                "pred_tf": "28461",
+                "pred_ar": "28461",
+                "exact_match": true,
+                "ar_digits_correct": 5,
+                "passkey_nll": 0.00667
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "negative_control_threshold_cliff": {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "scientific_finding": "Honest empirical diagnosis of low-tau negative control on Qwen2.5-0.5B: On repeated 5-digit passkey retrieval, sharp induction/copy heads place the needle tile at M_tile ~= M, so fixed tau=6 still attains 30/30 EM (20/20 @ N=512, 10/10 @ N=1024) while raising passkey NLL by +25%..+70% (0.0010->0.0017); pushing to tau=4,3,2 inflates passkey NLL by 2.4x (0.0029), 8.3x (0.0099), and 68.8x (0.0826) even on 5/5 EM prompts. Critically, on general WikiText-2 N=1024 language modeling (FP32 PPL=11.4749) where diffuse semantic heads carry tail mass, Theorem 1 tau(N)=ceil(log2(N))+delta achieves delta_PPL=-0.0007 (tau=12) and -0.0018 (tau=11), whereas naive fixed low thresholds immediately degrade PPL by +0.2667 (+2.32%) at tau=6, +1.3376 (+11.66%) at tau=4, +2.6149 (+22.79%) at tau=3, and +5.6773 (+49.48%) at tau=2!",
+    "wikitext2_N1024_ppl_cliff": {
+      "tau_6": {
+        "tile_v_skip_pct": 61.8395,
+        "decode_tile_v_skip_pct": 68.0284,
+        "decode_gqa_v_dma_skip_pct": 30.4551,
+        "elem_pv_skip_pct": 92.0048,
+        "decode_elem_pv_skip_pct": 94.0258,
+        "avg_rescales": 0.4028,
+        "decode_avg_rescales": 0.4978,
+        "tau": 6,
+        "ppl": 11.7416,
+        "delta_ppl": 0.2667,
+        "rel_ppl_pct": 2.3244
+      },
+      "tau_4": {
+        "tile_v_skip_pct": 72.1945,
+        "decode_tile_v_skip_pct": 78.1093,
+        "decode_gqa_v_dma_skip_pct": 46.689,
+        "elem_pv_skip_pct": 96.384,
+        "decode_elem_pv_skip_pct": 97.4779,
+        "avg_rescales": 0.4182,
+        "decode_avg_rescales": 0.5209,
+        "tau": 4,
+        "ppl": 12.8125,
+        "delta_ppl": 1.3376,
+        "rel_ppl_pct": 11.6566
+      },
+      "tau_3": {
+        "tile_v_skip_pct": 77.3553,
+        "decode_tile_v_skip_pct": 82.8985,
+        "decode_gqa_v_dma_skip_pct": 55.9397,
+        "elem_pv_skip_pct": 97.9193,
+        "decode_elem_pv_skip_pct": 98.5809,
+        "avg_rescales": 0.4343,
+        "decode_avg_rescales": 0.5543,
+        "tau": 3,
+        "ppl": 14.0898,
+        "delta_ppl": 2.6149,
+        "rel_ppl_pct": 22.7884
+      },
+      "tau_2": {
+        "tile_v_skip_pct": 82.4549,
+        "decode_tile_v_skip_pct": 87.5586,
+        "decode_gqa_v_dma_skip_pct": 66.1907,
+        "elem_pv_skip_pct": 98.9287,
+        "decode_elem_pv_skip_pct": 99.2883,
+        "avg_rescales": 0.4663,
+        "decode_avg_rescales": 0.6031,
+        "tau": 2,
+        "ppl": 17.1522,
+        "delta_ppl": 5.6773,
+        "rel_ppl_pct": 49.4759
+      }
+    },
+    "needle_N512_5depths_cliff": {
+      "tau_4": {
+        "tau": 4,
+        "exact_match_count": 5,
+        "num_prompts": 5,
+        "exact_match_pct": 100.0,
+        "tf_digit_acc_pct": 100.0,
+        "mean_passkey_nll": 0.00287,
+        "decode_tile_v_skip_pct": 71.1028,
+        "traces": [
+          {
+            "depth_pct": 10,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 25,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 50,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 75,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 90,
+            "pred_tf": "73914",
+            "match": true
+          }
+        ]
+      },
+      "tau_3": {
+        "tau": 3,
+        "exact_match_count": 5,
+        "num_prompts": 5,
+        "exact_match_pct": 100.0,
+        "tf_digit_acc_pct": 100.0,
+        "mean_passkey_nll": 0.00989,
+        "decode_tile_v_skip_pct": 76.7598,
+        "traces": [
+          {
+            "depth_pct": 10,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 25,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 50,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 75,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 90,
+            "pred_tf": "73914",
+            "match": true
+          }
+        ]
+      },
+      "tau_2": {
+        "tau": 2,
+        "exact_match_count": 5,
+        "num_prompts": 5,
+        "exact_match_pct": 100.0,
+        "tf_digit_acc_pct": 100.0,
+        "mean_passkey_nll": 0.08264,
+        "decode_tile_v_skip_pct": 82.4205,
+        "traces": [
+          {
+            "depth_pct": 10,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 25,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 50,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 75,
+            "pred_tf": "73914",
+            "match": true
+          },
+          {
+            "depth_pct": 90,
+            "pred_tf": "73914",
+            "match": true
+          }
+        ]
+      }
+    }
+  }
+}

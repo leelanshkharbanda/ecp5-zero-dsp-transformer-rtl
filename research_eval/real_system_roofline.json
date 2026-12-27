@@ -1,0 +1,1940 @@
+{
+  "metadata": {
+    "description": "100% Real-Data-Grounded System Roofline using measured post-P&R ECP5 RTL metrics and real SmolLM2-135M / Qwen2.5-0.5B decode & prefill V-skip rates.",
+    "w4_g32_bytes_per_param": 0.5625,
+    "int8_g32_kv_bytes_per_elem": 1.0625,
+    "compute_utilization_assumption": 0.85,
+    "gqa_honesty_note": "Reports BOTH strict GQA-unanimous V-DMA skip (all H_q/H_kv query heads in a KV group skip the tile) AND per-head V-tile skip (PV MAC reduction / head-sequential V fetch)."
+  },
+  "measured_rtl_post_pnr": {
+    "shiftflash_rtl/exp_sf01_swiglu/metrics.json": {
+      "LUT4_eq": 749,
+      "LUT_legacy": 513,
+      "CCU2C": 118,
+      "FF": 340,
+      "DSP": 0,
+      "EBR": 0,
+      "Fmax_median_MHz": 116.252,
+      "Fmax_min_MHz": 110.877,
+      "Fmax_max_MHz": 122.2046
+    },
+    "shiftflash_rtl/exp_sf01_swiglu_dsp_baseline/metrics.json": {
+      "LUT4_eq": 331,
+      "LUT_legacy": 223,
+      "CCU2C": 54,
+      "FF": 220,
+      "DSP": 1,
+      "EBR": 0,
+      "Fmax_median_MHz": 120.0913,
+      "Fmax_min_MHz": 119.7318,
+      "Fmax_max_MHz": 121.6989
+    },
+    "shiftflash_rtl/exp_sf02_cordic_rope/metrics.json": {
+      "LUT4_eq": 1570,
+      "LUT_legacy": 892,
+      "CCU2C": 339,
+      "FF": 685,
+      "DSP": 0,
+      "EBR": 0,
+      "Fmax_median_MHz": 103.5089,
+      "Fmax_min_MHz": 102.9866,
+      "Fmax_max_MHz": 103.7129
+    },
+    "shiftflash_rtl/exp_sf02_rope_dsp_baseline/metrics.json": {
+      "LUT4_eq": 539,
+      "LUT_legacy": 347,
+      "CCU2C": 96,
+      "FF": 380,
+      "DSP": 4,
+      "EBR": 2,
+      "Fmax_median_MHz": 88.269,
+      "Fmax_min_MHz": 87.26,
+      "Fmax_max_MHz": 92.8936
+    },
+    "shiftflash_rtl/exp_sf03_deferred_rmsnorm/metrics.json": {
+      "LUT4_eq": 920,
+      "LUT_legacy": 750,
+      "CCU2C": 85,
+      "FF": 351,
+      "DSP": 0,
+      "EBR": 0,
+      "Fmax_median_MHz": 111.1235,
+      "Fmax_min_MHz": 110.9755,
+      "Fmax_max_MHz": 115.5669
+    },
+    "shiftflash_rtl/exp_sf03_rmsnorm_2pass_baseline/metrics.json": {
+      "LUT4_eq": 1063,
+      "LUT_legacy": 841,
+      "CCU2C": 111,
+      "FF": 496,
+      "DSP": 3,
+      "EBR": 1,
+      "Fmax_median_MHz": 69.6185,
+      "Fmax_min_MHz": 68.7002,
+      "Fmax_max_MHz": 69.8812
+    },
+    "shiftflash_rtl/exp_sf04_flash_attn_dsp_baseline/metrics.json": {
+      "LUT4_eq": 1070,
+      "LUT_legacy": 800,
+      "CCU2C": 135,
+      "FF": 804,
+      "DSP": 4,
+      "EBR": 0,
+      "Fmax_median_MHz": 95.1837,
+      "Fmax_min_MHz": 93.0839,
+      "Fmax_max_MHz": 98.2801
+    },
+    "shiftflash_rtl/exp_sf04_shift_flash_attn/metrics.json": {
+      "LUT4_eq": 1048,
+      "LUT_legacy": 782,
+      "CCU2C": 133,
+      "FF": 581,
+      "DSP": 0,
+      "EBR": 0,
+      "Fmax_median_MHz": 102.4695,
+      "Fmax_min_MHz": 100.321,
+      "Fmax_max_MHz": 106.1121
+    },
+    "shiftflash_rtl/exp_sf05_dsp48_3x_w4a8_pe/metrics.json": {
+      "LUT4_eq": 63,
+      "LUT_legacy": 1,
+      "CCU2C": 31,
+      "FF": 91,
+      "DSP": 2,
+      "EBR": 0,
+      "Fmax_median_MHz": 115.9689,
+      "Fmax_min_MHz": 115.8614,
+      "Fmax_max_MHz": 117.5917
+    },
+    "shiftflash_rtl/exp_sf05_ecp5_2x_w4a8_pe/metrics.json": {
+      "LUT4_eq": 139,
+      "LUT_legacy": 81,
+      "CCU2C": 29,
+      "FF": 110,
+      "DSP": 1,
+      "EBR": 0,
+      "Fmax_median_MHz": 145.0326,
+      "Fmax_min_MHz": 141.9849,
+      "Fmax_max_MHz": 148.9425
+    },
+    "shiftflash_rtl/exp_sf06_unified_nongemm_top/metrics.json": {
+      "LUT4_eq": 4063,
+      "LUT_legacy": 2775,
+      "CCU2C": 644,
+      "FF": 1842,
+      "DSP": 0,
+      "EBR": 0,
+      "Fmax_median_MHz": 89.6298,
+      "Fmax_min_MHz": 89.3975,
+      "Fmax_max_MHz": 92.3617
+    },
+    "shiftflash_rtl/exp_sf06_unified_nongemm_top/metrics_ecp5_85k.json": {
+      "LUT4_eq": 4063,
+      "LUT_legacy": 2775,
+      "CCU2C": 644,
+      "FF": 1842,
+      "DSP": 0,
+      "EBR": 0,
+      "Fmax_median_MHz": 86.3185,
+      "Fmax_min_MHz": 82.6583,
+      "Fmax_max_MHz": 91.3576
+    },
+    "shiftflash_rtl/exp_sf07_fused_tile_top/metrics.json": {
+      "LUT4_eq": 7094,
+      "LUT_legacy": 5072,
+      "CCU2C": 1011,
+      "FF": 3797,
+      "DSP": 16,
+      "EBR": 0,
+      "Fmax_median_MHz": 82.9738,
+      "Fmax_min_MHz": 79.7639,
+      "Fmax_max_MHz": 86.1178
+    },
+    "shiftflash_rtl/exp_sf07_fused_tile_top/metrics_ecp5_85k.json": {
+      "LUT4_eq": 7094,
+      "LUT_legacy": 5072,
+      "CCU2C": 1011,
+      "FF": 3797,
+      "DSP": 16,
+      "EBR": 0,
+      "Fmax_median_MHz": 88.4173,
+      "Fmax_min_MHz": 87.8272,
+      "Fmax_max_MHz": 90.1226
+    }
+  },
+  "model_specs": {
+    "smollm2_135m": {
+      "hf_id": "HuggingFaceTB/SmolLM2-135M",
+      "L": 30,
+      "D": 576,
+      "H_q": 9,
+      "H_kv": 3,
+      "d_h": 64,
+      "D_ff": 1536,
+      "V": 49152,
+      "transformer_linear_params": 106168320,
+      "lm_head_params": 28311552,
+      "w4_g32_transformer_bytes": 59719680,
+      "fp16_lm_head_bytes": 56623104,
+      "w4_g32_lm_head_bytes": 15925248,
+      "linear_decode_ops_transformer": 212336640,
+      "linear_decode_ops_with_lmhead": 268959744,
+      "k_bytes_per_tok_int8_g32": 6120.0,
+      "v_bytes_per_tok_int8_g32": 6120.0
+    },
+    "qwen2_5_0_5b": {
+      "hf_id": "Qwen/Qwen2.5-0.5B",
+      "L": 24,
+      "D": 896,
+      "H_q": 14,
+      "H_kv": 2,
+      "d_h": 64,
+      "D_ff": 4864,
+      "V": 151936,
+      "transformer_linear_params": 357826560,
+      "lm_head_params": 136134656,
+      "w4_g32_transformer_bytes": 201277440,
+      "fp16_lm_head_bytes": 272269312,
+      "w4_g32_lm_head_bytes": 76575744,
+      "linear_decode_ops_transformer": 715653120,
+      "linear_decode_ops_with_lmhead": 987922432,
+      "k_bytes_per_tok_int8_g32": 3264.0,
+      "v_bytes_per_tok_int8_g32": 3264.0
+    }
+  },
+  "platforms": {
+    "measured_ecp5_85k": {
+      "device": "Lattice ECP5-85K (LFE5U-85F)",
+      "available_LUT4": 83640,
+      "available_DSPs": 156,
+      "available_EBR_DP16KD": 208,
+      "nongemm_0dsp_LUT4_eq": 4063,
+      "nongemm_0dsp_FF": 1842,
+      "nongemm_0dsp_DSPs": 0,
+      "nongemm_0dsp_Fmax_MHz": 86.3185,
+      "fused_tile_16dsp_LUT4_eq": 7094,
+      "fused_tile_16dsp_FF": 3797,
+      "fused_tile_16dsp_DSPs": 16,
+      "fused_tile_16dsp_Fmax_MHz": 88.4173,
+      "full_chip_156dsp_2x_w4a8_lanes": 312,
+      "full_chip_estimated_LUT4_eq": 25747,
+      "full_chip_LUT4_util_pct": 30.78,
+      "peak_GOPS_ours": 55.17,
+      "dsp_baseline_non_gemm_DSPs_1lane": 12,
+      "dsp_baseline_Fmax_capped_by_2pass_RMSNorm_MHz": 69.6185,
+      "dsp_baseline_peak_GOPS_1lane": 40.1,
+      "compute_advantage_vs_dsp_baseline_x": 1.376,
+      "assumed_ddr3l_bw_GBs": 3.2,
+      "models": {
+        "smollm2_135m": {
+          "512": {
+            "dual_anchor_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 18.414,
+                "decode_gqa_v_dma_skip_pct": 6.3111,
+                "decode_elem_pv_skip_pct": 67.3905,
+                "prefill_tile_v_skip_pct": 14.4805
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 18.41,
+                "pv_mac_reduction_elem_pct": 67.39,
+                "total_attn_mac_reduction_pct": 9.21,
+                "v_dram_reduction_gqa_unanimous_pct": 6.31,
+                "kv_dram_reduction_gqa_unanimous_pct": 3.16,
+                "kv_dram_reduction_perhead_pct": 9.21,
+                "attn_decode_ms_baseline": 1.9584,
+                "attn_decode_ms_gqa_unanimous": 1.8966,
+                "attn_decode_ms_perhead": 1.7781,
+                "attn_decode_speedup_gqa": 1.033,
+                "attn_decode_speedup_perhead": 1.101
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 6.07,
+                "tok_per_s_baseline": 48.49,
+                "tok_per_s_gqa_unanimous": 48.64,
+                "tok_per_s_perhead_vskip": 48.92,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 2511.78,
+                "ttft_ms_ours": 2497.76,
+                "prefill_tok_per_s_baseline": 203.84,
+                "prefill_tok_per_s_ours": 204.98,
+                "prefill_speedup": 1.006
+              }
+            },
+            "dual_anchor_delta1": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 24.3102,
+                "decode_gqa_v_dma_skip_pct": 9.7941,
+                "decode_elem_pv_skip_pct": 74.5019,
+                "prefill_tile_v_skip_pct": 19.4432
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 24.31,
+                "pv_mac_reduction_elem_pct": 74.5,
+                "total_attn_mac_reduction_pct": 12.16,
+                "v_dram_reduction_gqa_unanimous_pct": 9.79,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.9,
+                "kv_dram_reduction_perhead_pct": 12.16,
+                "attn_decode_ms_baseline": 1.9584,
+                "attn_decode_ms_gqa_unanimous": 1.8625,
+                "attn_decode_ms_perhead": 1.7204,
+                "attn_decode_speedup_gqa": 1.051,
+                "attn_decode_speedup_perhead": 1.138
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 5.96,
+                "tok_per_s_baseline": 48.49,
+                "tok_per_s_gqa_unanimous": 48.72,
+                "tok_per_s_perhead_vskip": 49.06,
+                "decode_speedup_gqa": 1.005
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 2511.78,
+                "ttft_ms_ours": 2492.96,
+                "prefill_tok_per_s_baseline": 203.84,
+                "prefill_tok_per_s_ours": 205.38,
+                "prefill_speedup": 1.008
+              }
+            }
+          },
+          "1024": {
+            "dual_anchor_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 25.6514,
+                "decode_gqa_v_dma_skip_pct": 9.7789,
+                "decode_elem_pv_skip_pct": 71.736,
+                "prefill_tile_v_skip_pct": 19.6784
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 25.65,
+                "pv_mac_reduction_elem_pct": 71.74,
+                "total_attn_mac_reduction_pct": 12.83,
+                "v_dram_reduction_gqa_unanimous_pct": 9.78,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.89,
+                "kv_dram_reduction_perhead_pct": 12.83,
+                "attn_decode_ms_baseline": 3.9168,
+                "attn_decode_ms_gqa_unanimous": 3.7253,
+                "attn_decode_ms_perhead": 3.4144,
+                "attn_decode_speedup_gqa": 1.051,
+                "attn_decode_speedup_perhead": 1.147
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 11.92,
+                "tok_per_s_baseline": 44.29,
+                "tok_per_s_gqa_unanimous": 44.67,
+                "tok_per_s_perhead_vskip": 45.3,
+                "decode_speedup_gqa": 1.009
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 5409.93,
+                "ttft_ms_ours": 5333.82,
+                "prefill_tok_per_s_baseline": 189.28,
+                "prefill_tok_per_s_ours": 191.98,
+                "prefill_speedup": 1.014
+              }
+            },
+            "dual_anchor_delta1": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 32.6625,
+                "decode_gqa_v_dma_skip_pct": 14.5442,
+                "decode_elem_pv_skip_pct": 78.0435,
+                "prefill_tile_v_skip_pct": 25.5812
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 32.66,
+                "pv_mac_reduction_elem_pct": 78.04,
+                "total_attn_mac_reduction_pct": 16.33,
+                "v_dram_reduction_gqa_unanimous_pct": 14.54,
+                "kv_dram_reduction_gqa_unanimous_pct": 7.27,
+                "kv_dram_reduction_perhead_pct": 16.33,
+                "attn_decode_ms_baseline": 3.9168,
+                "attn_decode_ms_gqa_unanimous": 3.632,
+                "attn_decode_ms_perhead": 3.2771,
+                "attn_decode_speedup_gqa": 1.078,
+                "attn_decode_speedup_perhead": 1.195
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 11.62,
+                "tok_per_s_baseline": 44.29,
+                "tok_per_s_gqa_unanimous": 44.85,
+                "tok_per_s_perhead_vskip": 45.58,
+                "decode_speedup_gqa": 1.013
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 5409.93,
+                "ttft_ms_ours": 5310.99,
+                "prefill_tok_per_s_baseline": 189.28,
+                "prefill_tok_per_s_ours": 192.81,
+                "prefill_speedup": 1.019
+              }
+            }
+          },
+          "2048": {
+            "dual_anchor_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 34.8821,
+                "decode_gqa_v_dma_skip_pct": 16.631,
+                "decode_elem_pv_skip_pct": 76.4531,
+                "prefill_tile_v_skip_pct": 25.8493
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 34.88,
+                "pv_mac_reduction_elem_pct": 76.45,
+                "total_attn_mac_reduction_pct": 17.44,
+                "v_dram_reduction_gqa_unanimous_pct": 16.63,
+                "kv_dram_reduction_gqa_unanimous_pct": 8.32,
+                "kv_dram_reduction_perhead_pct": 17.44,
+                "attn_decode_ms_baseline": 7.8336,
+                "attn_decode_ms_gqa_unanimous": 7.1822,
+                "attn_decode_ms_perhead": 6.4673,
+                "attn_decode_speedup_gqa": 1.091,
+                "attn_decode_speedup_perhead": 1.211
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 22.98,
+                "tok_per_s_baseline": 37.74,
+                "tok_per_s_gqa_unanimous": 38.69,
+                "tok_per_s_perhead_vskip": 39.79,
+                "decode_speedup_gqa": 1.025
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 12365.33,
+                "ttft_ms_ours": 11965.64,
+                "prefill_tok_per_s_baseline": 165.62,
+                "prefill_tok_per_s_ours": 171.16,
+                "prefill_speedup": 1.033
+              }
+            },
+            "dual_anchor_delta1": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 42.3687,
+                "decode_gqa_v_dma_skip_pct": 23.0776,
+                "decode_elem_pv_skip_pct": 81.6394,
+                "prefill_tile_v_skip_pct": 32.2178
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 42.37,
+                "pv_mac_reduction_elem_pct": 81.64,
+                "total_attn_mac_reduction_pct": 21.18,
+                "v_dram_reduction_gqa_unanimous_pct": 23.08,
+                "kv_dram_reduction_gqa_unanimous_pct": 11.54,
+                "kv_dram_reduction_perhead_pct": 21.18,
+                "attn_decode_ms_baseline": 7.8336,
+                "attn_decode_ms_gqa_unanimous": 6.9297,
+                "attn_decode_ms_perhead": 6.1741,
+                "attn_decode_speedup_gqa": 1.13,
+                "attn_decode_speedup_perhead": 1.269
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 22.18,
+                "tok_per_s_baseline": 37.74,
+                "tok_per_s_gqa_unanimous": 39.07,
+                "tok_per_s_perhead_vskip": 40.26,
+                "decode_speedup_gqa": 1.035
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 12365.33,
+                "ttft_ms_ours": 11867.17,
+                "prefill_tok_per_s_baseline": 165.62,
+                "prefill_tok_per_s_ours": 172.58,
+                "prefill_speedup": 1.042
+              }
+            }
+          }
+        },
+        "qwen2_5_0_5b": {
+          "512": {
+            "dual_anchor_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 26.2351,
+                "decode_gqa_v_dma_skip_pct": 2.5161,
+                "decode_elem_pv_skip_pct": 67.5905,
+                "prefill_tile_v_skip_pct": 20.7529
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 26.24,
+                "pv_mac_reduction_elem_pct": 67.59,
+                "total_attn_mac_reduction_pct": 13.12,
+                "v_dram_reduction_gqa_unanimous_pct": 2.52,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.26,
+                "kv_dram_reduction_perhead_pct": 13.12,
+                "attn_decode_ms_baseline": 1.0445,
+                "attn_decode_ms_gqa_unanimous": 1.0313,
+                "attn_decode_ms_perhead": 0.9075,
+                "attn_decode_speedup_gqa": 1.013,
+                "attn_decode_speedup_perhead": 1.151
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.3,
+                "tok_per_s_baseline": 15.64,
+                "tok_per_s_gqa_unanimous": 15.64,
+                "tok_per_s_perhead_vskip": 15.67,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 8054.13,
+                "ttft_ms_ours": 8029.13,
+                "prefill_tok_per_s_baseline": 63.57,
+                "prefill_tok_per_s_ours": 63.77,
+                "prefill_speedup": 1.003
+              }
+            },
+            "dual_anchor_delta1": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 32.5152,
+                "decode_gqa_v_dma_skip_pct": 4.5567,
+                "decode_elem_pv_skip_pct": 74.0909,
+                "prefill_tile_v_skip_pct": 26.1177
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 32.52,
+                "pv_mac_reduction_elem_pct": 74.09,
+                "total_attn_mac_reduction_pct": 16.26,
+                "v_dram_reduction_gqa_unanimous_pct": 4.56,
+                "kv_dram_reduction_gqa_unanimous_pct": 2.28,
+                "kv_dram_reduction_perhead_pct": 16.26,
+                "attn_decode_ms_baseline": 1.0445,
+                "attn_decode_ms_gqa_unanimous": 1.0207,
+                "attn_decode_ms_perhead": 0.8747,
+                "attn_decode_speedup_gqa": 1.023,
+                "attn_decode_speedup_perhead": 1.194
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.27,
+                "tok_per_s_baseline": 15.64,
+                "tok_per_s_gqa_unanimous": 15.64,
+                "tok_per_s_perhead_vskip": 15.68,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 8054.13,
+                "ttft_ms_ours": 8022.67,
+                "prefill_tok_per_s_baseline": 63.57,
+                "prefill_tok_per_s_ours": 63.82,
+                "prefill_speedup": 1.004
+              }
+            }
+          },
+          "1024": {
+            "dual_anchor_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 31.0856,
+                "decode_gqa_v_dma_skip_pct": 2.772,
+                "decode_elem_pv_skip_pct": 70.2738,
+                "prefill_tile_v_skip_pct": 25.5614
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 31.09,
+                "pv_mac_reduction_elem_pct": 70.27,
+                "total_attn_mac_reduction_pct": 15.54,
+                "v_dram_reduction_gqa_unanimous_pct": 2.77,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.39,
+                "kv_dram_reduction_perhead_pct": 15.54,
+                "attn_decode_ms_baseline": 2.089,
+                "attn_decode_ms_gqa_unanimous": 2.06,
+                "attn_decode_ms_perhead": 1.7643,
+                "attn_decode_speedup_gqa": 1.014,
+                "attn_decode_speedup_perhead": 1.184
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.59,
+                "tok_per_s_baseline": 15.39,
+                "tok_per_s_gqa_unanimous": 15.39,
+                "tok_per_s_perhead_vskip": 15.46,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 16589.07,
+                "ttft_ms_ours": 16466.05,
+                "prefill_tok_per_s_baseline": 61.73,
+                "prefill_tok_per_s_ours": 62.19,
+                "prefill_speedup": 1.007
+              }
+            },
+            "dual_anchor_delta1": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 37.5744,
+                "decode_gqa_v_dma_skip_pct": 4.9039,
+                "decode_elem_pv_skip_pct": 76.3086,
+                "prefill_tile_v_skip_pct": 31.5346
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 37.57,
+                "pv_mac_reduction_elem_pct": 76.31,
+                "total_attn_mac_reduction_pct": 18.79,
+                "v_dram_reduction_gqa_unanimous_pct": 4.9,
+                "kv_dram_reduction_gqa_unanimous_pct": 2.45,
+                "kv_dram_reduction_perhead_pct": 18.79,
+                "attn_decode_ms_baseline": 2.089,
+                "attn_decode_ms_gqa_unanimous": 2.0377,
+                "attn_decode_ms_perhead": 1.6965,
+                "attn_decode_speedup_gqa": 1.025,
+                "attn_decode_speedup_perhead": 1.231
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.52,
+                "tok_per_s_baseline": 15.39,
+                "tok_per_s_gqa_unanimous": 15.4,
+                "tok_per_s_perhead_vskip": 15.48,
+                "decode_speedup_gqa": 1.001
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 16589.07,
+                "ttft_ms_ours": 16437.3,
+                "prefill_tok_per_s_baseline": 61.73,
+                "prefill_tok_per_s_ours": 62.3,
+                "prefill_speedup": 1.009
+              }
+            }
+          },
+          "2048": {
+            "dual_anchor_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 41.2406,
+                "decode_gqa_v_dma_skip_pct": 8.3414,
+                "decode_elem_pv_skip_pct": 77.1354,
+                "prefill_tile_v_skip_pct": 32.6396
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 41.24,
+                "pv_mac_reduction_elem_pct": 77.14,
+                "total_attn_mac_reduction_pct": 20.62,
+                "v_dram_reduction_gqa_unanimous_pct": 8.34,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.17,
+                "kv_dram_reduction_perhead_pct": 20.62,
+                "attn_decode_ms_baseline": 4.1779,
+                "attn_decode_ms_gqa_unanimous": 4.0037,
+                "attn_decode_ms_perhead": 3.3164,
+                "attn_decode_speedup_gqa": 1.044,
+                "attn_decode_speedup_perhead": 1.26
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 12.81,
+                "tok_per_s_baseline": 14.91,
+                "tok_per_s_gqa_unanimous": 14.95,
+                "tok_per_s_perhead_vskip": 15.1,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 35101.4,
+                "ttft_ms_ours": 34473.35,
+                "prefill_tok_per_s_baseline": 58.35,
+                "prefill_tok_per_s_ours": 59.41,
+                "prefill_speedup": 1.018
+              }
+            },
+            "dual_anchor_delta1": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 48.6452,
+                "decode_gqa_v_dma_skip_pct": 13.5958,
+                "decode_elem_pv_skip_pct": 81.9008,
+                "prefill_tile_v_skip_pct": 39.0951
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 48.65,
+                "pv_mac_reduction_elem_pct": 81.9,
+                "total_attn_mac_reduction_pct": 24.32,
+                "v_dram_reduction_gqa_unanimous_pct": 13.6,
+                "kv_dram_reduction_gqa_unanimous_pct": 6.8,
+                "kv_dram_reduction_perhead_pct": 24.32,
+                "attn_decode_ms_baseline": 4.1779,
+                "attn_decode_ms_gqa_unanimous": 3.8939,
+                "attn_decode_ms_perhead": 3.1617,
+                "attn_decode_speedup_gqa": 1.073,
+                "attn_decode_speedup_perhead": 1.321
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 12.46,
+                "tok_per_s_baseline": 14.91,
+                "tok_per_s_gqa_unanimous": 14.97,
+                "tok_per_s_perhead_vskip": 15.14,
+                "decode_speedup_gqa": 1.004
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 35101.4,
+                "ttft_ms_ours": 34349.14,
+                "prefill_tok_per_s_baseline": 58.35,
+                "prefill_tok_per_s_ours": 59.62,
+                "prefill_speedup": 1.022
+              }
+            }
+          }
+        }
+      }
+    },
+    "measured_ecp5_25k": {
+      "device": "Lattice ECP5-25K (LFE5U-25F)",
+      "available_LUT4": 24288,
+      "available_DSPs": 28,
+      "fused_tile_16dsp_LUT4_eq": 7094,
+      "fused_tile_16dsp_Fmax_MHz": 82.9738,
+      "full_chip_28dsp_2x_w4a8_lanes": 56,
+      "peak_GOPS_ours": 9.29,
+      "assumed_ddr3l_bw_GBs": 1.6,
+      "models": {
+        "smollm2_135m": {
+          "512": {
+            "dual_anchor_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 18.414,
+                "decode_gqa_v_dma_skip_pct": 6.3111,
+                "decode_elem_pv_skip_pct": 67.3905,
+                "prefill_tile_v_skip_pct": 14.4805
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 18.41,
+                "pv_mac_reduction_elem_pct": 67.39,
+                "total_attn_mac_reduction_pct": 9.21,
+                "v_dram_reduction_gqa_unanimous_pct": 6.31,
+                "kv_dram_reduction_gqa_unanimous_pct": 3.16,
+                "kv_dram_reduction_perhead_pct": 9.21,
+                "attn_decode_ms_baseline": 4.4802,
+                "attn_decode_ms_gqa_unanimous": 4.0677,
+                "attn_decode_ms_perhead": 4.0677,
+                "attn_decode_speedup_gqa": 1.101,
+                "attn_decode_speedup_perhead": 1.101
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 6.07,
+                "tok_per_s_baseline": 24.25,
+                "tok_per_s_gqa_unanimous": 24.32,
+                "tok_per_s_perhead_vskip": 24.46,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 14912.29,
+                "ttft_ms_ours": 14829.09,
+                "prefill_tok_per_s_baseline": 34.33,
+                "prefill_tok_per_s_ours": 34.53,
+                "prefill_speedup": 1.006
+              }
+            }
+          },
+          "1024": {
+            "dual_anchor_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 25.6514,
+                "decode_gqa_v_dma_skip_pct": 9.7789,
+                "decode_elem_pv_skip_pct": 71.736,
+                "prefill_tile_v_skip_pct": 19.6784
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 25.65,
+                "pv_mac_reduction_elem_pct": 71.74,
+                "total_attn_mac_reduction_pct": 12.83,
+                "v_dram_reduction_gqa_unanimous_pct": 9.78,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.89,
+                "kv_dram_reduction_perhead_pct": 12.83,
+                "attn_decode_ms_baseline": 8.9604,
+                "attn_decode_ms_gqa_unanimous": 7.8111,
+                "attn_decode_ms_perhead": 7.8111,
+                "attn_decode_speedup_gqa": 1.147,
+                "attn_decode_speedup_perhead": 1.147
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 11.92,
+                "tok_per_s_baseline": 22.14,
+                "tok_per_s_gqa_unanimous": 22.33,
+                "tok_per_s_perhead_vskip": 22.65,
+                "decode_speedup_gqa": 1.009
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 32118.43,
+                "ttft_ms_ours": 31666.6,
+                "prefill_tok_per_s_baseline": 31.88,
+                "prefill_tok_per_s_ours": 32.34,
+                "prefill_speedup": 1.014
+              }
+            }
+          },
+          "2048": {
+            "dual_anchor_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 34.8821,
+                "decode_gqa_v_dma_skip_pct": 16.631,
+                "decode_elem_pv_skip_pct": 76.4531,
+                "prefill_tile_v_skip_pct": 25.8493
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 34.88,
+                "pv_mac_reduction_elem_pct": 76.45,
+                "total_attn_mac_reduction_pct": 17.44,
+                "v_dram_reduction_gqa_unanimous_pct": 16.63,
+                "kv_dram_reduction_gqa_unanimous_pct": 8.32,
+                "kv_dram_reduction_perhead_pct": 17.44,
+                "attn_decode_ms_baseline": 17.9207,
+                "attn_decode_ms_gqa_unanimous": 14.7952,
+                "attn_decode_ms_perhead": 14.7952,
+                "attn_decode_speedup_gqa": 1.211,
+                "attn_decode_speedup_perhead": 1.211
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 22.98,
+                "tok_per_s_baseline": 18.87,
+                "tok_per_s_gqa_unanimous": 19.35,
+                "tok_per_s_perhead_vskip": 19.9,
+                "decode_speedup_gqa": 1.025
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 73412.28,
+                "ttft_ms_ours": 71039.34,
+                "prefill_tok_per_s_baseline": 27.9,
+                "prefill_tok_per_s_ours": 28.83,
+                "prefill_speedup": 1.033
+              }
+            }
+          }
+        },
+        "qwen2_5_0_5b": {
+          "512": {
+            "dual_anchor_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 26.2351,
+                "decode_gqa_v_dma_skip_pct": 2.5161,
+                "decode_elem_pv_skip_pct": 67.5905,
+                "prefill_tile_v_skip_pct": 20.7529
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 26.24,
+                "pv_mac_reduction_elem_pct": 67.59,
+                "total_attn_mac_reduction_pct": 13.12,
+                "v_dram_reduction_gqa_unanimous_pct": 2.52,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.26,
+                "kv_dram_reduction_perhead_pct": 13.12,
+                "attn_decode_ms_baseline": 5.5753,
+                "attn_decode_ms_gqa_unanimous": 4.844,
+                "attn_decode_ms_perhead": 4.844,
+                "attn_decode_speedup_gqa": 1.151,
+                "attn_decode_speedup_perhead": 1.151
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.3,
+                "tok_per_s_baseline": 7.82,
+                "tok_per_s_gqa_unanimous": 7.82,
+                "tok_per_s_perhead_vskip": 7.84,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 47816.89,
+                "ttft_ms_ours": 47668.5,
+                "prefill_tok_per_s_baseline": 10.71,
+                "prefill_tok_per_s_ours": 10.74,
+                "prefill_speedup": 1.003
+              }
+            }
+          },
+          "1024": {
+            "dual_anchor_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 31.0856,
+                "decode_gqa_v_dma_skip_pct": 2.772,
+                "decode_elem_pv_skip_pct": 70.2738,
+                "prefill_tile_v_skip_pct": 25.5614
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 31.09,
+                "pv_mac_reduction_elem_pct": 70.27,
+                "total_attn_mac_reduction_pct": 15.54,
+                "v_dram_reduction_gqa_unanimous_pct": 2.77,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.39,
+                "kv_dram_reduction_perhead_pct": 15.54,
+                "attn_decode_ms_baseline": 11.1507,
+                "attn_decode_ms_gqa_unanimous": 9.4176,
+                "attn_decode_ms_perhead": 9.4176,
+                "attn_decode_speedup_gqa": 1.184,
+                "attn_decode_speedup_perhead": 1.184
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.59,
+                "tok_per_s_baseline": 7.69,
+                "tok_per_s_gqa_unanimous": 7.7,
+                "tok_per_s_perhead_vskip": 7.73,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 98488.36,
+                "ttft_ms_ours": 97757.98,
+                "prefill_tok_per_s_baseline": 10.4,
+                "prefill_tok_per_s_ours": 10.47,
+                "prefill_speedup": 1.007
+              }
+            }
+          },
+          "2048": {
+            "dual_anchor_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 41.2406,
+                "decode_gqa_v_dma_skip_pct": 8.3414,
+                "decode_elem_pv_skip_pct": 77.1354,
+                "prefill_tile_v_skip_pct": 32.6396
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 41.24,
+                "pv_mac_reduction_elem_pct": 77.14,
+                "total_attn_mac_reduction_pct": 20.62,
+                "v_dram_reduction_gqa_unanimous_pct": 8.34,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.17,
+                "kv_dram_reduction_perhead_pct": 20.62,
+                "attn_decode_ms_baseline": 22.3014,
+                "attn_decode_ms_gqa_unanimous": 17.7027,
+                "attn_decode_ms_perhead": 17.7027,
+                "attn_decode_speedup_gqa": 1.26,
+                "attn_decode_speedup_perhead": 1.26
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 12.81,
+                "tok_per_s_baseline": 7.45,
+                "tok_per_s_gqa_unanimous": 7.47,
+                "tok_per_s_perhead_vskip": 7.55,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 208395.02,
+                "ttft_ms_ours": 204666.31,
+                "prefill_tok_per_s_baseline": 9.83,
+                "prefill_tok_per_s_ours": 10.01,
+                "prefill_speedup": 1.018
+              }
+            }
+          }
+        }
+      }
+    },
+    "projected_kria_kv260": {
+      "device": "Xilinx Kria KV260 (Zynq UltraScale+ XCK26, projected with REAL measured skip rates)",
+      "gemm_DSPs": 1024,
+      "w4a8_lanes_3x_per_dsp48e2": 3072,
+      "clock_MHz": 250.0,
+      "peak_TOPS": 1.536,
+      "ddr4_effective_bw_GBs": 15.0,
+      "models": {
+        "smollm2_135m": {
+          "512": {
+            "forward_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 16.1097,
+                "decode_gqa_v_dma_skip_pct": 5.7821,
+                "decode_elem_pv_skip_pct": 63.41,
+                "prefill_tile_v_skip_pct": 12.68
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 16.11,
+                "pv_mac_reduction_elem_pct": 63.41,
+                "total_attn_mac_reduction_pct": 8.05,
+                "v_dram_reduction_gqa_unanimous_pct": 5.78,
+                "kv_dram_reduction_gqa_unanimous_pct": 2.89,
+                "kv_dram_reduction_perhead_pct": 8.05,
+                "attn_decode_ms_baseline": 0.4178,
+                "attn_decode_ms_gqa_unanimous": 0.4057,
+                "attn_decode_ms_perhead": 0.3841,
+                "attn_decode_speedup_gqa": 1.03,
+                "attn_decode_speedup_perhead": 1.088
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 6.09,
+                "tok_per_s_baseline": 227.32,
+                "tok_per_s_gqa_unanimous": 227.94,
+                "tok_per_s_perhead_vskip": 229.07,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 90.22,
+                "ttft_ms_ours": 89.78,
+                "prefill_tok_per_s_baseline": 5674.9,
+                "prefill_tok_per_s_ours": 5702.76,
+                "prefill_speedup": 1.005
+              }
+            },
+            "reverse_tellme_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 9.0986,
+                "decode_gqa_v_dma_skip_pct": 1.6221,
+                "decode_elem_pv_skip_pct": 51.3779,
+                "prefill_tile_v_skip_pct": 6.54
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 9.1,
+                "pv_mac_reduction_elem_pct": 51.38,
+                "total_attn_mac_reduction_pct": 4.55,
+                "v_dram_reduction_gqa_unanimous_pct": 1.62,
+                "kv_dram_reduction_gqa_unanimous_pct": 0.81,
+                "kv_dram_reduction_perhead_pct": 4.55,
+                "attn_decode_ms_baseline": 0.4178,
+                "attn_decode_ms_gqa_unanimous": 0.4144,
+                "attn_decode_ms_perhead": 0.3988,
+                "attn_decode_speedup_gqa": 1.008,
+                "attn_decode_speedup_perhead": 1.048
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 6.22,
+                "tok_per_s_baseline": 227.32,
+                "tok_per_s_gqa_unanimous": 227.49,
+                "tok_per_s_perhead_vskip": 228.31,
+                "decode_speedup_gqa": 1.001
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 90.22,
+                "ttft_ms_ours": 89.99,
+                "prefill_tok_per_s_baseline": 5674.9,
+                "prefill_tok_per_s_ours": 5689.23,
+                "prefill_speedup": 1.003
+              }
+            },
+            "dual_anchor_delta2_ours": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 18.414,
+                "decode_gqa_v_dma_skip_pct": 6.3111,
+                "decode_elem_pv_skip_pct": 67.3905,
+                "prefill_tile_v_skip_pct": 14.4805
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 18.41,
+                "pv_mac_reduction_elem_pct": 67.39,
+                "total_attn_mac_reduction_pct": 9.21,
+                "v_dram_reduction_gqa_unanimous_pct": 6.31,
+                "kv_dram_reduction_gqa_unanimous_pct": 3.16,
+                "kv_dram_reduction_perhead_pct": 9.21,
+                "attn_decode_ms_baseline": 0.4178,
+                "attn_decode_ms_gqa_unanimous": 0.4046,
+                "attn_decode_ms_perhead": 0.3793,
+                "attn_decode_speedup_gqa": 1.033,
+                "attn_decode_speedup_perhead": 1.101
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 6.07,
+                "tok_per_s_baseline": 227.32,
+                "tok_per_s_gqa_unanimous": 228.0,
+                "tok_per_s_perhead_vskip": 229.32,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 90.22,
+                "ttft_ms_ours": 89.72,
+                "prefill_tok_per_s_baseline": 5674.9,
+                "prefill_tok_per_s_ours": 5706.74,
+                "prefill_speedup": 1.006
+              }
+            },
+            "dual_anchor_delta1_ours": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 24.3102,
+                "decode_gqa_v_dma_skip_pct": 9.7941,
+                "decode_elem_pv_skip_pct": 74.5019,
+                "prefill_tile_v_skip_pct": 19.4432
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 24.31,
+                "pv_mac_reduction_elem_pct": 74.5,
+                "total_attn_mac_reduction_pct": 12.16,
+                "v_dram_reduction_gqa_unanimous_pct": 9.79,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.9,
+                "kv_dram_reduction_perhead_pct": 12.16,
+                "attn_decode_ms_baseline": 0.4178,
+                "attn_decode_ms_gqa_unanimous": 0.3973,
+                "attn_decode_ms_perhead": 0.367,
+                "attn_decode_speedup_gqa": 1.051,
+                "attn_decode_speedup_perhead": 1.138
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 6.27,
+                "kv_bytes_gqa_skip_MB": 5.96,
+                "tok_per_s_baseline": 227.32,
+                "tok_per_s_gqa_unanimous": 228.38,
+                "tok_per_s_perhead_vskip": 229.97,
+                "decode_speedup_gqa": 1.005
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 90.22,
+                "ttft_ms_ours": 89.55,
+                "prefill_tok_per_s_baseline": 5674.9,
+                "prefill_tok_per_s_ours": 5717.73,
+                "prefill_speedup": 1.008
+              }
+            }
+          },
+          "1024": {
+            "forward_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 22.6303,
+                "decode_gqa_v_dma_skip_pct": 8.8139,
+                "decode_elem_pv_skip_pct": 67.1247,
+                "prefill_tile_v_skip_pct": 17.3464
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 22.63,
+                "pv_mac_reduction_elem_pct": 67.12,
+                "total_attn_mac_reduction_pct": 11.32,
+                "v_dram_reduction_gqa_unanimous_pct": 8.81,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.41,
+                "kv_dram_reduction_perhead_pct": 11.32,
+                "attn_decode_ms_baseline": 0.8356,
+                "attn_decode_ms_gqa_unanimous": 0.7988,
+                "attn_decode_ms_perhead": 0.741,
+                "attn_decode_speedup_gqa": 1.046,
+                "attn_decode_speedup_perhead": 1.128
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 11.98,
+                "tok_per_s_baseline": 207.6,
+                "tok_per_s_gqa_unanimous": 209.2,
+                "tok_per_s_perhead_vskip": 211.76,
+                "decode_speedup_gqa": 1.008
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 194.32,
+                "ttft_ms_ours": 191.91,
+                "prefill_tok_per_s_baseline": 5269.6,
+                "prefill_tok_per_s_ours": 5335.77,
+                "prefill_speedup": 1.013
+              }
+            },
+            "reverse_tellme_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 14.8623,
+                "decode_gqa_v_dma_skip_pct": 3.5237,
+                "decode_elem_pv_skip_pct": 57.7242,
+                "prefill_tile_v_skip_pct": 10.4062
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 14.86,
+                "pv_mac_reduction_elem_pct": 57.72,
+                "total_attn_mac_reduction_pct": 7.43,
+                "v_dram_reduction_gqa_unanimous_pct": 3.52,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.76,
+                "kv_dram_reduction_perhead_pct": 7.43,
+                "attn_decode_ms_baseline": 0.8356,
+                "attn_decode_ms_gqa_unanimous": 0.8209,
+                "attn_decode_ms_perhead": 0.7735,
+                "attn_decode_speedup_gqa": 1.018,
+                "attn_decode_speedup_perhead": 1.08
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 12.31,
+                "tok_per_s_baseline": 207.6,
+                "tok_per_s_gqa_unanimous": 208.24,
+                "tok_per_s_perhead_vskip": 210.31,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 194.32,
+                "ttft_ms_ours": 192.88,
+                "prefill_tok_per_s_baseline": 5269.6,
+                "prefill_tok_per_s_ours": 5309.1,
+                "prefill_speedup": 1.007
+              }
+            },
+            "dual_anchor_delta2_ours": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 25.6514,
+                "decode_gqa_v_dma_skip_pct": 9.7789,
+                "decode_elem_pv_skip_pct": 71.736,
+                "prefill_tile_v_skip_pct": 19.6784
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 25.65,
+                "pv_mac_reduction_elem_pct": 71.74,
+                "total_attn_mac_reduction_pct": 12.83,
+                "v_dram_reduction_gqa_unanimous_pct": 9.78,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.89,
+                "kv_dram_reduction_perhead_pct": 12.83,
+                "attn_decode_ms_baseline": 0.8356,
+                "attn_decode_ms_gqa_unanimous": 0.7947,
+                "attn_decode_ms_perhead": 0.7284,
+                "attn_decode_speedup_gqa": 1.051,
+                "attn_decode_speedup_perhead": 1.147
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 11.92,
+                "tok_per_s_baseline": 207.6,
+                "tok_per_s_gqa_unanimous": 209.38,
+                "tok_per_s_perhead_vskip": 212.33,
+                "decode_speedup_gqa": 1.009
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 194.32,
+                "ttft_ms_ours": 191.59,
+                "prefill_tok_per_s_baseline": 5269.6,
+                "prefill_tok_per_s_ours": 5344.79,
+                "prefill_speedup": 1.014
+              }
+            },
+            "dual_anchor_delta1_ours": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 32.6625,
+                "decode_gqa_v_dma_skip_pct": 14.5442,
+                "decode_elem_pv_skip_pct": 78.0435,
+                "prefill_tile_v_skip_pct": 25.5812
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 32.66,
+                "pv_mac_reduction_elem_pct": 78.04,
+                "total_attn_mac_reduction_pct": 16.33,
+                "v_dram_reduction_gqa_unanimous_pct": 14.54,
+                "kv_dram_reduction_gqa_unanimous_pct": 7.27,
+                "kv_dram_reduction_perhead_pct": 16.33,
+                "attn_decode_ms_baseline": 0.8356,
+                "attn_decode_ms_gqa_unanimous": 0.7748,
+                "attn_decode_ms_perhead": 0.6991,
+                "attn_decode_speedup_gqa": 1.078,
+                "attn_decode_speedup_perhead": 1.195
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 12.53,
+                "kv_bytes_gqa_skip_MB": 11.62,
+                "tok_per_s_baseline": 207.6,
+                "tok_per_s_gqa_unanimous": 210.25,
+                "tok_per_s_perhead_vskip": 213.66,
+                "decode_speedup_gqa": 1.013
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 194.32,
+                "ttft_ms_ours": 190.77,
+                "prefill_tok_per_s_baseline": 5269.6,
+                "prefill_tok_per_s_ours": 5367.77,
+                "prefill_speedup": 1.019
+              }
+            }
+          },
+          "2048": {
+            "forward_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 30.7906,
+                "decode_gqa_v_dma_skip_pct": 14.7728,
+                "decode_elem_pv_skip_pct": 70.7746,
+                "prefill_tile_v_skip_pct": 22.9094
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 30.79,
+                "pv_mac_reduction_elem_pct": 70.77,
+                "total_attn_mac_reduction_pct": 15.4,
+                "v_dram_reduction_gqa_unanimous_pct": 14.77,
+                "kv_dram_reduction_gqa_unanimous_pct": 7.39,
+                "kv_dram_reduction_perhead_pct": 15.4,
+                "attn_decode_ms_baseline": 1.6712,
+                "attn_decode_ms_gqa_unanimous": 1.5477,
+                "attn_decode_ms_perhead": 1.4139,
+                "attn_decode_speedup_gqa": 1.08,
+                "attn_decode_speedup_perhead": 1.182
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 23.22,
+                "tok_per_s_baseline": 176.91,
+                "tok_per_s_gqa_unanimous": 180.86,
+                "tok_per_s_perhead_vskip": 185.35,
+                "decode_speedup_gqa": 1.022
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 444.16,
+                "ttft_ms_ours": 431.43,
+                "prefill_tok_per_s_baseline": 4610.98,
+                "prefill_tok_per_s_ours": 4746.97,
+                "prefill_speedup": 1.029
+              }
+            },
+            "reverse_tellme_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 21.8599,
+                "decode_gqa_v_dma_skip_pct": 6.6427,
+                "decode_elem_pv_skip_pct": 64.4093,
+                "prefill_tile_v_skip_pct": 15.5511
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 21.86,
+                "pv_mac_reduction_elem_pct": 64.41,
+                "total_attn_mac_reduction_pct": 10.93,
+                "v_dram_reduction_gqa_unanimous_pct": 6.64,
+                "kv_dram_reduction_gqa_unanimous_pct": 3.32,
+                "kv_dram_reduction_perhead_pct": 10.93,
+                "attn_decode_ms_baseline": 1.6712,
+                "attn_decode_ms_gqa_unanimous": 1.6157,
+                "attn_decode_ms_perhead": 1.4885,
+                "attn_decode_speedup_gqa": 1.034,
+                "attn_decode_speedup_perhead": 1.123
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 24.23,
+                "tok_per_s_baseline": 176.91,
+                "tok_per_s_gqa_unanimous": 178.67,
+                "tok_per_s_perhead_vskip": 182.82,
+                "decode_speedup_gqa": 1.01
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 444.16,
+                "ttft_ms_ours": 435.52,
+                "prefill_tok_per_s_baseline": 4610.98,
+                "prefill_tok_per_s_ours": 4702.43,
+                "prefill_speedup": 1.02
+              }
+            },
+            "dual_anchor_delta2_ours": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 34.8821,
+                "decode_gqa_v_dma_skip_pct": 16.631,
+                "decode_elem_pv_skip_pct": 76.4531,
+                "prefill_tile_v_skip_pct": 25.8493
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 34.88,
+                "pv_mac_reduction_elem_pct": 76.45,
+                "total_attn_mac_reduction_pct": 17.44,
+                "v_dram_reduction_gqa_unanimous_pct": 16.63,
+                "kv_dram_reduction_gqa_unanimous_pct": 8.32,
+                "kv_dram_reduction_perhead_pct": 17.44,
+                "attn_decode_ms_baseline": 1.6712,
+                "attn_decode_ms_gqa_unanimous": 1.5322,
+                "attn_decode_ms_perhead": 1.3797,
+                "attn_decode_speedup_gqa": 1.091,
+                "attn_decode_speedup_perhead": 1.211
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 22.98,
+                "tok_per_s_baseline": 176.91,
+                "tok_per_s_gqa_unanimous": 181.37,
+                "tok_per_s_perhead_vskip": 186.53,
+                "decode_speedup_gqa": 1.025
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 444.16,
+                "ttft_ms_ours": 429.8,
+                "prefill_tok_per_s_baseline": 4610.98,
+                "prefill_tok_per_s_ours": 4765.0,
+                "prefill_speedup": 1.033
+              }
+            },
+            "dual_anchor_delta1_ours": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 42.3687,
+                "decode_gqa_v_dma_skip_pct": 23.0776,
+                "decode_elem_pv_skip_pct": 81.6394,
+                "prefill_tile_v_skip_pct": 32.2178
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 42.37,
+                "pv_mac_reduction_elem_pct": 81.64,
+                "total_attn_mac_reduction_pct": 21.18,
+                "v_dram_reduction_gqa_unanimous_pct": 23.08,
+                "kv_dram_reduction_gqa_unanimous_pct": 11.54,
+                "kv_dram_reduction_perhead_pct": 21.18,
+                "attn_decode_ms_baseline": 1.6712,
+                "attn_decode_ms_gqa_unanimous": 1.4783,
+                "attn_decode_ms_perhead": 1.3171,
+                "attn_decode_speedup_gqa": 1.13,
+                "attn_decode_speedup_perhead": 1.269
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 59.72,
+                "kv_bytes_base_MB": 25.07,
+                "kv_bytes_gqa_skip_MB": 22.18,
+                "tok_per_s_baseline": 176.91,
+                "tok_per_s_gqa_unanimous": 183.16,
+                "tok_per_s_perhead_vskip": 188.73,
+                "decode_speedup_gqa": 1.035
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 444.16,
+                "ttft_ms_ours": 426.26,
+                "prefill_tok_per_s_baseline": 4610.98,
+                "prefill_tok_per_s_ours": 4804.54,
+                "prefill_speedup": 1.042
+              }
+            }
+          }
+        },
+        "qwen2_5_0_5b": {
+          "512": {
+            "forward_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 20.5024,
+                "decode_gqa_v_dma_skip_pct": 2.0732,
+                "decode_elem_pv_skip_pct": 62.6725,
+                "prefill_tile_v_skip_pct": 16.0738
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 20.5,
+                "pv_mac_reduction_elem_pct": 62.67,
+                "total_attn_mac_reduction_pct": 10.25,
+                "v_dram_reduction_gqa_unanimous_pct": 2.07,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.04,
+                "kv_dram_reduction_perhead_pct": 10.25,
+                "attn_decode_ms_baseline": 0.2228,
+                "attn_decode_ms_gqa_unanimous": 0.2205,
+                "attn_decode_ms_perhead": 0.2,
+                "attn_decode_speedup_gqa": 1.01,
+                "attn_decode_speedup_perhead": 1.114
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.31,
+                "tok_per_s_baseline": 73.31,
+                "tok_per_s_gqa_unanimous": 73.32,
+                "tok_per_s_perhead_vskip": 73.43,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 289.3,
+                "ttft_ms_ours": 288.61,
+                "prefill_tok_per_s_baseline": 1769.79,
+                "prefill_tok_per_s_ours": 1774.05,
+                "prefill_speedup": 1.002
+              }
+            },
+            "reverse_tellme_delta2": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 18.131,
+                "decode_gqa_v_dma_skip_pct": 0.6292,
+                "decode_elem_pv_skip_pct": 54.318,
+                "prefill_tile_v_skip_pct": 13.8019
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 18.13,
+                "pv_mac_reduction_elem_pct": 54.32,
+                "total_attn_mac_reduction_pct": 9.07,
+                "v_dram_reduction_gqa_unanimous_pct": 0.63,
+                "kv_dram_reduction_gqa_unanimous_pct": 0.31,
+                "kv_dram_reduction_perhead_pct": 9.07,
+                "attn_decode_ms_baseline": 0.2228,
+                "attn_decode_ms_gqa_unanimous": 0.2221,
+                "attn_decode_ms_perhead": 0.2026,
+                "attn_decode_speedup_gqa": 1.003,
+                "attn_decode_speedup_perhead": 1.1
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.33,
+                "tok_per_s_baseline": 73.31,
+                "tok_per_s_gqa_unanimous": 73.31,
+                "tok_per_s_perhead_vskip": 73.42,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 289.3,
+                "ttft_ms_ours": 288.7,
+                "prefill_tok_per_s_baseline": 1769.79,
+                "prefill_tok_per_s_ours": 1773.45,
+                "prefill_speedup": 1.002
+              }
+            },
+            "dual_anchor_delta2_ours": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 26.2351,
+                "decode_gqa_v_dma_skip_pct": 2.5161,
+                "decode_elem_pv_skip_pct": 67.5905,
+                "prefill_tile_v_skip_pct": 20.7529
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 26.24,
+                "pv_mac_reduction_elem_pct": 67.59,
+                "total_attn_mac_reduction_pct": 13.12,
+                "v_dram_reduction_gqa_unanimous_pct": 2.52,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.26,
+                "kv_dram_reduction_perhead_pct": 13.12,
+                "attn_decode_ms_baseline": 0.2228,
+                "attn_decode_ms_gqa_unanimous": 0.22,
+                "attn_decode_ms_perhead": 0.1936,
+                "attn_decode_speedup_gqa": 1.013,
+                "attn_decode_speedup_perhead": 1.151
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.3,
+                "tok_per_s_baseline": 73.31,
+                "tok_per_s_gqa_unanimous": 73.32,
+                "tok_per_s_perhead_vskip": 73.46,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 289.3,
+                "ttft_ms_ours": 288.4,
+                "prefill_tok_per_s_baseline": 1769.79,
+                "prefill_tok_per_s_ours": 1775.3,
+                "prefill_speedup": 1.003
+              }
+            },
+            "dual_anchor_delta1_ours": {
+              "N": 512,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 32.5152,
+                "decode_gqa_v_dma_skip_pct": 4.5567,
+                "decode_elem_pv_skip_pct": 74.0909,
+                "prefill_tile_v_skip_pct": 26.1177
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 32.52,
+                "pv_mac_reduction_elem_pct": 74.09,
+                "total_attn_mac_reduction_pct": 16.26,
+                "v_dram_reduction_gqa_unanimous_pct": 4.56,
+                "kv_dram_reduction_gqa_unanimous_pct": 2.28,
+                "kv_dram_reduction_perhead_pct": 16.26,
+                "attn_decode_ms_baseline": 0.2228,
+                "attn_decode_ms_gqa_unanimous": 0.2177,
+                "attn_decode_ms_perhead": 0.1866,
+                "attn_decode_speedup_gqa": 1.023,
+                "attn_decode_speedup_perhead": 1.194
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 3.34,
+                "kv_bytes_gqa_skip_MB": 3.27,
+                "tok_per_s_baseline": 73.31,
+                "tok_per_s_gqa_unanimous": 73.33,
+                "tok_per_s_perhead_vskip": 73.5,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 289.3,
+                "ttft_ms_ours": 288.17,
+                "prefill_tok_per_s_baseline": 1769.79,
+                "prefill_tok_per_s_ours": 1776.73,
+                "prefill_speedup": 1.004
+              }
+            }
+          },
+          "1024": {
+            "forward_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 24.3985,
+                "decode_gqa_v_dma_skip_pct": 2.2989,
+                "decode_elem_pv_skip_pct": 64.1283,
+                "prefill_tile_v_skip_pct": 19.9169
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 24.4,
+                "pv_mac_reduction_elem_pct": 64.13,
+                "total_attn_mac_reduction_pct": 12.2,
+                "v_dram_reduction_gqa_unanimous_pct": 2.3,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.15,
+                "kv_dram_reduction_perhead_pct": 12.2,
+                "attn_decode_ms_baseline": 0.4456,
+                "attn_decode_ms_gqa_unanimous": 0.4405,
+                "attn_decode_ms_perhead": 0.3913,
+                "attn_decode_speedup_gqa": 1.012,
+                "attn_decode_speedup_perhead": 1.139
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.61,
+                "tok_per_s_baseline": 72.13,
+                "tok_per_s_gqa_unanimous": 72.16,
+                "tok_per_s_perhead_vskip": 72.41,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 595.87,
+                "ttft_ms_ours": 592.43,
+                "prefill_tok_per_s_baseline": 1718.49,
+                "prefill_tok_per_s_ours": 1728.48,
+                "prefill_speedup": 1.006
+              }
+            },
+            "reverse_tellme_delta2": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 22.4256,
+                "decode_gqa_v_dma_skip_pct": 0.8674,
+                "decode_elem_pv_skip_pct": 57.7578,
+                "prefill_tile_v_skip_pct": 17.7161
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 22.43,
+                "pv_mac_reduction_elem_pct": 57.76,
+                "total_attn_mac_reduction_pct": 11.21,
+                "v_dram_reduction_gqa_unanimous_pct": 0.87,
+                "kv_dram_reduction_gqa_unanimous_pct": 0.43,
+                "kv_dram_reduction_perhead_pct": 11.21,
+                "attn_decode_ms_baseline": 0.4456,
+                "attn_decode_ms_gqa_unanimous": 0.4437,
+                "attn_decode_ms_perhead": 0.3957,
+                "attn_decode_speedup_gqa": 1.004,
+                "attn_decode_speedup_perhead": 1.126
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.66,
+                "tok_per_s_baseline": 72.13,
+                "tok_per_s_gqa_unanimous": 72.14,
+                "tok_per_s_perhead_vskip": 72.39,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 595.87,
+                "ttft_ms_ours": 592.81,
+                "prefill_tok_per_s_baseline": 1718.49,
+                "prefill_tok_per_s_ours": 1727.37,
+                "prefill_speedup": 1.005
+              }
+            },
+            "dual_anchor_delta2_ours": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 31.0856,
+                "decode_gqa_v_dma_skip_pct": 2.772,
+                "decode_elem_pv_skip_pct": 70.2738,
+                "prefill_tile_v_skip_pct": 25.5614
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 31.09,
+                "pv_mac_reduction_elem_pct": 70.27,
+                "total_attn_mac_reduction_pct": 15.54,
+                "v_dram_reduction_gqa_unanimous_pct": 2.77,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.39,
+                "kv_dram_reduction_perhead_pct": 15.54,
+                "attn_decode_ms_baseline": 0.4456,
+                "attn_decode_ms_gqa_unanimous": 0.4395,
+                "attn_decode_ms_perhead": 0.3764,
+                "attn_decode_speedup_gqa": 1.014,
+                "attn_decode_speedup_perhead": 1.184
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.59,
+                "tok_per_s_baseline": 72.13,
+                "tok_per_s_gqa_unanimous": 72.16,
+                "tok_per_s_perhead_vskip": 72.49,
+                "decode_speedup_gqa": 1.0
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 595.87,
+                "ttft_ms_ours": 591.45,
+                "prefill_tok_per_s_baseline": 1718.49,
+                "prefill_tok_per_s_ours": 1731.33,
+                "prefill_speedup": 1.007
+              }
+            },
+            "dual_anchor_delta1_ours": {
+              "N": 1024,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 37.5744,
+                "decode_gqa_v_dma_skip_pct": 4.9039,
+                "decode_elem_pv_skip_pct": 76.3086,
+                "prefill_tile_v_skip_pct": 31.5346
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 37.57,
+                "pv_mac_reduction_elem_pct": 76.31,
+                "total_attn_mac_reduction_pct": 18.79,
+                "v_dram_reduction_gqa_unanimous_pct": 4.9,
+                "kv_dram_reduction_gqa_unanimous_pct": 2.45,
+                "kv_dram_reduction_perhead_pct": 18.79,
+                "attn_decode_ms_baseline": 0.4456,
+                "attn_decode_ms_gqa_unanimous": 0.4347,
+                "attn_decode_ms_perhead": 0.3619,
+                "attn_decode_speedup_gqa": 1.025,
+                "attn_decode_speedup_perhead": 1.231
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 6.68,
+                "kv_bytes_gqa_skip_MB": 6.52,
+                "tok_per_s_baseline": 72.13,
+                "tok_per_s_gqa_unanimous": 72.19,
+                "tok_per_s_perhead_vskip": 72.57,
+                "decode_speedup_gqa": 1.001
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 595.87,
+                "ttft_ms_ours": 590.42,
+                "prefill_tok_per_s_baseline": 1718.49,
+                "prefill_tok_per_s_ours": 1734.36,
+                "prefill_speedup": 1.009
+              }
+            }
+          },
+          "2048": {
+            "forward_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 34.1134,
+                "decode_gqa_v_dma_skip_pct": 7.1146,
+                "decode_elem_pv_skip_pct": 70.62,
+                "prefill_tile_v_skip_pct": 26.3076
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 34.11,
+                "pv_mac_reduction_elem_pct": 70.62,
+                "total_attn_mac_reduction_pct": 17.06,
+                "v_dram_reduction_gqa_unanimous_pct": 7.11,
+                "kv_dram_reduction_gqa_unanimous_pct": 3.56,
+                "kv_dram_reduction_perhead_pct": 17.06,
+                "attn_decode_ms_baseline": 0.8913,
+                "attn_decode_ms_gqa_unanimous": 0.8596,
+                "attn_decode_ms_perhead": 0.7393,
+                "attn_decode_speedup_gqa": 1.037,
+                "attn_decode_speedup_perhead": 1.206
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 12.89,
+                "tok_per_s_baseline": 69.88,
+                "tok_per_s_gqa_unanimous": 70.04,
+                "tok_per_s_perhead_vskip": 70.63,
+                "decode_speedup_gqa": 1.002
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 1260.83,
+                "ttft_ms_ours": 1242.64,
+                "prefill_tok_per_s_baseline": 1624.33,
+                "prefill_tok_per_s_ours": 1648.1,
+                "prefill_speedup": 1.015
+              }
+            },
+            "reverse_tellme_delta2": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 29.5211,
+                "decode_gqa_v_dma_skip_pct": 2.3849,
+                "decode_elem_pv_skip_pct": 65.4437,
+                "prefill_tile_v_skip_pct": 22.8851
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 29.52,
+                "pv_mac_reduction_elem_pct": 65.44,
+                "total_attn_mac_reduction_pct": 14.76,
+                "v_dram_reduction_gqa_unanimous_pct": 2.38,
+                "kv_dram_reduction_gqa_unanimous_pct": 1.19,
+                "kv_dram_reduction_perhead_pct": 14.76,
+                "attn_decode_ms_baseline": 0.8913,
+                "attn_decode_ms_gqa_unanimous": 0.8807,
+                "attn_decode_ms_perhead": 0.7597,
+                "attn_decode_speedup_gqa": 1.012,
+                "attn_decode_speedup_perhead": 1.173
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 13.21,
+                "tok_per_s_baseline": 69.88,
+                "tok_per_s_gqa_unanimous": 69.93,
+                "tok_per_s_perhead_vskip": 70.53,
+                "decode_speedup_gqa": 1.001
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 1260.83,
+                "ttft_ms_ours": 1245.01,
+                "prefill_tok_per_s_baseline": 1624.33,
+                "prefill_tok_per_s_ours": 1644.97,
+                "prefill_speedup": 1.013
+              }
+            },
+            "dual_anchor_delta2_ours": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 41.2406,
+                "decode_gqa_v_dma_skip_pct": 8.3414,
+                "decode_elem_pv_skip_pct": 77.1354,
+                "prefill_tile_v_skip_pct": 32.6396
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 41.24,
+                "pv_mac_reduction_elem_pct": 77.14,
+                "total_attn_mac_reduction_pct": 20.62,
+                "v_dram_reduction_gqa_unanimous_pct": 8.34,
+                "kv_dram_reduction_gqa_unanimous_pct": 4.17,
+                "kv_dram_reduction_perhead_pct": 20.62,
+                "attn_decode_ms_baseline": 0.8913,
+                "attn_decode_ms_gqa_unanimous": 0.8541,
+                "attn_decode_ms_perhead": 0.7075,
+                "attn_decode_speedup_gqa": 1.044,
+                "attn_decode_speedup_perhead": 1.26
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 12.81,
+                "tok_per_s_baseline": 69.88,
+                "tok_per_s_gqa_unanimous": 70.06,
+                "tok_per_s_perhead_vskip": 70.79,
+                "decode_speedup_gqa": 1.003
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 1260.83,
+                "ttft_ms_ours": 1238.27,
+                "prefill_tok_per_s_baseline": 1624.33,
+                "prefill_tok_per_s_ours": 1653.92,
+                "prefill_speedup": 1.018
+              }
+            },
+            "dual_anchor_delta1_ours": {
+              "N": 2048,
+              "measured_skip_inputs": {
+                "decode_tile_v_skip_pct": 48.6452,
+                "decode_gqa_v_dma_skip_pct": 13.5958,
+                "decode_elem_pv_skip_pct": 81.9008,
+                "prefill_tile_v_skip_pct": 39.0951
+              },
+              "attention_decode": {
+                "pv_mac_reduction_tile_pct": 48.65,
+                "pv_mac_reduction_elem_pct": 81.9,
+                "total_attn_mac_reduction_pct": 24.32,
+                "v_dram_reduction_gqa_unanimous_pct": 13.6,
+                "kv_dram_reduction_gqa_unanimous_pct": 6.8,
+                "kv_dram_reduction_perhead_pct": 24.32,
+                "attn_decode_ms_baseline": 0.8913,
+                "attn_decode_ms_gqa_unanimous": 0.8307,
+                "attn_decode_ms_perhead": 0.6745,
+                "attn_decode_speedup_gqa": 1.073,
+                "attn_decode_speedup_perhead": 1.321
+              },
+              "end_to_end_decode": {
+                "bottleneck": "memory_bw",
+                "w_bytes_MB": 201.28,
+                "kv_bytes_base_MB": 13.37,
+                "kv_bytes_gqa_skip_MB": 12.46,
+                "tok_per_s_baseline": 69.88,
+                "tok_per_s_gqa_unanimous": 70.18,
+                "tok_per_s_perhead_vskip": 70.96,
+                "decode_speedup_gqa": 1.004
+              },
+              "end_to_end_prefill": {
+                "ttft_ms_baseline": 1260.83,
+                "ttft_ms_ours": 1233.8,
+                "prefill_tok_per_s_baseline": 1624.33,
+                "prefill_tok_per_s_ours": 1659.91,
+                "prefill_speedup": 1.022
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

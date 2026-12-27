@@ -1,0 +1,294 @@
+{
+  "schema_version": 3,
+  "profile_name": "shiftflash_hw_v1",
+  "profile_sha256": "27821796678ab445b59ca6bb325d0008ee05715d43449deee084550168669f29",
+  "rtl_sha256": "4a1bf8ec928b99335823d1fbc398cfc259ba4905b4bcaad36d271861e91e2277",
+  "experiment": "exp_sf02_cordic_rope",
+  "top": "sf_cordic_rope",
+  "status": "pass",
+  "timestamp_utc": "2026-12-26T20:42:23Z",
+  "target": {
+    "device": "ECP5-25K",
+    "device_flag": "--25k",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "timing_allow_fail": true
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-701-gfd909f1ff (mod)",
+    "yosys": "Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-240-gde88e260)",
+    "sby": "SBY v0.72"
+  },
+  "source_sha256": {
+    "rtl/sf_cordic_rope.sv": "99b0a60489216f23ae40c34132205bc732c809e1c716d33ec911d88a3dbb1fa9",
+    "tb/tb_main.cpp": "da1c9fabd7474cc398c4da5a34e7011dd6b3928dd051cc5a227bbb0d0d210f4d",
+    "formal/sf_cordic_rope.sby": "90c57e88e3decc128561a41c29287b48d01a486cdfb3855efe6f6f4e59a14b82",
+    "reference.py": "de2ab8334f2111938ae197a87c7f4e272ffde0e8c73c14d2645317f4967de618"
+  },
+  "simulation": {
+    "bit_exact": true,
+    "mismatches": 0,
+    "ii1_pass": true,
+    "reset_1cycle_pass": true,
+    "endurance_1m_pass": true,
+    "latency": 12,
+    "vectors_tested": 129052,
+    "max_abs_err": 0.0117343664961,
+    "mse": 3.08403086028e-06,
+    "cosine": 0.999999323244,
+    "qkt_score_max_err": 0.0190695974805,
+    "qkt_score_rmse": 0.00341624260778,
+    "per_position_1m": {
+      "0": {
+        "rot_cosine": 0.999999304089,
+        "rot_mse": 3.19907782603e-06,
+        "rot_max_abs_err": 0.00718874182175,
+        "qkt_max_err": 0.000845601498652,
+        "qkt_rmse": 0.000360270476055
+      },
+      "17": {
+        "rot_cosine": 0.999999329193,
+        "rot_mse": 3.13850745448e-06,
+        "rot_max_abs_err": 0.00903233681029,
+        "qkt_max_err": 0.00896321892432,
+        "qkt_rmse": 0.00317044670733
+      },
+      "511": {
+        "rot_cosine": 0.999999435577,
+        "rot_mse": 2.59118238037e-06,
+        "rot_max_abs_err": 0.00923360945503,
+        "qkt_max_err": 0.00717296777192,
+        "qkt_rmse": 0.00265852271533
+      },
+      "2047": {
+        "rot_cosine": 0.999999204698,
+        "rot_mse": 3.59086730609e-06,
+        "rot_max_abs_err": 0.00926868353381,
+        "qkt_max_err": 0.00915129035012,
+        "qkt_rmse": 0.00395663639458
+      },
+      "32767": {
+        "rot_cosine": 0.999999372142,
+        "rot_mse": 2.87443039448e-06,
+        "rot_max_abs_err": 0.00909167460949,
+        "qkt_max_err": 0.00987737458437,
+        "qkt_rmse": 0.0037465148735
+      },
+      "131071": {
+        "rot_cosine": 0.999999382043,
+        "rot_mse": 2.7482219404e-06,
+        "rot_max_abs_err": 0.0112347794513,
+        "qkt_max_err": 0.00935250725229,
+        "qkt_rmse": 0.00362873985756
+      },
+      "1048575": {
+        "rot_cosine": 0.999999232964,
+        "rot_mse": 3.4459287201e-06,
+        "rot_max_abs_err": 0.0117343664961,
+        "qkt_max_err": 0.0190695974805,
+        "qkt_rmse": 0.00464614103408
+      }
+    }
+  },
+  "formal": {
+    "formal_status": "PASS",
+    "engine": "smtbmc bitwuzla",
+    "mode": "prove",
+    "specs": [
+      {
+        "file": "formal/sf_cordic_rope.sby",
+        "sha256": "90c57e88e3decc128561a41c29287b48d01a486cdfb3855efe6f6f4e59a14b82",
+        "mode": "prove",
+        "depth": 20,
+        "engine": "smtbmc bitwuzla",
+        "status": "PASS",
+        "returncode": 0,
+        "summary": "SBY 20:41:56 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/formal/sf_cordic_rope] DONE (PASS, rc=0)"
+      }
+    ]
+  },
+  "resources": {
+    "LUT_legacy": 892,
+    "LUT4_eq": 1570,
+    "CCU2C": 339,
+    "FF": 685,
+    "DSP": 0,
+    "EBR": 0,
+    "cell_counts": {
+      "CCU2C": 339,
+      "L6MUX21": 104,
+      "LUT4": 892,
+      "PFUMX": 158,
+      "TRELLIS_DPR16X4": 16,
+      "TRELLIS_FF": 685
+    }
+  },
+  "pnr_utilization": {
+    "ALU54B": {
+      "available": 14,
+      "used": 0
+    },
+    "CLKDIVF": {
+      "available": 4,
+      "used": 0
+    },
+    "DCCA": {
+      "available": 56,
+      "used": 1
+    },
+    "DCSC": {
+      "available": 2,
+      "used": 0
+    },
+    "DDRDLL": {
+      "available": 4,
+      "used": 0
+    },
+    "DLLDELD": {
+      "available": 8,
+      "used": 0
+    },
+    "DP16KD": {
+      "available": 56,
+      "used": 0
+    },
+    "DQSBUFM": {
+      "available": 8,
+      "used": 0
+    },
+    "DTR": {
+      "available": 1,
+      "used": 0
+    },
+    "ECLKBRIDGECS": {
+      "available": 2,
+      "used": 0
+    },
+    "ECLKSYNCB": {
+      "available": 10,
+      "used": 0
+    },
+    "EHXPLLL": {
+      "available": 2,
+      "used": 0
+    },
+    "EXTREFB": {
+      "available": 1,
+      "used": 0
+    },
+    "GND": {
+      "available": 1,
+      "used": 1
+    },
+    "GSR": {
+      "available": 1,
+      "used": 0
+    },
+    "IOLOGIC": {
+      "available": 128,
+      "used": 0
+    },
+    "JTAGG": {
+      "available": 1,
+      "used": 0
+    },
+    "MULT18X18D": {
+      "available": 28,
+      "used": 0
+    },
+    "OSCG": {
+      "available": 1,
+      "used": 0
+    },
+    "PCSCLKDIV": {
+      "available": 2,
+      "used": 0
+    },
+    "SEDGA": {
+      "available": 1,
+      "used": 0
+    },
+    "SIOLOGIC": {
+      "available": 69,
+      "used": 0
+    },
+    "TRELLIS_COMB": {
+      "available": 24288,
+      "used": 1802
+    },
+    "TRELLIS_ECLKBUF": {
+      "available": 8,
+      "used": 0
+    },
+    "TRELLIS_FF": {
+      "available": 24288,
+      "used": 685
+    },
+    "TRELLIS_IO": {
+      "available": 197,
+      "used": 92
+    },
+    "TRELLIS_RAMW": {
+      "available": 3036,
+      "used": 16
+    },
+    "USRMCLK": {
+      "available": 1,
+      "used": 0
+    },
+    "VCC": {
+      "available": 1,
+      "used": 1
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "per_seed": [
+      {
+        "seed": 1,
+        "Fmax": 102.98661041259766
+      },
+      {
+        "seed": 2,
+        "Fmax": 103.71292114257812
+      },
+      {
+        "seed": 3,
+        "Fmax": 103.50894927978516
+      }
+    ],
+    "Fmax_median": 103.50894927978516,
+    "Fmax_min": 102.98661041259766,
+    "Fmax_max": 103.71292114257812,
+    "Fmax_spread": 0.7263107299804688
+  },
+  "LUT_legacy": 892,
+  "LUT4_eq": 1570,
+  "CCU2C": 339,
+  "FF": 685,
+  "DSP": 0,
+  "EBR": 0,
+  "Fmax_median": 103.50894927978516,
+  "Fmax_min": 102.98661041259766,
+  "Fmax_max": 103.71292114257812,
+  "latency": 12,
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert -O3 -Wall --Wno-UNUSED --top-module sf_cordic_rope --prefix Vdut --Mdir /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/verilator -CFLAGS '-std=c++17 -O3' -o dut_sim /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/rtl/sf_cordic_rope.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/tb/tb_main.cpp",
+    "simulation": "/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/verilator/dut_sim",
+    "formal": [
+      "sby -f -d /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/formal/sf_cordic_rope /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/formal/sf_cordic_rope.sby"
+    ],
+    "yosys": "yosys -s /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/seed_1.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/nextpnr_seed_1_report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/seed_2.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/nextpnr_seed_2_report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/seed_3.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/nextpnr_seed_3_report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  }
+}

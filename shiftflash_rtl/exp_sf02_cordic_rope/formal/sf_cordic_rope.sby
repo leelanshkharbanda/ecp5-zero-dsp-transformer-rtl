@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -sv sf_cordic_rope.sv
+prep -top sf_cordic_rope
+
+[files]
+../rtl/sf_cordic_rope.sv

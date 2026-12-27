@@ -1,0 +1,17 @@
+{
+  "formal_status": "PASS",
+  "engine": "smtbmc bitwuzla",
+  "mode": "prove",
+  "specs": [
+    {
+      "file": "formal/sf_rope_dsp_baseline.sby",
+      "sha256": "2adfd6feec85e5943edc5c5838561e37b7009889b3a1252b6986fb6d1392fba8",
+      "mode": "prove",
+      "depth": 20,
+      "engine": "smtbmc bitwuzla",
+      "status": "PASS",
+      "returncode": 0,
+      "summary": "SBY 20:42:07 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_rope_dsp_baseline/obj_dir/formal/sf_rope_dsp_baseline] DONE (PASS, rc=0)"
+    }
+  ]
+}

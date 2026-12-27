@@ -1,0 +1,261 @@
+{
+  "schema_version": 3,
+  "profile_name": "shiftflash_hw_v1",
+  "profile_sha256": "27821796678ab445b59ca6bb325d0008ee05715d43449deee084550168669f29",
+  "rtl_sha256": "be1379699670b8b000de9352fe4d83ba9153128a9bb40660a485b55f376505a0",
+  "experiment": "exp_sf06_unified_nongemm_top",
+  "top": "sf_unified_nongemm_top",
+  "status": "pass",
+  "timestamp_utc": "2026-12-27T08:19:58Z",
+  "target": {
+    "device": "ECP5-25K",
+    "device_flag": "--25k",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "timing_allow_fail": true
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-701-gfd909f1ff (mod)",
+    "yosys": "Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-240-gde88e260)",
+    "sby": "SBY v0.72"
+  },
+  "source_sha256": {
+    "rtl/sf_cordic_rope_core.sv": "d63cbc30b2d69382ad2cf9ed32fe0d37ada5bfdca1636cf650d7010c07901705",
+    "rtl/sf_flash_attn_core.sv": "5ca8cc79ccdb3d63e71b4ff3fa687b5ba391b5686cd118a754ab1c6238a9db0e",
+    "rtl/sf_rmsnorm_core.sv": "a62cf920f4064cb8f234d021736670820054c8b5dc7c7fd4ba988bee935d7347",
+    "rtl/sf_shared_lod_rom.sv": "a057fdfa2665e09398a379d52553950ae865c1db111016ae21aba62bf5dcd646",
+    "rtl/sf_shared_sat16.sv": "a735e8f0d1c93dabf4a4a107d9e00e36309f9c84a699c1ce4d4ea7f038d4014b",
+    "rtl/sf_swiglu_core_u.sv": "a102fe85eefc77f62d581eb0c69a5c07310b8af5a90879b268cf8d5a737ea25d",
+    "rtl/sf_unified_nongemm_top.sv": "32ff4c1cc7d17502251cf92b0cb04d2242d4b2055b88733627e1f6f791e32f74",
+    "tb/tb_main.cpp": "d8951499e5a38dd68ca17bab4f6322c43ee4220487a741dc6854df1e5f000f96",
+    "formal/sf_unified_nongemm_top.sby": "c9855d51f28c4dfbda22359df8137e4a7c3f7ff357feaba59e6ad671541707d8",
+    "reference.py": "32c9802453bcf54f4ffba5f64668d1a5902a73b234b9a5126765bf20f5697de7"
+  },
+  "simulation": {
+    "bit_exact": true,
+    "mismatches": 0,
+    "ii1_pass": true,
+    "reset_1cycle_pass": true,
+    "latency": 12,
+    "per_mode_latency": {
+      "rmsnorm_mig": 1,
+      "rmsnorm_scalar_eof": 10,
+      "cordic_rope": 12,
+      "swiglu": 7
+    },
+    "vectors_tested": 21888,
+    "max_abs_err": 0.0252770714858,
+    "mse": 2.80529753454e-06,
+    "cosine": 0.999999276153,
+    "real_smollm2_mismatches": 0,
+    "real_smollm2_vectors": 10112,
+    "real_smollm2_peak_rmsnorm_s_tok": 11,
+    "real_smollm2_peak_rmsnorm_plain_cosine": 0.999999017869,
+    "real_smollm2_peak_rmsnorm_dyadic_cosine": 0.99992177606,
+    "real_smollm2_rope_cosine": 0.999999394122,
+    "real_smollm2_attn_cosine": 0.997079863002,
+    "real_smollm2_swiglu_in_range_cosine": 0.99999944037
+  },
+  "formal": {
+    "formal_status": "PASS",
+    "engine": "smtbmc bitwuzla",
+    "mode": "prove",
+    "specs": [
+      {
+        "file": "formal/sf_unified_nongemm_top.sby",
+        "sha256": "c9855d51f28c4dfbda22359df8137e4a7c3f7ff357feaba59e6ad671541707d8",
+        "mode": "prove",
+        "depth": 20,
+        "engine": "smtbmc bitwuzla",
+        "status": "PASS",
+        "returncode": 0,
+        "summary": "SBY  8:18:55 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/formal/sf_unified_nongemm_top] DONE (PASS, rc=0)"
+      }
+    ]
+  },
+  "resources": {
+    "LUT_legacy": 2775,
+    "LUT4_eq": 4063,
+    "CCU2C": 644,
+    "FF": 1842,
+    "DSP": 0,
+    "EBR": 0,
+    "cell_counts": {
+      "$scopeinfo": 6,
+      "CCU2C": 644,
+      "L6MUX21": 121,
+      "LUT4": 2775,
+      "PFUMX": 481,
+      "TRELLIS_DPR16X4": 36,
+      "TRELLIS_FF": 1842
+    }
+  },
+  "pnr_utilization": {
+    "ALU54B": {
+      "available": 14,
+      "used": 0
+    },
+    "CLKDIVF": {
+      "available": 4,
+      "used": 0
+    },
+    "DCCA": {
+      "available": 56,
+      "used": 1
+    },
+    "DCSC": {
+      "available": 2,
+      "used": 0
+    },
+    "DDRDLL": {
+      "available": 4,
+      "used": 0
+    },
+    "DLLDELD": {
+      "available": 8,
+      "used": 0
+    },
+    "DP16KD": {
+      "available": 56,
+      "used": 0
+    },
+    "DQSBUFM": {
+      "available": 8,
+      "used": 0
+    },
+    "DTR": {
+      "available": 1,
+      "used": 0
+    },
+    "ECLKBRIDGECS": {
+      "available": 2,
+      "used": 0
+    },
+    "ECLKSYNCB": {
+      "available": 10,
+      "used": 0
+    },
+    "EHXPLLL": {
+      "available": 2,
+      "used": 0
+    },
+    "EXTREFB": {
+      "available": 1,
+      "used": 0
+    },
+    "GND": {
+      "available": 1,
+      "used": 1
+    },
+    "GSR": {
+      "available": 1,
+      "used": 0
+    },
+    "IOLOGIC": {
+      "available": 128,
+      "used": 0
+    },
+    "JTAGG": {
+      "available": 1,
+      "used": 0
+    },
+    "MULT18X18D": {
+      "available": 28,
+      "used": 0
+    },
+    "OSCG": {
+      "available": 1,
+      "used": 0
+    },
+    "PCSCLKDIV": {
+      "available": 2,
+      "used": 0
+    },
+    "SEDGA": {
+      "available": 1,
+      "used": 0
+    },
+    "SIOLOGIC": {
+      "available": 69,
+      "used": 0
+    },
+    "TRELLIS_COMB": {
+      "available": 24288,
+      "used": 4553
+    },
+    "TRELLIS_ECLKBUF": {
+      "available": 8,
+      "used": 0
+    },
+    "TRELLIS_FF": {
+      "available": 24288,
+      "used": 1842
+    },
+    "TRELLIS_IO": {
+      "available": 197,
+      "used": 129
+    },
+    "TRELLIS_RAMW": {
+      "available": 3036,
+      "used": 36
+    },
+    "USRMCLK": {
+      "available": 1,
+      "used": 0
+    },
+    "VCC": {
+      "available": 1,
+      "used": 1
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "per_seed": [
+      {
+        "seed": 1,
+        "Fmax": 92.3616943359375
+      },
+      {
+        "seed": 2,
+        "Fmax": 89.62982940673828
+      },
+      {
+        "seed": 3,
+        "Fmax": 89.3974609375
+      }
+    ],
+    "Fmax_median": 89.62982940673828,
+    "Fmax_min": 89.3974609375,
+    "Fmax_max": 92.3616943359375,
+    "Fmax_spread": 2.9642333984375
+  },
+  "LUT_legacy": 2775,
+  "LUT4_eq": 4063,
+  "CCU2C": 644,
+  "FF": 1842,
+  "DSP": 0,
+  "EBR": 0,
+  "Fmax_median": 89.62982940673828,
+  "Fmax_min": 89.3974609375,
+  "Fmax_max": 92.3616943359375,
+  "latency": 12,
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert -O3 -Wall --Wno-UNUSED --top-module sf_unified_nongemm_top --prefix Vdut --Mdir /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/verilator -CFLAGS '-std=c++17 -O3' -o dut_sim /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_cordic_rope_core.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_flash_attn_core.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_rmsnorm_core.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_shared_lod_rom.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_shared_sat16.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_swiglu_core_u.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/rtl/sf_unified_nongemm_top.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/tb/tb_main.cpp",
+    "simulation": "/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/verilator/dut_sim",
+    "formal": [
+      "sby -f -d /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/formal/sf_unified_nongemm_top /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/formal/sf_unified_nongemm_top.sby"
+    ],
+    "yosys": "yosys -s /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/seed_1.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/nextpnr_seed_1_report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/seed_2.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/nextpnr_seed_2_report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/seed_3.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf06_unified_nongemm_top/obj_dir/nextpnr_seed_3_report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  }
+}

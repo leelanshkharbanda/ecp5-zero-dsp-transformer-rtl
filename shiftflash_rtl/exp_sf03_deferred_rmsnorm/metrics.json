@@ -1,0 +1,282 @@
+{
+  "schema_version": 3,
+  "profile_name": "shiftflash_hw_v1",
+  "profile_sha256": "27821796678ab445b59ca6bb325d0008ee05715d43449deee084550168669f29",
+  "rtl_sha256": "b3b07459e7b55567433d5cbf898dd3c93868ec2fc6e7f486bcea22c507b690ea",
+  "experiment": "exp_sf03_deferred_rmsnorm",
+  "top": "sf_deferred_rmsnorm",
+  "status": "pass",
+  "timestamp_utc": "2026-12-26T20:54:26Z",
+  "target": {
+    "device": "ECP5-25K",
+    "device_flag": "--25k",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "timing_allow_fail": true
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-701-gfd909f1ff (mod)",
+    "yosys": "Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-240-gde88e260)",
+    "sby": "SBY v0.72"
+  },
+  "source_sha256": {
+    "rtl/sf_deferred_rmsnorm.sv": "b1de434aafe466ad72e1a74e29d45922618a7fa93fff41c4ab7a94fcb5e262a7",
+    "tb/tb_main.cpp": "505bd627bba0f95fe72ccbd7d77fe922bfb6cc72161939a5d0144c6b38b1d0ea",
+    "formal/sf_deferred_rmsnorm.sby": "a91360b3f978476bd3ab093dcb662e237de31cf269d2a183fa7f3c39eb204a4e",
+    "reference.py": "f15068c851424870f30b2566fe234826b363f786fdccd07118c8a5a3e81ba149"
+  },
+  "simulation": {
+    "bit_exact": true,
+    "mismatches": 0,
+    "ii1_pass": true,
+    "reset_1cycle_pass": true,
+    "latency": 1,
+    "gemm_feed_latency": 1,
+    "scalar_eof_latency": 10,
+    "vec_len": 576,
+    "tokens_tested": 32,
+    "vectors_tested": 18432,
+    "max_abs_err": 0.0670336137122,
+    "mse": 3.73294213232e-05,
+    "cosine": 0.999980866565,
+    "dyadic_cosine": 0.988705268531,
+    "per_regime": {
+      "normal": {
+        "tokens": 8,
+        "elements": 4608,
+        "max_abs_err": 0.0298913743305,
+        "mse": 5.27129141296e-06,
+        "cosine": 0.999997472787,
+        "min_token_cosine": 0.999999676646,
+        "dyadic_cosine": 0.97675921405
+      },
+      "near_zero": {
+        "tokens": 8,
+        "elements": 4608,
+        "max_abs_err": 0.0385643399849,
+        "mse": 0.000123955686561,
+        "cosine": 0.999930866164,
+        "min_token_cosine": 0.999780761416,
+        "dyadic_cosine": 0.999927328128
+      },
+      "outlier_45": {
+        "tokens": 8,
+        "elements": 4608,
+        "max_abs_err": 0.0417130818018,
+        "mse": 6.81769524787e-06,
+        "cosine": 0.999997104828,
+        "min_token_cosine": 0.999995583076,
+        "dyadic_cosine": 0.986705207541
+      },
+      "massive_spike_220": {
+        "tokens": 8,
+        "elements": 4608,
+        "max_abs_err": 0.0670336137122,
+        "mse": 1.32730120713e-05,
+        "cosine": 0.999993931555,
+        "min_token_cosine": 0.999995736632,
+        "dyadic_cosine": 0.99999203571
+      }
+    }
+  },
+  "formal": {
+    "formal_status": "PASS",
+    "engine": "smtbmc z3",
+    "mode": "prove",
+    "specs": [
+      {
+        "file": "formal/sf_deferred_rmsnorm.sby",
+        "sha256": "a91360b3f978476bd3ab093dcb662e237de31cf269d2a183fa7f3c39eb204a4e",
+        "mode": "prove",
+        "depth": 20,
+        "engine": "smtbmc z3",
+        "status": "PASS",
+        "returncode": 0,
+        "summary": "SBY 20:54:14 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/formal/sf_deferred_rmsnorm] DONE (PASS, rc=0)"
+      }
+    ]
+  },
+  "resources": {
+    "LUT_legacy": 750,
+    "LUT4_eq": 920,
+    "CCU2C": 85,
+    "FF": 351,
+    "DSP": 0,
+    "EBR": 0,
+    "cell_counts": {
+      "CCU2C": 85,
+      "L6MUX21": 49,
+      "LUT4": 750,
+      "PFUMX": 135,
+      "TRELLIS_FF": 351
+    }
+  },
+  "pnr_utilization": {
+    "ALU54B": {
+      "available": 14,
+      "used": 0
+    },
+    "CLKDIVF": {
+      "available": 4,
+      "used": 0
+    },
+    "DCCA": {
+      "available": 56,
+      "used": 1
+    },
+    "DCSC": {
+      "available": 2,
+      "used": 0
+    },
+    "DDRDLL": {
+      "available": 4,
+      "used": 0
+    },
+    "DLLDELD": {
+      "available": 8,
+      "used": 0
+    },
+    "DP16KD": {
+      "available": 56,
+      "used": 0
+    },
+    "DQSBUFM": {
+      "available": 8,
+      "used": 0
+    },
+    "DTR": {
+      "available": 1,
+      "used": 0
+    },
+    "ECLKBRIDGECS": {
+      "available": 2,
+      "used": 0
+    },
+    "ECLKSYNCB": {
+      "available": 10,
+      "used": 0
+    },
+    "EHXPLLL": {
+      "available": 2,
+      "used": 0
+    },
+    "EXTREFB": {
+      "available": 1,
+      "used": 0
+    },
+    "GND": {
+      "available": 1,
+      "used": 1
+    },
+    "GSR": {
+      "available": 1,
+      "used": 0
+    },
+    "IOLOGIC": {
+      "available": 128,
+      "used": 0
+    },
+    "JTAGG": {
+      "available": 1,
+      "used": 0
+    },
+    "MULT18X18D": {
+      "available": 28,
+      "used": 0
+    },
+    "OSCG": {
+      "available": 1,
+      "used": 0
+    },
+    "PCSCLKDIV": {
+      "available": 2,
+      "used": 0
+    },
+    "SEDGA": {
+      "available": 1,
+      "used": 0
+    },
+    "SIOLOGIC": {
+      "available": 69,
+      "used": 0
+    },
+    "TRELLIS_COMB": {
+      "available": 24288,
+      "used": 944
+    },
+    "TRELLIS_ECLKBUF": {
+      "available": 8,
+      "used": 0
+    },
+    "TRELLIS_FF": {
+      "available": 24288,
+      "used": 351
+    },
+    "TRELLIS_IO": {
+      "available": 197,
+      "used": 63
+    },
+    "TRELLIS_RAMW": {
+      "available": 3036,
+      "used": 0
+    },
+    "USRMCLK": {
+      "available": 1,
+      "used": 0
+    },
+    "VCC": {
+      "available": 1,
+      "used": 1
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "per_seed": [
+      {
+        "seed": 1,
+        "Fmax": 111.12346649169922
+      },
+      {
+        "seed": 2,
+        "Fmax": 115.56685638427734
+      },
+      {
+        "seed": 3,
+        "Fmax": 110.97547912597656
+      }
+    ],
+    "Fmax_median": 111.12346649169922,
+    "Fmax_min": 110.97547912597656,
+    "Fmax_max": 115.56685638427734,
+    "Fmax_spread": 4.591377258300781
+  },
+  "LUT_legacy": 750,
+  "LUT4_eq": 920,
+  "CCU2C": 85,
+  "FF": 351,
+  "DSP": 0,
+  "EBR": 0,
+  "Fmax_median": 111.12346649169922,
+  "Fmax_min": 110.97547912597656,
+  "Fmax_max": 115.56685638427734,
+  "latency": 1,
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert -O3 -Wall --Wno-UNUSED --top-module sf_deferred_rmsnorm --prefix Vdut --Mdir /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/verilator -CFLAGS '-std=c++17 -O3' -o dut_sim /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/rtl/sf_deferred_rmsnorm.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/tb/tb_main.cpp",
+    "simulation": "/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/verilator/dut_sim",
+    "formal": [
+      "sby -f -d /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/formal/sf_deferred_rmsnorm /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/formal/sf_deferred_rmsnorm.sby"
+    ],
+    "yosys": "yosys -s /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/seed_1.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/nextpnr_seed_1_report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/seed_2.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/nextpnr_seed_2_report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/seed_3.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/nextpnr_seed_3_report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  }
+}

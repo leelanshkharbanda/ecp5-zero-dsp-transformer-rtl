@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv sf_swiglu_core_dsp.sv
+prep -top sf_swiglu_core_dsp
+
+[files]
+../rtl/sf_swiglu_core_dsp.sv

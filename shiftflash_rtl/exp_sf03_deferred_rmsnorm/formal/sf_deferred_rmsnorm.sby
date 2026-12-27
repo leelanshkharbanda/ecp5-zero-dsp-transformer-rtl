@@ -1,0 +1,14 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv sf_deferred_rmsnorm.sv
+prep -top sf_deferred_rmsnorm
+memory_map
+
+[files]
+../rtl/sf_deferred_rmsnorm.sv

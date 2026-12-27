@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -sv sf_rope_dsp_baseline.sv
+prep -top sf_rope_dsp_baseline
+
+[files]
+../rtl/sf_rope_dsp_baseline.sv

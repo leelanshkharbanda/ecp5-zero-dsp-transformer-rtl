@@ -1,0 +1,30 @@
+[options]
+mode bmc
+depth 16
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -sv sf_shared_lod_rom.sv
+read -formal -sv sf_shared_sat16.sv
+read -formal -sv sf_rmsnorm_core.sv
+read -formal -sv sf_cordic_rope_core.sv
+read -formal -sv sf_flash_attn_core.sv
+read -formal -sv sf_swiglu_core_u.sv
+read -formal -sv sf_unified_nongemm_top.sv
+read -formal -sv sf_ecp5_2x_w4a8_pe.sv
+read -formal -sv sf_fused_tile_top.sv
+prep -top sf_fused_tile_top
+memory_map -rom-only
+
+[files]
+../rtl/sf_shared_lod_rom.sv
+../rtl/sf_shared_sat16.sv
+../rtl/sf_rmsnorm_core.sv
+../rtl/sf_cordic_rope_core.sv
+../rtl/sf_flash_attn_core.sv
+../rtl/sf_swiglu_core_u.sv
+../rtl/sf_unified_nongemm_top.sv
+../rtl/sf_ecp5_2x_w4a8_pe.sv
+../rtl/sf_fused_tile_top.sv

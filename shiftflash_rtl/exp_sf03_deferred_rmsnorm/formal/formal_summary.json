@@ -1,0 +1,17 @@
+{
+  "formal_status": "PASS",
+  "engine": "smtbmc z3",
+  "mode": "prove",
+  "specs": [
+    {
+      "file": "formal/sf_deferred_rmsnorm.sby",
+      "sha256": "a91360b3f978476bd3ab093dcb662e237de31cf269d2a183fa7f3c39eb204a4e",
+      "mode": "prove",
+      "depth": 20,
+      "engine": "smtbmc z3",
+      "status": "PASS",
+      "returncode": 0,
+      "summary": "SBY 20:54:14 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf03_deferred_rmsnorm/obj_dir/formal/sf_deferred_rmsnorm] DONE (PASS, rc=0)"
+    }
+  ]
+}

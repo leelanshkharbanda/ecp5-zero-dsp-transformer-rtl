@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -sv sf_shift_flash_attn.sv
+prep -top sf_shift_flash_attn
+
+[files]
+../rtl/sf_shift_flash_attn.sv

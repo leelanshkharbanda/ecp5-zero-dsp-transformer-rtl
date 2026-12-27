@@ -1,0 +1,14 @@
+[options]
+mode prove
+depth 5
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -sv sf_dsp48_3x_unpack.sv sf_dsp48_3x_w4a8_pe.sv
+prep -top sf_dsp48_3x_w4a8_pe
+
+[files]
+../rtl/sf_dsp48_3x_unpack.sv
+../rtl/sf_dsp48_3x_w4a8_pe.sv

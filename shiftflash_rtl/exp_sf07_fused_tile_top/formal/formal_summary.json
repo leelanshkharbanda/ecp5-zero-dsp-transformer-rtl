@@ -1,0 +1,17 @@
+{
+  "formal_status": "PASS",
+  "engine": "smtbmc bitwuzla",
+  "mode": "bmc",
+  "specs": [
+    {
+      "file": "formal/sf_fused_tile_top.sby",
+      "sha256": "a4f8f28fb73a5c6028d2f74dd343548f7c7146a7f4f82da92968773a0dea1444",
+      "mode": "bmc",
+      "depth": 16,
+      "engine": "smtbmc bitwuzla",
+      "status": "PASS",
+      "returncode": 0,
+      "summary": "SBY  8:36:33 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/formal/sf_fused_tile_top] DONE (PASS, rc=0)"
+    }
+  ]
+}

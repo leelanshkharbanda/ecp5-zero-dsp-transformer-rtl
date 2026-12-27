@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 5
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -sv sf_ecp5_2x_w4a8_pe.sv
+prep -top sf_ecp5_2x_w4a8_pe
+
+[files]
+../rtl/sf_ecp5_2x_w4a8_pe.sv

@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv sf_rmsnorm_2pass_baseline.sv
+prep -top sf_rmsnorm_2pass_baseline
+
+[files]
+../rtl/sf_rmsnorm_2pass_baseline.sv

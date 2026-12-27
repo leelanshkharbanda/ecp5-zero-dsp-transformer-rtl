@@ -1,0 +1,163 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "rtl_top": "sf_unified_nongemm_top",
+  "bit_exact": true,
+  "total_mismatches": 0,
+  "total_real_vectors": 10112,
+  "overall_cosine": 0.9999992762,
+  "overall_rmse": 0.001674902246,
+  "overall_max_abs_err": 0.02527707149,
+  "rmsnorm": {
+    "mismatches": 0,
+    "vectors": 2304,
+    "tokens": [
+      {
+        "name": "massive_activation_peak",
+        "s_tok": 11,
+        "obs_mant": 2506,
+        "obs_rshift": 10,
+        "plain_cosine": 0.9999990179,
+        "plain_rmse": 0.00357694089,
+        "dyadic_gamma_cosine": 0.9999217761,
+        "dyadic_gamma_rmse": 0.001488987652
+      },
+      {
+        "name": "same_layer_mid_token",
+        "s_tok": 3,
+        "obs_mant": 2684,
+        "obs_rshift": 11,
+        "plain_cosine": 0.9999997917,
+        "plain_rmse": 0.001175141508,
+        "dyadic_gamma_cosine": 0.9999976499,
+        "dyadic_gamma_rmse": 0.0008106038044
+      },
+      {
+        "name": "early_layer_normal",
+        "s_tok": 1,
+        "obs_mant": 2760,
+        "obs_rshift": 11,
+        "plain_cosine": 0.9999998623,
+        "plain_rmse": 0.0005642284327,
+        "dyadic_gamma_cosine": 0.9999909124,
+        "dyadic_gamma_rmse": 0.0007878181777
+      },
+      {
+        "name": "widest_gamma_layer",
+        "s_tok": 3,
+        "obs_mant": 3160,
+        "obs_rshift": 12,
+        "plain_cosine": 0.9999999251,
+        "plain_rmse": 0.001315872869,
+        "dyadic_gamma_cosine": 0.9999973248,
+        "dyadic_gamma_rmse": 0.0004748476656
+      }
+    ]
+  },
+  "cordic_rope": {
+    "mismatches": 0,
+    "pairs_tested": 640,
+    "cosine": 0.9999993941,
+    "rmse": 0.001763905886,
+    "max_abs_err": 0.016459446
+  },
+  "shift_flash_attn": {
+    "mismatches": 0,
+    "scores_tested": 1024,
+    "aggregate_cosine": 0.997079863,
+    "aggregate_rmse": 0.003966076875,
+    "rows": [
+      {
+        "name": "high_sink_layer_L26_H0_pos255",
+        "tau": 10,
+        "tiles_skipped": 6,
+        "tiles_total": 8,
+        "rescales": 0,
+        "obs_mant": 2250,
+        "obs_rshift": 27,
+        "cosine": 0.9987428963,
+        "rmse": 0.003410568751,
+        "max_abs_err": 0.01261002904
+      },
+      {
+        "name": "high_sink_layer_L26_H1_pos255",
+        "tau": 10,
+        "tiles_skipped": 6,
+        "tiles_total": 8,
+        "rescales": 0,
+        "obs_mant": 2212,
+        "obs_rshift": 27,
+        "cosine": 0.995830842,
+        "rmse": 0.007149920583,
+        "max_abs_err": 0.02380011438
+      },
+      {
+        "name": "low_sink_layer_L0_H0_pos255",
+        "tau": 10,
+        "tiles_skipped": 0,
+        "tiles_total": 8,
+        "rescales": 1,
+        "obs_mant": 3772,
+        "obs_rshift": 32,
+        "cosine": 0.9997323062,
+        "rmse": 0.000285584971,
+        "max_abs_err": 0.0007861485305
+      },
+      {
+        "name": "low_sink_layer_L0_H1_pos255",
+        "tau": 10,
+        "tiles_skipped": 0,
+        "tiles_total": 8,
+        "rescales": 0,
+        "obs_mant": 3178,
+        "obs_rshift": 33,
+        "cosine": 0.9994890913,
+        "rmse": 0.0002901048045,
+        "max_abs_err": 0.0004731503192
+      }
+    ]
+  },
+  "swiglu": {
+    "mismatches": 0,
+    "pairs_tested": 6144,
+    "in_range_aggregate_cosine": 0.9999994404,
+    "in_range_aggregate_rmse": 0.001704783955,
+    "vectors": [
+      {
+        "name": "swiglu_L0_pos64",
+        "layer": 0,
+        "pos": 64,
+        "in_range_cosine": 0.9999898388,
+        "in_range_rmse": 0.0005928997272,
+        "full_cosine": 0.9999898388,
+        "full_rmse": 0.0005928997272
+      },
+      {
+        "name": "swiglu_peakL_tok0",
+        "layer": 12,
+        "pos": 0,
+        "in_range_cosine": 0.998765025,
+        "in_range_rmse": 0.0003472738442,
+        "full_cosine": 0.998765025,
+        "full_rmse": 0.0003472738442
+      },
+      {
+        "name": "swiglu_L18_pos128",
+        "layer": 18,
+        "pos": 128,
+        "in_range_cosine": 0.9999910195,
+        "in_range_rmse": 0.001127425218,
+        "full_cosine": 0.9999910195,
+        "full_rmse": 0.001127425218
+      },
+      {
+        "name": "swiglu_L29_pos255",
+        "layer": 29,
+        "pos": 255,
+        "in_range_cosine": 0.9999995203,
+        "in_range_rmse": 0.003146450329,
+        "full_cosine": 0.9865547154,
+        "full_rmse": 0.6766497911
+      }
+    ]
+  }
+}

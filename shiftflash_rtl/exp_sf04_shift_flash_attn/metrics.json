@@ -1,0 +1,351 @@
+{
+  "schema_version": 3,
+  "profile_name": "shiftflash_hw_v1",
+  "profile_sha256": "27821796678ab445b59ca6bb325d0008ee05715d43449deee084550168669f29",
+  "rtl_sha256": "ed94cfa87c282ff007faefbb6f7b497a092d98347f27596a8ba1c06ad783dbcb",
+  "experiment": "exp_sf04_shift_flash_attn",
+  "top": "sf_shift_flash_attn",
+  "status": "pass",
+  "timestamp_utc": "2026-12-26T20:56:46Z",
+  "target": {
+    "device": "ECP5-25K",
+    "device_flag": "--25k",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "timing_allow_fail": true
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-701-gfd909f1ff (mod)",
+    "yosys": "Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-240-gde88e260)",
+    "sby": "SBY v0.72"
+  },
+  "source_sha256": {
+    "rtl/sf_shift_flash_attn.sv": "6d29e1f1aa56fe93c6645bff6755a89480f48281d27a4693bcf9190674680e32",
+    "tb/tb_main.cpp": "bca543b53dd8f51a3d6993d200ebd70b9b22ec6b86fa8557d4273daac51cd6aa",
+    "formal/sf_shift_flash_attn.sby": "5dd3b9cc00a1f8ea164999e938851d83271aa825c2e4f2b7da7ccaf7c97f187d",
+    "reference.py": "196f9e491dc6e03e23ddbde52ec158c4ecd61bde3750d71f697c208a08b19f8d"
+  },
+  "simulation": {
+    "bit_exact": true,
+    "mismatches": 0,
+    "ii1_pass": true,
+    "reset_1cycle_pass": true,
+    "latency": 8,
+    "vectors_tested": 14336,
+    "max_abs_err": 0.0332603887153,
+    "mse": 1.77649070642e-05,
+    "rmse": 0.00421484365834,
+    "cosine": 0.999990220437,
+    "archetypes": {
+      "sink_local_256": {
+        "N": 256,
+        "tau": 11,
+        "cosine": 0.999989163138,
+        "rmse": 0.00517381904624,
+        "mse": 2.67684035233e-05,
+        "max_abs_err": 0.0332603887153,
+        "tile_v_skip_pct": 75,
+        "elem_v_skip_pct": 97.8515625,
+        "rescales_per_row": 0,
+        "mismatches": 0
+      },
+      "pure_local_256": {
+        "N": 256,
+        "tau": 11,
+        "cosine": 0.999991610732,
+        "rmse": 0.00642820957219,
+        "mse": 4.13218783039e-05,
+        "max_abs_err": 0.0222292249739,
+        "tile_v_skip_pct": 71.875,
+        "elem_v_skip_pct": 85.7421875,
+        "rescales_per_row": 1,
+        "mismatches": 0
+      },
+      "mid_needle_256": {
+        "N": 256,
+        "tau": 11,
+        "cosine": 0.999999531475,
+        "rmse": 0.00259601439357,
+        "mse": 6.73929073164e-06,
+        "max_abs_err": 0.0098584856302,
+        "tile_v_skip_pct": 37.5,
+        "elem_v_skip_pct": 62.109375,
+        "rescales_per_row": 1.75,
+        "mismatches": 0
+      },
+      "uniform_256": {
+        "N": 256,
+        "tau": 11,
+        "cosine": 0.999968957318,
+        "rmse": 0.000772332380364,
+        "mse": 5.96497305759e-07,
+        "max_abs_err": 0.00243856588939,
+        "tile_v_skip_pct": 0,
+        "elem_v_skip_pct": 0,
+        "rescales_per_row": 0.75,
+        "mismatches": 0
+      },
+      "sink_local_1024": {
+        "N": 1024,
+        "tau": 13,
+        "cosine": 0.999999332873,
+        "rmse": 0.00242491975167,
+        "mse": 5.88023580205e-06,
+        "max_abs_err": 0.0074774754791,
+        "tile_v_skip_pct": 93.75,
+        "elem_v_skip_pct": 99.365234375,
+        "rescales_per_row": 0,
+        "mismatches": 0
+      },
+      "pure_local_1024": {
+        "N": 1024,
+        "tau": 13,
+        "cosine": 0.999988449673,
+        "rmse": 0.00779368082335,
+        "mse": 6.07414607762e-05,
+        "max_abs_err": 0.0267636563819,
+        "tile_v_skip_pct": 78.125,
+        "elem_v_skip_pct": 95.556640625,
+        "rescales_per_row": 1,
+        "mismatches": 0
+      },
+      "mid_needle_1024": {
+        "N": 1024,
+        "tau": 13,
+        "cosine": 0.999995788457,
+        "rmse": 0.00350326100027,
+        "mse": 1.2272837636e-05,
+        "max_abs_err": 0.0109200408577,
+        "tile_v_skip_pct": 46.875,
+        "elem_v_skip_pct": 50.341796875,
+        "rescales_per_row": 1.5,
+        "mismatches": 0
+      },
+      "uniform_1024": {
+        "N": 1024,
+        "tau": 13,
+        "cosine": 0.999962324854,
+        "rmse": 0.000486943326325,
+        "mse": 2.37113803052e-07,
+        "max_abs_err": 0.00125158277732,
+        "tile_v_skip_pct": 0,
+        "elem_v_skip_pct": 0,
+        "rescales_per_row": 2.5,
+        "mismatches": 0
+      },
+      "adv_26_rescale_ramp_1024": {
+        "N": 1024,
+        "tau": 13,
+        "cosine": 0.999956794703,
+        "rmse": 0.000979797983604,
+        "mse": 9.60004088674e-07,
+        "max_abs_err": 0.00286000259917,
+        "tile_v_skip_pct": 0,
+        "elem_v_skip_pct": 0.29296875,
+        "rescales_per_row": 26,
+        "mismatches": 0
+      }
+    }
+  },
+  "formal": {
+    "formal_status": "PASS",
+    "engine": "smtbmc bitwuzla",
+    "mode": "prove",
+    "specs": [
+      {
+        "file": "formal/sf_shift_flash_attn.sby",
+        "sha256": "5dd3b9cc00a1f8ea164999e938851d83271aa825c2e4f2b7da7ccaf7c97f187d",
+        "mode": "prove",
+        "depth": 20,
+        "engine": "smtbmc bitwuzla",
+        "status": "PASS",
+        "returncode": 0,
+        "summary": "SBY 20:56:29 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/formal/sf_shift_flash_attn] DONE (PASS, rc=0)"
+      }
+    ]
+  },
+  "resources": {
+    "LUT_legacy": 782,
+    "LUT4_eq": 1048,
+    "CCU2C": 133,
+    "FF": 581,
+    "DSP": 0,
+    "EBR": 0,
+    "cell_counts": {
+      "CCU2C": 133,
+      "L6MUX21": 16,
+      "LUT4": 782,
+      "PFUMX": 121,
+      "TRELLIS_DPR16X4": 20,
+      "TRELLIS_FF": 581
+    }
+  },
+  "pnr_utilization": {
+    "ALU54B": {
+      "available": 14,
+      "used": 0
+    },
+    "CLKDIVF": {
+      "available": 4,
+      "used": 0
+    },
+    "DCCA": {
+      "available": 56,
+      "used": 1
+    },
+    "DCSC": {
+      "available": 2,
+      "used": 0
+    },
+    "DDRDLL": {
+      "available": 4,
+      "used": 0
+    },
+    "DLLDELD": {
+      "available": 8,
+      "used": 0
+    },
+    "DP16KD": {
+      "available": 56,
+      "used": 0
+    },
+    "DQSBUFM": {
+      "available": 8,
+      "used": 0
+    },
+    "DTR": {
+      "available": 1,
+      "used": 0
+    },
+    "ECLKBRIDGECS": {
+      "available": 2,
+      "used": 0
+    },
+    "ECLKSYNCB": {
+      "available": 10,
+      "used": 0
+    },
+    "EHXPLLL": {
+      "available": 2,
+      "used": 0
+    },
+    "EXTREFB": {
+      "available": 1,
+      "used": 0
+    },
+    "GND": {
+      "available": 1,
+      "used": 1
+    },
+    "GSR": {
+      "available": 1,
+      "used": 0
+    },
+    "IOLOGIC": {
+      "available": 128,
+      "used": 0
+    },
+    "JTAGG": {
+      "available": 1,
+      "used": 0
+    },
+    "MULT18X18D": {
+      "available": 28,
+      "used": 0
+    },
+    "OSCG": {
+      "available": 1,
+      "used": 0
+    },
+    "PCSCLKDIV": {
+      "available": 2,
+      "used": 0
+    },
+    "SEDGA": {
+      "available": 1,
+      "used": 0
+    },
+    "SIOLOGIC": {
+      "available": 69,
+      "used": 0
+    },
+    "TRELLIS_COMB": {
+      "available": 24288,
+      "used": 1242
+    },
+    "TRELLIS_ECLKBUF": {
+      "available": 8,
+      "used": 0
+    },
+    "TRELLIS_FF": {
+      "available": 24288,
+      "used": 581
+    },
+    "TRELLIS_IO": {
+      "available": 197,
+      "used": 76
+    },
+    "TRELLIS_RAMW": {
+      "available": 3036,
+      "used": 20
+    },
+    "USRMCLK": {
+      "available": 1,
+      "used": 0
+    },
+    "VCC": {
+      "available": 1,
+      "used": 1
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "per_seed": [
+      {
+        "seed": 1,
+        "Fmax": 106.112060546875
+      },
+      {
+        "seed": 2,
+        "Fmax": 102.46952056884766
+      },
+      {
+        "seed": 3,
+        "Fmax": 100.3210220336914
+      }
+    ],
+    "Fmax_median": 102.46952056884766,
+    "Fmax_min": 100.3210220336914,
+    "Fmax_max": 106.112060546875,
+    "Fmax_spread": 5.791038513183594
+  },
+  "LUT_legacy": 782,
+  "LUT4_eq": 1048,
+  "CCU2C": 133,
+  "FF": 581,
+  "DSP": 0,
+  "EBR": 0,
+  "Fmax_median": 102.46952056884766,
+  "Fmax_min": 100.3210220336914,
+  "Fmax_max": 106.112060546875,
+  "latency": 8,
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert -O3 -Wall --Wno-UNUSED --top-module sf_shift_flash_attn --prefix Vdut --Mdir /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/verilator -CFLAGS '-std=c++17 -O3' -o dut_sim /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/rtl/sf_shift_flash_attn.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/tb/tb_main.cpp",
+    "simulation": "/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/verilator/dut_sim",
+    "formal": [
+      "sby -f -d /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/formal/sf_shift_flash_attn /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/formal/sf_shift_flash_attn.sby"
+    ],
+    "yosys": "yosys -s /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/seed_1.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/nextpnr_seed_1_report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/seed_2.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/nextpnr_seed_2_report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --25k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/seed_3.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf04_shift_flash_attn/obj_dir/nextpnr_seed_3_report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  }
+}

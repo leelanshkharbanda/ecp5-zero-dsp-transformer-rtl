@@ -1,0 +1,17 @@
+{
+  "formal_status": "PASS",
+  "engine": "smtbmc z3",
+  "mode": "prove",
+  "specs": [
+    {
+      "file": "formal/sf_swiglu_core_dsp.sby",
+      "sha256": "f3fc832f8413a46f279a218f5255db0029a2013e4cb6212f0cdff69c3c1e0923",
+      "mode": "prove",
+      "depth": 20,
+      "engine": "smtbmc z3",
+      "status": "PASS",
+      "returncode": 0,
+      "summary": "SBY 20:27:58 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf01_swiglu_dsp_baseline/obj_dir/formal/sf_swiglu_core_dsp] DONE (PASS, rc=0)"
+    }
+  ]
+}

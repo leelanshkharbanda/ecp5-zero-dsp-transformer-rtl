@@ -1,0 +1,263 @@
+{
+  "schema_version": 3,
+  "profile_name": "shiftflash_hw_v1",
+  "profile_sha256": "27821796678ab445b59ca6bb325d0008ee05715d43449deee084550168669f29",
+  "rtl_sha256": "7da43e16e9527dfe054be231d392f86781efd3bffb09379e825dfa849cd7e20f",
+  "experiment": "exp_sf07_fused_tile_top",
+  "top": "sf_fused_tile_top",
+  "status": "pass",
+  "timestamp_utc": "2026-12-27T08:35:26Z",
+  "target": {
+    "device": "ECP5-85K",
+    "device_flag": "--85k",
+    "package": "CABGA381",
+    "frequency_mhz": 100.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "timing_allow_fail": true
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.055 devel rev v5.054-701-gfd909f1ff (mod)",
+    "yosys": "Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-240-gde88e260)",
+    "sby": "SBY v0.72"
+  },
+  "source_sha256": {
+    "rtl/sf_cordic_rope_core.sv": "d63cbc30b2d69382ad2cf9ed32fe0d37ada5bfdca1636cf650d7010c07901705",
+    "rtl/sf_ecp5_2x_w4a8_pe.sv": "58e1ca2b2dc9885167a5b31217b55d3a34d9d44c9e950258d930ce70b632b397",
+    "rtl/sf_flash_attn_core.sv": "5ca8cc79ccdb3d63e71b4ff3fa687b5ba391b5686cd118a754ab1c6238a9db0e",
+    "rtl/sf_fused_tile_top.sv": "469628448b58be1f553a7ae0f59b9af45a9cc9d0f7ad5db52eb999fad44b1e77",
+    "rtl/sf_rmsnorm_core.sv": "a62cf920f4064cb8f234d021736670820054c8b5dc7c7fd4ba988bee935d7347",
+    "rtl/sf_shared_lod_rom.sv": "a057fdfa2665e09398a379d52553950ae865c1db111016ae21aba62bf5dcd646",
+    "rtl/sf_shared_sat16.sv": "a735e8f0d1c93dabf4a4a107d9e00e36309f9c84a699c1ce4d4ea7f038d4014b",
+    "rtl/sf_swiglu_core_u.sv": "a102fe85eefc77f62d581eb0c69a5c07310b8af5a90879b268cf8d5a737ea25d",
+    "rtl/sf_unified_nongemm_top.sv": "ab22b87573eb35853c525f5feede04758ac3f257531e3248d8635b450f6d2690",
+    "tb/tb_main.cpp": "e235b9a930ecbeaa9e88aacd4bf64f6e8461048d771397f74546e27923a4e1d5",
+    "formal/sf_fused_tile_top.sby": "a4f8f28fb73a5c6028d2f74dd343548f7c7146a7f4f82da92968773a0dea1444",
+    "reference.py": "9e1978e0e2df5ea091c0acc9712338c92892f29c87b9c8d0d1918301867be65c"
+  },
+  "simulation": {
+    "bit_exact": true,
+    "mismatches": 0,
+    "ii1_pass": true,
+    "reset_1cycle_pass": true,
+    "latency": 4,
+    "per_mode_latency": {
+      "rmsnorm_mig": 1,
+      "fused_gemm_mac": 4,
+      "fused_gemm_done_eof": 5,
+      "rmsnorm_scalar_eof": 10,
+      "cordic_rope": 12,
+      "swiglu": 7
+    },
+    "vectors_tested": 13056,
+    "fused_gemm_tokens_tested": 10,
+    "fused_gemm_lanes_checked": 960,
+    "fused_gemm_lane_mismatches": 0,
+    "real_smollm2_peak_s_tok": 11,
+    "gemm_done_leads_inv_rms_cycles": 5,
+    "max_abs_err": 0.0238001143809,
+    "mse": 1.83122389741e-06,
+    "cosine": 0.999999463137
+  },
+  "formal": {
+    "formal_status": "PASS",
+    "engine": "smtbmc bitwuzla",
+    "mode": "bmc",
+    "specs": [
+      {
+        "file": "formal/sf_fused_tile_top.sby",
+        "sha256": "a4f8f28fb73a5c6028d2f74dd343548f7c7146a7f4f82da92968773a0dea1444",
+        "mode": "bmc",
+        "depth": 16,
+        "engine": "smtbmc bitwuzla",
+        "status": "PASS",
+        "returncode": 0,
+        "summary": "SBY  8:33:12 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/formal/sf_fused_tile_top] DONE (PASS, rc=0)"
+      }
+    ]
+  },
+  "resources": {
+    "LUT_legacy": 5072,
+    "LUT4_eq": 7094,
+    "CCU2C": 1011,
+    "FF": 3797,
+    "DSP": 16,
+    "EBR": 0,
+    "cell_counts": {
+      "$scopeinfo": 23,
+      "CCU2C": 1011,
+      "L6MUX21": 121,
+      "LUT4": 5072,
+      "MULT18X18D": 16,
+      "PFUMX": 540,
+      "TRELLIS_DPR16X4": 68,
+      "TRELLIS_FF": 3797
+    }
+  },
+  "pnr_utilization": {
+    "ALU54B": {
+      "available": 78,
+      "used": 0
+    },
+    "CLKDIVF": {
+      "available": 4,
+      "used": 0
+    },
+    "DCCA": {
+      "available": 56,
+      "used": 1
+    },
+    "DCSC": {
+      "available": 2,
+      "used": 0
+    },
+    "DDRDLL": {
+      "available": 4,
+      "used": 0
+    },
+    "DLLDELD": {
+      "available": 8,
+      "used": 0
+    },
+    "DP16KD": {
+      "available": 208,
+      "used": 0
+    },
+    "DQSBUFM": {
+      "available": 14,
+      "used": 0
+    },
+    "DTR": {
+      "available": 1,
+      "used": 0
+    },
+    "ECLKBRIDGECS": {
+      "available": 2,
+      "used": 0
+    },
+    "ECLKSYNCB": {
+      "available": 10,
+      "used": 0
+    },
+    "EHXPLLL": {
+      "available": 4,
+      "used": 0
+    },
+    "EXTREFB": {
+      "available": 2,
+      "used": 0
+    },
+    "GND": {
+      "available": 1,
+      "used": 1
+    },
+    "GSR": {
+      "available": 1,
+      "used": 0
+    },
+    "IOLOGIC": {
+      "available": 224,
+      "used": 0
+    },
+    "JTAGG": {
+      "available": 1,
+      "used": 0
+    },
+    "MULT18X18D": {
+      "available": 156,
+      "used": 16
+    },
+    "OSCG": {
+      "available": 1,
+      "used": 0
+    },
+    "PCSCLKDIV": {
+      "available": 2,
+      "used": 0
+    },
+    "SEDGA": {
+      "available": 1,
+      "used": 0
+    },
+    "SIOLOGIC": {
+      "available": 141,
+      "used": 0
+    },
+    "TRELLIS_COMB": {
+      "available": 83640,
+      "used": 7966
+    },
+    "TRELLIS_ECLKBUF": {
+      "available": 8,
+      "used": 0
+    },
+    "TRELLIS_FF": {
+      "available": 83640,
+      "used": 3797
+    },
+    "TRELLIS_IO": {
+      "available": 205,
+      "used": 139
+    },
+    "TRELLIS_RAMW": {
+      "available": 10455,
+      "used": 68
+    },
+    "USRMCLK": {
+      "available": 1,
+      "used": 0
+    },
+    "VCC": {
+      "available": 1,
+      "used": 1
+    }
+  },
+  "timing": {
+    "unit": "MHz",
+    "per_seed": [
+      {
+        "seed": 1,
+        "Fmax": 90.12256622314453
+      },
+      {
+        "seed": 2,
+        "Fmax": 87.82715606689453
+      },
+      {
+        "seed": 3,
+        "Fmax": 88.41732788085938
+      }
+    ],
+    "Fmax_median": 88.41732788085938,
+    "Fmax_min": 87.82715606689453,
+    "Fmax_max": 90.12256622314453,
+    "Fmax_spread": 2.29541015625
+  },
+  "LUT_legacy": 5072,
+  "LUT4_eq": 7094,
+  "CCU2C": 1011,
+  "FF": 3797,
+  "DSP": 16,
+  "EBR": 0,
+  "Fmax_median": 88.41732788085938,
+  "Fmax_min": 87.82715606689453,
+  "Fmax_max": 90.12256622314453,
+  "latency": 4,
+  "commands": {
+    "verilator": "verilator --cc --exe --build --build-jobs 1 --assert -O3 -Wall --Wno-UNUSED --top-module sf_fused_tile_top --prefix Vdut --Mdir /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/verilator -CFLAGS '-std=c++17 -O3' -o dut_sim /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_cordic_rope_core.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_ecp5_2x_w4a8_pe.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_flash_attn_core.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_fused_tile_top.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_rmsnorm_core.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_shared_lod_rom.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_shared_sat16.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_swiglu_core_u.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/rtl/sf_unified_nongemm_top.sv /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/tb/tb_main.cpp",
+    "simulation": "/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/verilator/dut_sim",
+    "formal": [
+      "sby -f -d /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/formal/sf_fused_tile_top /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/formal/sf_fused_tile_top.sby"
+    ],
+    "yosys": "yosys -s /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/synth.ys",
+    "nextpnr-ecp5": {
+      "1": "nextpnr-ecp5 --85k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/seed_1.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/nextpnr_seed_1_report.json --freq 100.0 --timing-allow-fail --seed 1 --lpf-allow-unconstrained",
+      "2": "nextpnr-ecp5 --85k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/seed_2.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/nextpnr_seed_2_report.json --freq 100.0 --timing-allow-fail --seed 2 --lpf-allow-unconstrained",
+      "3": "nextpnr-ecp5 --85k --package CABGA381 --json /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/netlist.json --textcfg /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/seed_3.config --report /home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf07_fused_tile_top/obj_dir/nextpnr_seed_3_report.json --freq 100.0 --timing-allow-fail --seed 3 --lpf-allow-unconstrained"
+    }
+  }
+}

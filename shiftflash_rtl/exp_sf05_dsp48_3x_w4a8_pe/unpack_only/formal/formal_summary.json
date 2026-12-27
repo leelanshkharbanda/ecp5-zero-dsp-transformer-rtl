@@ -1,0 +1,17 @@
+{
+  "formal_status": "PASS",
+  "engine": "smtbmc bitwuzla",
+  "mode": "prove",
+  "specs": [
+    {
+      "file": "formal/sf_dsp48_3x_unpack.sby",
+      "sha256": "7587dcd20d5658f7219e5b3bcf3115e6016a607177e47b3ff91573df7f60f5f6",
+      "mode": "prove",
+      "depth": 10,
+      "engine": "smtbmc bitwuzla",
+      "status": "PASS",
+      "returncode": 0,
+      "summary": "SBY 20:36:18 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf05_dsp48_3x_w4a8_pe/unpack_only/obj_dir/formal/sf_dsp48_3x_unpack] DONE (PASS, rc=0)"
+    }
+  ]
+}

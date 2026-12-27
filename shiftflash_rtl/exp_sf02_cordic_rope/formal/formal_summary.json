@@ -1,0 +1,17 @@
+{
+  "formal_status": "PASS",
+  "engine": "smtbmc bitwuzla",
+  "mode": "prove",
+  "specs": [
+    {
+      "file": "formal/sf_cordic_rope.sby",
+      "sha256": "90c57e88e3decc128561a41c29287b48d01a486cdfb3855efe6f6f4e59a14b82",
+      "mode": "prove",
+      "depth": 20,
+      "engine": "smtbmc bitwuzla",
+      "status": "PASS",
+      "returncode": 0,
+      "summary": "SBY 20:41:56 [/home/antigravity/leelanshkharbanda/ecp5-zero-dsp-transformer-rtl/shiftflash_rtl/exp_sf02_cordic_rope/obj_dir/formal/sf_cordic_rope] DONE (PASS, rc=0)"
+    }
+  ]
+}
